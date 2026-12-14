@@ -1,0 +1,274 @@
+/* =====================================================
+   REAL-TIME GAME VISUAL EFFECTS (VFX LAYER)
+===================================================== */
+.vfx-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 75;
+  overflow: hidden;
+}
+
+/* Floating Money Gain / Loss Popups */
+.vfx-money-stack {
+  position: fixed;
+  top: calc(108px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.vfx-money-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  font-size: 0.86rem;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+  animation: vfxMoneyFloat 1.7s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.vfx-money-pill.gain {
+  background: rgba(6, 78, 59, 0.92);
+  border: 1.5px solid #34d399;
+  color: #ecfdf5;
+}
+
+.vfx-money-pill.loss {
+  background: rgba(136, 19, 55, 0.92);
+  border: 1.5px solid #fb7185;
+  color: #fff1f2;
+}
+
+.vfx-money-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.vfx-money-amt {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+}
+
+.vfx-money-pill.gain .vfx-money-amt {
+  color: #fde047;
+}
+
+@keyframes vfxMoneyFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.75);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0px) scale(1.06);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-28px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-56px) scale(0.92);
+  }
+}
+
+/* Dramatic Event Banners (Jail Slam, Airport Takeoff, Landmark Build, Island Takeover) */
+.vfx-banner-stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.vfx-banner-card {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(92vw, 430px);
+  padding: 12px 18px 12px 12px;
+  border-radius: 20px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--vfx-accent) 26%, #0b1426) 0%,
+    rgba(6, 13, 26, 0.96) 100%
+  );
+  border: 2px solid var(--vfx-accent);
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.7),
+    0 0 38px color-mix(in srgb, var(--vfx-accent) 55%, transparent);
+  animation: vfxBannerPop 2.2s cubic-bezier(0.2, 1.1, 0.35, 1) forwards;
+}
+
+@keyframes vfxBannerPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) translateY(34px);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.04) translateY(0);
+  }
+  26% {
+    transform: scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92) translateY(-18px);
+  }
+}
+
+.vfx-banner-thumb {
+  width: 68px;
+  height: 68px;
+  flex: 0 0 auto;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--vfx-accent) 70%, #fff);
+  background: #0d1a30;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.vfx-banner-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vfx-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vfx-banner-text strong {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.vfx-banner-text span {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+/* Jail Slam Iron Bars Overlay */
+.vfx-jail-bars-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-evenly;
+  background: radial-gradient(circle, rgba(159, 18, 57, 0.32), rgba(2, 6, 23, 0.6));
+  animation: jailBarsSlam 2.2s cubic-bezier(0.15, 0.95, 0.3, 1) forwards;
+}
+
+.vfx-jail-bars-overlay span {
+  width: clamp(12px, 2.4vw, 22px);
+  height: 100%;
+  background: linear-gradient(90deg, #334155 0%, #cbd5e1 42%, #1e293b 100%);
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes jailBarsSlam {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  18% {
+    opacity: 0.92;
+    transform: translateY(0%);
+  }
+  24% {
+    transform: translateY(-10px);
+  }
+  30% {
+    transform: translateY(0%);
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Airport / Sea-Port Takeoff Light Streak */
+.vfx-flight-streak {
+  position: fixed;
+  top: 50%;
+  left: -30%;
+  width: 60%;
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #38bdf8, #fef08a, transparent);
+  box-shadow: 0 0 36px #38bdf8;
+  transform: rotate(-14deg);
+  animation: flightSweep 1.3s ease-in-out forwards;
+}
+
+@keyframes flightSweep {
+  0% {
+    left: -55%;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    left: 120%;
+    opacity: 0;
+  }
+}
+
+/* Victory Confetti */
+.vfx-confetti-field {
+  position: fixed;
+  inset: 0;
+  z-index: 82;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -16px;
+  width: 10px;
+  height: 16px;
+  border-radius: 3px;
+  opacity: 0.9;
+  animation: confettiFall linear infinite;
+}
+
+.cp-1 { background: #fbbf24; }
+.cp-2 { background: #38bdf8; }
+.cp-3 { background: #f43f5e; }
+.cp-4 { background: #34d399; }
+.cp-5 { background: #c084fc; }
+.cp-6 { background: #fb923c; }
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-20px) rotate(0deg) rotateX(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105dvh) rotate(540deg) rotateX(360deg);
+    opacity: 0.25;
+  }
+}

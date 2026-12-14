@@ -1,0 +1,16 @@
+{
+  "name": "Cờ Phong Phú — Bàn Cờ 3D Việt Nam",
+  "short_name": "Cờ Phong Phú",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#24150c",
+  "theme_color": "#24150c",
+  "icons": [
+    {
+      "src": "/assets/logo-co-phong-phu.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

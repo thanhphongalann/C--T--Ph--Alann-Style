@@ -1,0 +1,618 @@
+/* =====================================================
+   3D POP-OUT & FLIP REVEAL FOR CHANCE / COMMUNITY CARDS
+===================================================== */
+.cardfx-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(14px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(15, 23, 42, 0.72) 0%,
+    rgba(2, 6, 23, 0.88) 100%
+  );
+  backdrop-filter: blur(7px);
+  animation: cardBackdropFade 0.24s ease-out both;
+}
+
+@keyframes cardBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cardfx-stage {
+  --fx-accent: #fbbf24;
+  --fx-glow: rgba(251, 191, 36, 0.45);
+  --fx-surface-top: #1e293b;
+  --fx-surface-bot: #0b1426;
+
+  position: relative;
+  width: 100%;
+  max-width: 344px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.cardfx-stage.theme-reward {
+  --fx-accent: #34d399;
+  --fx-glow: rgba(52, 211, 153, 0.48);
+  --fx-surface-top: #0c352d;
+  --fx-surface-bot: #07191a;
+}
+
+.cardfx-stage.theme-penalty {
+  --fx-accent: #fb7185;
+  --fx-glow: rgba(251, 113, 133, 0.5);
+  --fx-surface-top: #451020;
+  --fx-surface-bot: #180814;
+}
+
+.cardfx-stage.theme-move {
+  --fx-accent: #38bdf8;
+  --fx-glow: rgba(56, 189, 248, 0.5);
+  --fx-surface-top: #0b2d4d;
+  --fx-surface-bot: #071326;
+}
+
+.cardfx-stage.theme-warn {
+  --fx-accent: #fb923c;
+  --fx-glow: rgba(251, 146, 60, 0.5);
+  --fx-surface-top: #42200a;
+  --fx-surface-bot: #190e07;
+}
+
+.cardfx-stage.theme-danger {
+  --fx-accent: #f43f5e;
+  --fx-glow: rgba(244, 63, 94, 0.55);
+  --fx-surface-top: #3e0b22;
+  --fx-surface-bot: #140612;
+}
+
+.cardfx-stage.theme-special {
+  --fx-accent: #2dd4bf;
+  --fx-glow: rgba(45, 212, 191, 0.52);
+  --fx-surface-top: #0f383c;
+  --fx-surface-bot: #071622;
+}
+
+/* Radiant Burst Shockwave */
+.cardfx-shockwave {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.2);
+  border: 3px solid var(--fx-accent);
+  box-shadow: 0 0 42px var(--fx-glow), inset 0 0 36px var(--fx-glow);
+  pointer-events: none;
+  opacity: 0;
+  animation: shockwaveBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
+}
+
+@keyframes shockwaveBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* Floating Sparkle Particles */
+.cardfx-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sparkle-dot {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--fx-accent);
+  box-shadow: 0 0 12px var(--fx-accent), 0 0 22px #fff;
+  opacity: 0;
+}
+
+.sp-1 { animation: sparkFly1 1.05s ease-out 0.32s forwards; }
+.sp-2 { animation: sparkFly2 1.05s ease-out 0.35s forwards; }
+.sp-3 { animation: sparkFly3 1.05s ease-out 0.38s forwards; }
+.sp-4 { animation: sparkFly4 1.05s ease-out 0.34s forwards; }
+.sp-5 { animation: sparkFly5 1.05s ease-out 0.36s forwards; }
+.sp-6 { animation: sparkFly6 1.05s ease-out 0.40s forwards; }
+.sp-7 { animation: sparkFly7 1.05s ease-out 0.33s forwards; }
+.sp-8 { animation: sparkFly8 1.05s ease-out 0.39s forwards; }
+
+@keyframes sparkFly1 {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+  100% { transform: translate(-155px, -175px) scale(0); opacity: 0; }
+}
+@keyframes sparkFly2 {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+  100% { transform: translate(158px, -165px) scale(0); opacity: 0; }
+}
+@keyframes sparkFly3 {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+  100% { transform: translate(-175px, 12px) scale(0); opacity: 0; }
+}
+@keyframes sparkFly4 {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+  100% { transform: translate(175px, 24px) scale(0); opacity: 0; }
+}
+@keyframes sparkFly5 {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+  100% { transform: translate(-140px, 165px) scale(0); opacity: 0; }
+}
+@keyframes sparkFly6 {
+  0% { transform: translate(0, 0) scale(0.45); opacity: 1; }
+  100% { transform: translate(146px, 155px) scale(0); opacity: 0; }
+}
+@keyframes sparkFly7 {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+  100% { transform: translate(-45px, -210px) scale(0); opacity: 0; }
+}
+@keyframes sparkFly8 {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+  100% { transform: translate(55px, -205px) scale(0); opacity: 0; }
+}
+
+.cardfx-drawer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.82rem;
+  color: #f8fafc;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+
+.cardfx-drawer-pill.preview {
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.drawer-badge-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+/* 3D Perspective Card Pop-Out + Flip */
+.cardfx-perspective {
+  width: min(84vw, 316px);
+  height: min(64dvh, 412px);
+  min-height: 360px;
+  perspective: 1400px;
+  z-index: 2;
+}
+
+.cardfx-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation:
+    cardPopFlip 0.88s cubic-bezier(0.22, 1.12, 0.36, 1) forwards,
+    cardIdleFloat 3.4s ease-in-out 0.92s infinite;
+}
+
+@keyframes cardPopFlip {
+  0% {
+    opacity: 0;
+    transform: translateY(150px) scale(0.38) rotateZ(-14deg) rotateY(180deg);
+  }
+  32% {
+    opacity: 1;
+    transform: translateY(-22px) scale(0.92) rotateZ(4deg) rotateY(180deg);
+  }
+  74% {
+    transform: translateY(-6px) scale(1.04) rotateZ(-1.5deg) rotateY(-10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateZ(0deg) rotateY(0deg);
+  }
+}
+
+@keyframes cardIdleFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotateY(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotateY(2.5deg);
+  }
+}
+
+.cardfx-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* Card Back Design */
+.cardfx-back {
+  transform: rotateY(180deg);
+  padding: 14px;
+  background: linear-gradient(145deg, #b45309 0%, #451a03 100%);
+  border: 3px solid #fde047;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+}
+
+.cardfx-back.deck-community {
+  background: linear-gradient(145deg, #0284c7 0%, #082f49 100%);
+  border-color: #7dd3fc;
+}
+
+.cardback-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  border: 2px dashed rgba(254, 240, 138, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cardback-corner {
+  position: absolute;
+  color: rgba(254, 240, 138, 0.8);
+  font-size: 16px;
+}
+.cardback-corner.tl { top: 10px; left: 12px; }
+.cardback-corner.tr { top: 10px; right: 12px; }
+.cardback-corner.bl { bottom: 10px; left: 12px; }
+.cardback-corner.br { bottom: 10px; right: 12px; }
+
+.cardback-emblem {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.45);
+  border: 3px solid #fde047;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 800;
+  color: #fef08a;
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.45);
+}
+
+.cardback-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: 0.16em;
+  color: #fef9c3;
+}
+
+.cardback-sub {
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Card Front Collectible Design */
+.cardfx-front {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  background: linear-gradient(
+    165deg,
+    var(--fx-surface-top) 0%,
+    var(--fx-surface-bot) 100%
+  );
+  border: 2.5px solid var(--fx-accent);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.7),
+    0 0 36px var(--fx-glow),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.cardfront-foil-sweep {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 62%
+  );
+  transform: translateX(-100%);
+  pointer-events: none;
+  animation: foilSweep 1.15s ease-in-out 0.65s forwards;
+}
+
+@keyframes foilSweep {
+  from {
+    transform: translateX(-95%);
+  }
+  to {
+    transform: translateX(115%);
+  }
+}
+
+.cardfront-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cardfront-deck-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+}
+
+.cardfront-impact-badge {
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--fx-accent);
+  color: #06101f;
+  box-shadow: 0 0 14px var(--fx-glow);
+}
+
+.cardfront-art-window {
+  flex: 0 0 148px;
+  border-radius: 16px;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(2, 6, 23, 0.55) 100%
+  );
+  border: 1.5px solid color-mix(in srgb, var(--fx-accent) 45%, transparent);
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  overflow: hidden;
+}
+
+.card-svg-art {
+  width: 100%;
+  height: 100%;
+  max-height: 136px;
+  display: block;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+
+.cardfront-text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px 6px 4px;
+  gap: 6px;
+}
+
+.cardfront-title {
+  margin: 0;
+  font-size: 1.38rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.cardfront-effect-chip {
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--fx-accent) 18%, rgba(2, 6, 23, 0.7));
+  border: 1px solid color-mix(in srgb, var(--fx-accent) 55%, transparent);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.cardfront-desc {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+/* Footer Buttons under Card */
+.cardfx-actions {
+  width: 100%;
+  max-width: 316px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 2;
+  animation: actionsReveal 0.35s ease-out 0.48s both;
+}
+
+@keyframes actionsReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cardfx-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 0.96rem;
+}
+
+.cardfx-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.78);
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.cardfx-spectator-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spectator-wait-pill {
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* =====================================================
+   LOBBY 10 CHANCE CARDS GALLERY PREVIEW GRID
+===================================================== */
+.chance-gallery-drawer {
+  padding: 8px 14px 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.chance-gallery-hint {
+  margin: 0 0 10px;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.chance-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.mini-chance-card {
+  --mc-accent: #fbbf24;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 13px;
+  background: rgba(7, 15, 29, 0.85);
+  border: 1.5px solid color-mix(in srgb, var(--mc-accent) 45%, transparent);
+  text-align: left;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.mini-chance-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--mc-accent);
+}
+
+.mini-chance-card.theme-reward { --mc-accent: #34d399; }
+.mini-chance-card.theme-penalty { --mc-accent: #fb7185; }
+.mini-chance-card.theme-move { --mc-accent: #38bdf8; }
+.mini-chance-card.theme-warn { --mc-accent: #fb923c; }
+.mini-chance-card.theme-danger { --mc-accent: #f43f5e; }
+.mini-chance-card.theme-special { --mc-accent: #2dd4bf; }
+
+.mini-chance-art {
+  height: 76px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.85);
+  display: grid;
+  place-items: center;
+  padding: 4px;
+}
+
+.mini-chance-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mini-chance-badge {
+  align-self: flex-start;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--mc-accent) 22%, #0f172a);
+  color: var(--mc-accent);
+}
+
+.mini-chance-meta strong {
+  font-size: 0.82rem;
+  color: #f8fafc;
+}
+
+.mini-chance-meta span:last-child {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+@media (max-height: 670px) {
+  .cardfx-perspective {
+    height: 356px;
+    min-height: 336px;
+  }
+
+  .cardfront-art-window {
+    flex-basis: 122px;
+  }
+
+  .cardfront-title {
+    font-size: 1.22rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardfx-flipper,
+  .cardfx-shockwave,
+  .sparkle-dot,
+  .cardfront-foil-sweep {
+    animation: none !important;
+  }
+}

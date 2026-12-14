@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="gold3d" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="52%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+    <linearGradient id="water3d" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7ee3ed"/>
+      <stop offset="50%" stop-color="#2fa8be"/>
+      <stop offset="100%" stop-color="#176d84"/>
+    </linearGradient>
+    <linearGradient id="turfTop" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#a5d663"/>
+      <stop offset="55%" stop-color="#7eb848"/>
+      <stop offset="100%" stop-color="#5d9434"/>
+    </linearGradient>
+    <linearGradient id="redRoof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e3564b"/>
+      <stop offset="52%" stop-color="#b92924"/>
+      <stop offset="100%" stop-color="#7c1816"/>
+    </linearGradient>
+    <linearGradient id="stoneWall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5efe0"/>
+      <stop offset="55%" stop-color="#dfd3bc"/>
+      <stop offset="100%" stop-color="#b09e80"/>
+    </linearGradient>
+    <radialGradient id="dioramaAO" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1c1108" stop-opacity="0.46"/>
+      <stop offset="70%" stop-color="#1c1108" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#1c1108" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="natShadow" x="-18%" y="-18%" width="136%" height="136%">
+      <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#1c1108" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <!-- Grounded Ambient Shadow -->
+  <ellipse cx="128" cy="222" rx="96" ry="24" fill="url(#dioramaAO)"/>
+
+  <!-- Sculpted 3D Isometric Miniature Diorama Base Slab (Transparent Surround!) -->
+  <!-- Warm Earth + Lush Rounded Grass Turf Diorama Slab -->
+         <polygon points="24,186 128,236 128,220 24,170" fill="#9e6d42"/>
+         <polygon points="232,186 128,236 128,220 232,170" fill="#744b2a"/>
+         <polygon points="128,120 232,170 128,220 24,170" fill="url(#turfTop)" stroke="#c7e88e" stroke-width="2" stroke-linejoin="round"/>
+         <!-- Miniature clay stepping stones & lush bush puffs -->
+         <polygon points="116,198 128,204 140,198 128,192" fill="#e8dec7" stroke="#9e8b6a" stroke-width="1"/>
+         <polygon points="104,205 114,210 124,205 114,200" fill="#dfd4bc" stroke="#9e8b6a" stroke-width="1"/>
+         <circle cx="54" cy="166" r="10" fill="#4f8f34"/><circle cx="51" cy="162" r="7" fill="#7ec24f"/>
+         <circle cx="202" cy="164" r="9" fill="#478530"/><circle cx="200" cy="160" r="6" fill="#74b948"/>
+
+  <!-- Contact Shadow Under Miniature Monument -->
+  <ellipse cx="128" cy="182" rx="64" ry="22" fill="#23160a" opacity="0.24"/>
+
+  <!-- Main 3D Miniature Subject Perched on the Diorama Slab -->
+  <g transform="translate(0, -10)" filter="url(#natShadow)">
+    
+    <!-- Warm cream stucco isometric cottage walls -->
+    <polygon points="74,182 128,208 128,144 74,118" fill="#f7efe0" stroke="#9d8462" stroke-width="1.8" stroke-linejoin="round"/>
+    <polygon points="182,182 128,208 128,144 182,118" fill="#dfd0b5" stroke="#8a7150" stroke-width="1.8" stroke-linejoin="round"/>
+    <!-- Wooden porch steps -->
+    <polygon points="88,194 114,206 124,200 98,188" fill="#c98849" stroke="#78461c" stroke-width="1.4"/>
+    <polygon points="88,199 114,211 114,206 88,194" fill="#9c602a"/>
+    <!-- Warm wooden front door + awning -->
+    <polygon points="92,190 112,200 112,162 92,152" fill="#8f5122" stroke="#522c0e" stroke-width="1.6"/>
+    <circle cx="107" cy="180" r="2.2" fill="#fde047"/>
+    <polygon points="86,154 118,170 124,164 92,148" fill="#5e7c8a" stroke="#364c57" stroke-width="1.4"/>
+    <!-- Warm glowing cozy windows -->
+    <polygon points="144,162 172,148 172,174 144,188" fill="#fef08a" stroke="#8a623a" stroke-width="2.5" stroke-linejoin="round"/>
+    <line x1="158" y1="155" x2="158" y2="181" stroke="#8a623a" stroke-width="2"/>
+    <line x1="144" y1="175" x2="172" y2="161" stroke="#8a623a" stroke-width="2"/>
+    <!-- Pitched terracotta roof + chimney -->
+    <polygon points="154,98 168,104 168,128 154,122" fill="#b4533c" stroke="#6b2618" stroke-width="1.5"/>
+    <polygon points="128,74 58,122 128,154" fill="url(#redRoof)" stroke="#7c1816" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="128,74 198,122 128,154" fill="#94221d" stroke="#5c1310" stroke-width="2" stroke-linejoin="round"/>
+    <!-- Mini flower planter & round potted tree -->
+    <polygon points="142,194 174,178 174,188 142,204" fill="#e5dcc8" stroke="#8c7b62" stroke-width="1.3"/>
+    <circle cx="152" cy="189" r="5" fill="#5aa83d"/><circle cx="163" cy="184" r="5" fill="#74c24d"/>
+    <circle cx="64" cy="170" r="12" fill="#4f9436"/><circle cx="60" cy="165" r="8" fill="#82c952"/>
+  
+  </g>
+</svg>

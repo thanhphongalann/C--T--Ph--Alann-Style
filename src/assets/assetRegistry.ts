@@ -1,0 +1,142 @@
+import { VIETNAMESE_LANDMARKS } from '@shared/landmarksData';
+import type { TileDefinition } from '@shared/types';
+
+export interface AssetSlotConfig {
+  slotId: string;
+  category: 'house' | 'landmark' | 'island' | 'special_tile' | 'vfx';
+  label: string;
+  imageUrl: string | null;
+  aspectRatio?: string;
+  recommendedSize?: string;
+}
+
+export const HOUSE_ASSET_SLOTS: Record<number, AssetSlotConfig> = {
+  1: {
+    slotId: 'house-lv1',
+    category: 'house',
+    label: 'Nhà Cấp 1',
+    imageUrl: '/assets/houses/house-lv1.svg',
+  },
+  2: {
+    slotId: 'house-lv2',
+    category: 'house',
+    label: 'Nhà Cấp 2',
+    imageUrl: '/assets/houses/house-lv2.jpg',
+  },
+  3: {
+    slotId: 'house-lv3',
+    category: 'house',
+    label: 'Nhà Cấp 3',
+    imageUrl: '/assets/houses/house-lv3.svg',
+  },
+  4: {
+    slotId: 'house-villa',
+    category: 'house',
+    label: 'Biểu tượng / Kỳ quan tỉnh',
+    imageUrl: '/assets/houses/house-villa.jpg',
+  },
+};
+
+export const LANDMARK_ASSET_SLOTS: Record<string, AssetSlotConfig> =
+  Object.fromEntries(
+    VIETNAMESE_LANDMARKS.map((lm) => [
+      lm.id,
+      {
+        slotId: lm.assetSlotId,
+        category: 'landmark',
+        label: `${lm.name} (${lm.province})`,
+        imageUrl: `/assets/landmarks/landmark-${String(lm.stt).padStart(2, '0')}.svg`,
+      },
+    ]),
+  );
+
+export const SPECIAL_TILE_ASSET_SLOTS: Record<string, AssetSlotConfig> = {
+  'tile-start': {
+    slotId: 'tile-start',
+    category: 'special_tile',
+    label: 'Góc 1 — Bắt đầu (#1)',
+    imageUrl: '/assets/tiles/tile-start.jpg',
+  },
+  'tile-jail-deserted': {
+    slotId: 'tile-jail-deserted',
+    category: 'special_tile',
+    label: 'Góc 2 — Đảo hoang (#11)',
+    imageUrl: '/assets/tiles/tile-jail-deserted.jpg',
+  },
+  'tile-festival': {
+    slotId: 'tile-festival',
+    category: 'special_tile',
+    label: 'Góc 3 — Sự kiện ×2 & Xây biểu tượng (#21)',
+    imageUrl: '/assets/tiles/tile-festival.svg',
+  },
+  'tile-trade-port': {
+    slotId: 'tile-trade-port',
+    category: 'special_tile',
+    label: 'Góc 4 — Du lịch (#31)',
+    imageUrl: '/assets/tiles/tile-trade-port.jpg',
+  },
+  'tile-go-deserted': {
+    slotId: 'tile-go-deserted',
+    category: 'special_tile',
+    label: 'Đi đến Đảo hoang (#30)',
+    imageUrl: '/assets/tiles/tile-go-deserted.jpg',
+  },
+  'island-1-main': {
+    slotId: 'island-1-main',
+    category: 'island',
+    label: 'Đảo Lam (#6)',
+    imageUrl: '/assets/tiles/island-1-main.jpg',
+  },
+  'island-2-main': {
+    slotId: 'island-2-main',
+    category: 'island',
+    label: 'Đảo San Hô (#16)',
+    imageUrl: '/assets/tiles/island-2-main.jpg',
+  },
+  'island-3-main': {
+    slotId: 'island-3-main',
+    category: 'island',
+    label: 'Đảo Gió (#26)',
+    imageUrl: '/assets/tiles/island-3-main.jpg',
+  },
+  'island-4-main': {
+    slotId: 'island-4-main',
+    category: 'island',
+    label: 'Đảo Mây (#36)',
+    imageUrl: '/assets/tiles/island-4-main.jpg',
+  },
+};
+
+export function getTileAssetUrl(tile: TileDefinition): string {
+  // Every one of the 22 Vietnamese cities directly renders its unique 3D Landmark illustration!
+  if (tile.landmarkId && LANDMARK_ASSET_SLOTS[tile.landmarkId]?.imageUrl) {
+    return LANDMARK_ASSET_SLOTS[tile.landmarkId].imageUrl!;
+  }
+
+  const direct = SPECIAL_TILE_ASSET_SLOTS[tile.assetSlotId]?.imageUrl;
+  if (direct) return direct;
+
+  switch (tile.type) {
+    case 'chance':
+      return '/assets/tiles/tile-chance.svg';
+    case 'community':
+      return '/assets/tiles/tile-community.svg';
+    case 'tax':
+      return '/assets/tiles/tile-tax.svg';
+    default:
+      return '/assets/tiles/tile-start.jpg';
+  }
+}
+
+export const VFX_HOOK_SLOTS = [
+  'vfx-dice-roll',
+  'vfx-island-capture',
+  'vfx-landmark-build',
+  'vfx-festival-x2',
+  'vfx-travel-flight',
+  'vfx-rent-transfer',
+  'vfx-jail-slam',
+  'vfx-victory-confetti',
+] as const;
+
+export type VfxHookId = (typeof VFX_HOOK_SLOTS)[number];

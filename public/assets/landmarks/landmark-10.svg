@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="gold3d" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="52%" stop-color="#eab308"/>
+      <stop offset="100%" stop-color="#a16207"/>
+    </linearGradient>
+    <linearGradient id="water3d" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7ee3ed"/>
+      <stop offset="50%" stop-color="#2fa8be"/>
+      <stop offset="100%" stop-color="#176d84"/>
+    </linearGradient>
+    <linearGradient id="turfTop" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#a5d663"/>
+      <stop offset="55%" stop-color="#7eb848"/>
+      <stop offset="100%" stop-color="#5d9434"/>
+    </linearGradient>
+    <linearGradient id="redRoof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e3564b"/>
+      <stop offset="52%" stop-color="#b92924"/>
+      <stop offset="100%" stop-color="#7c1816"/>
+    </linearGradient>
+    <linearGradient id="stoneWall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5efe0"/>
+      <stop offset="55%" stop-color="#dfd3bc"/>
+      <stop offset="100%" stop-color="#b09e80"/>
+    </linearGradient>
+    <radialGradient id="dioramaAO" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1c1108" stop-opacity="0.46"/>
+      <stop offset="70%" stop-color="#1c1108" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#1c1108" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="natShadow" x="-18%" y="-18%" width="136%" height="136%">
+      <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#1c1108" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <!-- Grounded Ambient Shadow -->
+  <ellipse cx="128" cy="222" rx="96" ry="24" fill="url(#dioramaAO)"/>
+
+  <!-- Sculpted 3D Isometric Miniature Diorama Base Slab (Transparent Surround!) -->
+  <!-- Crystal Cutaway Water + Sandy Seabed Diorama Slab -->
+         <polygon points="24,186 128,236 128,216 24,166" fill="#237e96"/>
+         <polygon points="232,186 128,236 128,216 232,166" fill="#175c72"/>
+         <polygon points="24,193 128,243 128,234 24,184" fill="#9c7a52"/>
+         <polygon points="232,193 128,243 128,234 232,184" fill="#705434"/>
+         <polygon points="128,120 232,166 128,216 24,166" fill="url(#water3d)" stroke="#b6f3fa" stroke-width="2" stroke-linejoin="round"/>
+         <path d="M58,174 Q92,164 128,176 Q164,164 198,174" stroke="#e4fbff" stroke-width="2.5" stroke-linecap="round" opacity="0.72" fill="none"/>
+         <path d="M76,192 Q128,184 180,192" stroke="#c7f5fc" stroke-width="2" stroke-linecap="round" opacity="0.58" fill="none"/>
+
+  <!-- Contact Shadow Under Miniature Monument -->
+  <ellipse cx="128" cy="182" rx="64" ry="22" fill="#23160a" opacity="0.24"/>
+
+  <!-- Main 3D Miniature Subject Perched on the Diorama Slab -->
+  <g transform="translate(0, -10)" filter="url(#natShadow)">
+    
+    <ellipse cx="128" cy="184" rx="78" ry="30" fill="#15803d" stroke="#86efac" stroke-width="2.5"/>
+    <path d="M128,58 C104,96 104,148 128,172 C152,148 152,96 128,58 Z" fill="#f472b6" stroke="#be185d" stroke-width="1.8"/>
+    <path d="M80,84 C76,124 96,158 128,172 C118,132 106,102 80,84 Z" fill="#ec4899" stroke="#be185d" stroke-width="1.8"/>
+    <path d="M176,84 C180,124 160,158 128,172 C138,132 150,102 176,84 Z" fill="#ec4899" stroke="#be185d" stroke-width="1.8"/>
+    <path d="M54,122 C68,154 94,172 128,172 C100,148 80,130 54,122 Z" fill="#db2777"/>
+    <path d="M202,122 C188,154 162,172 128,172 C156,148 176,130 202,122 Z" fill="#db2777"/>
+    <circle cx="128" cy="148" r="14" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>
+  
+  </g>
+</svg>

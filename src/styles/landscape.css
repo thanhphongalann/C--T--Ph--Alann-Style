@@ -1,0 +1,226 @@
+/* =====================================================
+   VIETNAMESE MOUNTAINS, RIVERS & 3D VALLEY LANDSCAPE
+   Eliminates empty dark void around both 3D Board & Lobby
+===================================================== */
+
+.vn-sky-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #b7dbcf 0%,
+    #dcead7 24%,
+    #f2ebd2 46%,
+    #bad9ca 66%,
+    #63a598 86%,
+    #2f6c68 100%
+  );
+}
+
+.vn-sky-backdrop.is-lobby {
+  position: fixed;
+  filter: saturate(0.95) brightness(0.92);
+}
+
+.vn-sun-glow {
+  position: absolute;
+  top: -12%;
+  left: 14%;
+  width: min(62vw, 680px);
+  height: min(62vw, 680px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 250, 224, 0.92) 0%,
+    rgba(253, 232, 178, 0.45) 36%,
+    rgba(246, 226, 170, 0) 72%
+  );
+}
+
+/* Soft drifting watercolor cloud banks */
+.vn-cloud-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.vn-cloud {
+  position: absolute;
+  height: auto;
+  will-change: transform;
+}
+
+.vn-cloud.cloud-1 {
+  top: 4%;
+  left: 4%;
+  width: clamp(190px, 28vw, 390px);
+  animation: vnCloudDriftA 48s ease-in-out infinite alternate;
+}
+
+.vn-cloud.cloud-2 {
+  top: 11%;
+  right: 6%;
+  width: clamp(160px, 24vw, 340px);
+  animation: vnCloudDriftB 56s ease-in-out infinite alternate;
+}
+
+.vn-cloud.cloud-3 {
+  top: 22%;
+  left: 38%;
+  width: clamp(140px, 20vw, 290px);
+  opacity: 0.78;
+  animation: vnCloudDriftA 64s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes vnCloudDriftA {
+  from {
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    transform: translate3d(42px, 6px, 0);
+  }
+}
+
+@keyframes vnCloudDriftB {
+  from {
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    transform: translate3d(-36px, 8px, 0);
+  }
+}
+
+.vn-horizon-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* =====================================================
+   EXTENDED 3D VALLEY TERRAIN ATTACHED TO .board3d-camera
+   Spans 2000x2000 centered beneath the 912x912 board plinth
+===================================================== */
+.terrain3d-world {
+  position: absolute;
+  width: 2000px;
+  height: 2000px;
+  left: 50%;
+  top: 50%;
+  margin-left: -1000px;
+  margin-top: -1000px;
+  transform: translateZ(-36px);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.terrain3d-ground-svg {
+  position: absolute;
+  inset: 0;
+  width: 2000px;
+  height: 2000px;
+  display: block;
+  filter: drop-shadow(0 28px 46px rgba(17, 45, 38, 0.45));
+}
+
+.river-flow-lines {
+  animation: riverCurrentFlow 9s linear infinite;
+}
+
+@keyframes riverCurrentFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -152;
+  }
+}
+
+.sampan-boat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sampanBob 5.4s ease-in-out infinite alternate;
+}
+
+.sampan-boat.boat-2 {
+  animation-duration: 6.8s;
+  animation-delay: -1.8s;
+}
+
+.sampan-boat.boat-3 {
+  animation-duration: 6.1s;
+  animation-delay: -3.2s;
+}
+
+@keyframes sampanBob {
+  from {
+    opacity: 0.94;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Standing 3D Counter-Rotated Karst Mountains, Waterfalls & Bamboo */
+.terrain3d-feature {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.terrain3d-feature-shadow {
+  position: absolute;
+  left: -68px;
+  top: -22px;
+  width: 136px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(22, 48, 36, 0.42) 0%,
+    rgba(22, 48, 36, 0) 72%
+  );
+  transform: scale(var(--feat-scale, 1));
+}
+
+.terrain3d-feature-standee {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 215px;
+  transform-origin: bottom center;
+  transform:
+    translateX(-50%)
+    rotateZ(calc(-1 * var(--cam-yaw, 38deg)))
+    rotateX(calc(-1 * var(--cam-tilt, 50deg)))
+    scale(var(--feat-scale, 1));
+}
+
+.feat-bamboo .terrain3d-feature-standee {
+  width: 148px;
+}
+
+.feat-pagoda-hill .terrain3d-feature-standee {
+  width: 185px;
+}
+
+.terrain-prop-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 10px 14px rgba(15, 38, 30, 0.34));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vn-cloud,
+  .river-flow-lines,
+  .sampan-boat {
+    animation: none;
+  }
+}
