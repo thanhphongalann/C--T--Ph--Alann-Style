@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   Crown,
+  Bot,
   LogIn,
   LogOut,
   Palette,
@@ -63,6 +64,7 @@ interface LobbyScreenProps {
     avatar: string,
     character?: CharacterConfig,
     accountUsername?: string,
+    vsComputer?: boolean,
   ) => void;
   onJoinRoom: (
     code: string,
@@ -117,7 +119,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   );
   const [avatar] = useState(saved.avatar || PLAYER_AVATARS[0]);
   const [joinCode, setJoinCode] = useState(urlRoomCode);
-  const [entryMode, setEntryMode] = useState<'create' | 'join'>(
+  const [entryMode, setEntryMode] = useState<'create' | 'join' | 'computer'>(
     urlRoomCode ? 'join' : 'create',
   );
   const [copied, setCopied] = useState<'code' | 'link' | null>(null);
@@ -166,8 +168,14 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
     const handleSubmit = (e: React.FormEvent) => {
       e.preventDefault();
       if (!canSubmit) return;
-      if (entryMode === 'create') {
-        onCreateRoom(playerName.trim(), avatar, character, account?.username);
+      if (entryMode === 'create' || entryMode === 'computer') {
+        onCreateRoom(
+          playerName.trim(),
+          avatar,
+          character,
+          account?.username,
+          entryMode === 'computer',
+        );
       } else if (joinCode.trim().length >= 4) {
         onJoinRoom(
           joinCode.trim(),
@@ -275,6 +283,16 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               <button
                 type="button"
                 role="tab"
+                aria-selected={entryMode === 'computer'}
+                className={`mode-tab ${entryMode === 'computer' ? 'active' : ''}`}
+                onClick={() => setEntryMode('computer')}
+              >
+                <Bot size={16} />
+                Đấu với máy
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={entryMode === 'join'}
                 className={`mode-tab ${entryMode === 'join' ? 'active' : ''}`}
                 onClick={() => setEntryMode('join')}
@@ -283,6 +301,12 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 Vào bằng mã
               </button>
             </div>
+
+            {entryMode === 'computer' && (
+              <p className="mode-hint">
+                Đấu 1–1 với máy. Lượt đầu bốc thăm; mỗi ván diễn biến khác nhau.
+              </p>
+            )}
 
             <div className="form-group">
               <label htmlFor="player-name-input">Tên hiển thị của bạn</label>
@@ -323,7 +347,9 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             >
               {entryMode === 'create'
                 ? 'Tạo phòng & Lấy link mời'
-                : 'Tham gia phòng ngay'}
+                : entryMode === 'computer'
+                  ? 'Bắt đầu ván với máy'
+                  : 'Tham gia phòng ngay'}
             </button>
           </form>
 
@@ -334,14 +360,14 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
               className="spec-toggle-btn"
               onClick={() => setShowBoardSpec((v) => !v)}
             >
-              <span>📋 Cấu trúc bàn cờ (40 ô • 4 Điều kiện thắng • 22 Biểu tượng VN)</span>
+              <span>📋 Cấu trúc bàn cờ (40 ô • 3 Điều kiện thắng • 22 Biểu tượng VN)</span>
               <span>{showBoardSpec ? 'Ẩn ▲' : 'Xem ▼'}</span>
             </button>
 
             {showBoardSpec && (
               <div className="spec-drawer">
                 <div className="spec-block">
-                  <h4>4 Điều kiện chiến thắng</h4>
+                  <h4>3 Điều kiện chiến thắng</h4>
                   <ul>
                     {WIN_CONDITIONS_META.map((w) => (
                       <li key={w.key}>
@@ -488,6 +514,11 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                       {p.id === myPlayerId && (
                         <span className="mini-tag me">Bạn</span>
                       )}
+                      {p.isBot && (
+                        <span className="mini-tag bot">
+                          <Bot size={11} /> Máy
+                        </span>
+                      )}
                       {p.isHost && (
                         <span className="mini-tag host">
                           <Crown size={11} /> Chủ phòng
@@ -505,7 +536,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                           : '⏳ Đang chờ sẵn sàng'}
                     </span>
                   </div>
-                  {isHost && !p.isHost && (
+                  {isHost && !p.isHost && !p.isBot && (
                     <button
                       type="button"
                       className="icon-kick-btn"
@@ -621,24 +652,6 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   </select>
                 </label>
 
-                <label className="setting-item">
-                  <span>Thời lượng ván</span>
-                  <select
-                    value={room.settings.matchDurationMinutes}
-                    disabled={!isHost}
-                    onChange={(e) =>
-                      onUpdateSettings({
-                        matchDurationMinutes: Number(e.target.value),
-                      })
-                    }
-                  >
-                    {[15, 20, 30, 45].map((m) => (
-                      <option key={m} value={m}>
-                        {m} phút
-                      </option>
-                    ))}
-                  </select>
-                </label>
               </div>
             </section>
 

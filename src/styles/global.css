@@ -808,6 +808,11 @@
   color: #fde68a;
 }
 
+.mini-tag.bot {
+  background: rgba(168, 85, 247, 0.2);
+  color: #d8b4fe;
+}
+
 .mini-tag.turn {
   background: rgba(16, 185, 129, 0.25);
   color: #6ee7b7;
@@ -1773,7 +1778,7 @@
 
   .mobile-players-strip,
   .mobile-bottom-dock,
-  .mobile-sheet-backdrop {
+  .mobile-sheet-backdrop:not(.hud-drawer-backdrop) {
     display: none !important;
   }
 
@@ -1864,8 +1869,66 @@
 }
 
 /* =====================================================
-   WARM VIETNAMESE HERITAGE SURFACE HARMONY (CARDS & MODALS)
+   VIBRANT GLOSSY 3D CARTOON GAME UI HARMONY (MONOPOLY GO VIBE)
 ===================================================== */
+.game-shell {
+  background: linear-gradient(180deg, #4fc0f7 0%, #87dcff 40%, #2ab4d6 100%);
+}
+
+.primary-cta {
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(14, 70, 32, 0.45);
+  box-shadow: 0 4px 0 #15803d, 0 10px 20px rgba(22, 163, 74, 0.34);
+}
+
+.primary-cta.danger-gradient {
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+  box-shadow: 0 4px 0 #9f1239, 0 10px 20px rgba(225, 29, 72, 0.34);
+}
+
+.primary-cta.end-turn-cta,
+.dock-cta.end {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow: 0 4px 0 #0369a1, 0 10px 20px rgba(2, 132, 199, 0.34);
+}
+
+.dock-cta {
+  border: 2px solid rgba(255, 255, 255, 0.72);
+}
+
+.dock-cta.active {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  box-shadow: 0 4px 0 #15803d, 0 8px 18px rgba(22, 163, 74, 0.36);
+}
+
+.game-topbar,
+.mobile-bottom-dock,
+.desktop-sidebar,
+.waiting-topbar,
+.waiting-card,
+.waiting-footer {
+  background: rgba(15, 44, 74, 0.86) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+.mobile-players-strip {
+  background: rgba(15, 44, 74, 0.74);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.m-player-chip,
+.room-pill-btn,
+.timer-pill,
+.turn-pill,
+.topbar-icon-btn,
+.stage-live-toast,
+.waiting-turn-pill,
+.dock-wait-chip,
+.secondary-btn,
+.ghost-btn,
+.chip-btn,
 .panel-section,
 .ti-section,
 .catalog-item,
@@ -1876,95 +1939,80 @@
 .ranking-row,
 .db-node-card,
 .history-card,
-.db-source-bar {
-  background: rgba(45, 27, 16, 0.82);
-  border-color: var(--border-subtle);
-}
-
+.db-source-bar,
 .player-card,
 .lm-pick-card,
-.island-pill-btn {
-  background: rgba(52, 31, 18, 0.88);
-  border-color: var(--border-subtle);
+.island-pill-btn,
+.waiting-player-row,
+.chat-line {
+  background: rgba(18, 52, 86, 0.84) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
 }
 
-.action-modal {
-  background: linear-gradient(180deg, #352114 0%, #21140c 100%);
-  border: 1.5px solid var(--border-strong);
-  box-shadow: 0 24px 60px rgba(18, 10, 4, 0.72);
-}
-
-.modal-art-hero {
-  border-color: rgba(224, 173, 74, 0.72);
-  background: #2b1a10;
-  box-shadow: 0 12px 26px rgba(18, 10, 4, 0.52), 0 0 20px rgba(217, 151, 38, 0.25);
-}
-
-.modal-kicker {
-  color: #f5c04a;
-}
-
-.modal-peek-btn,
-.sheet-close-btn,
-.region-tab,
-.db-tab,
-.db-refresh-btn {
-  background: rgba(44, 27, 16, 0.88);
-  border-color: var(--border-subtle);
-}
-
+.chip-btn.accent,
+.dock-nav-btn.active,
+.sb-tab.active,
 .region-tab.active,
 .filter-pill.active,
 .db-tab.active,
 .lm-pick-card.selected {
-  border-color: rgba(224, 173, 74, 0.72);
-  background: rgba(180, 83, 9, 0.34);
-  color: #fef3c7;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.38), rgba(2, 132, 199, 0.45)) !important;
+  border-color: rgba(186, 230, 253, 0.78) !important;
+  color: #ffffff !important;
+}
+
+.action-modal,
+.portrait-rotate-card,
+.mobile-sheet {
+  background: linear-gradient(180deg, #1d4e7c 0%, #123354 100%) !important;
+  border-color: rgba(255, 255, 255, 0.36) !important;
+  box-shadow: 0 24px 60px rgba(8, 30, 56, 0.62);
+}
+
+.modal-art-hero,
+.ti-hero-thumb,
+.ti-lm-thumb,
+.lm-pick-thumb {
+  background: radial-gradient(circle at 50% 45%, #38bdf844, #0f3052) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  object-fit: contain;
+  padding: 3px;
+}
+
+.ti-hero-thumb img,
+.modal-art-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 2px;
+  display: block;
 }
 
 .ti-banner {
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--ti-accent) 28%, #342013) 0%,
-    rgba(36, 22, 13, 0.96) 100%
-  );
-}
-
-.ti-hero-thumb,
-.ti-lm-thumb,
-.lm-pick-thumb {
-  background: #f3e4c3;
-  border-color: rgba(217, 167, 74, 0.65);
-}
-
-.ti-rent-table > div {
-  background: rgba(62, 38, 22, 0.56);
-}
-
-.ti-rent-table > div.active-row {
-  background: rgba(180, 83, 9, 0.36);
-  border: 1px solid rgba(224, 173, 74, 0.65);
+    color-mix(in srgb, var(--ti-accent) 34%, #184772) 0%,
+    rgba(16, 46, 76, 0.96) 100%
+  ) !important;
 }
 
 .logchat-form input,
-.quick-sail-row select {
-  background: rgba(26, 15, 9, 0.9);
-  border-color: var(--border-strong);
+.quick-sail-row select,
+.setting-item select,
+.lobby-chat-form input {
+  background: rgba(10, 32, 56, 0.84) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
 }
 
-.logchat-form button {
-  background: linear-gradient(135deg, #c2410c, #991b1b);
-  border: 1px solid rgba(245, 200, 95, 0.45);
+.logchat-form button,
+.lobby-chat-form button {
+  background: linear-gradient(180deg, #38bdf8, #0284c7) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.65) !important;
 }
 
-.mini-tag.me,
-.item-chip {
-  background: rgba(217, 151, 38, 0.24);
-  color: #fde6a8;
-}
-
-.ci-loc {
-  color: #f3ca6b;
+.game-shell.is-mobile-landscape .mobile-players-strip {
+  background: transparent !important;
+  border: none !important;
 }
 
 /* =====================================================
@@ -2271,4 +2319,866 @@
 
 .game-shell.is-mobile-landscape .landmark-picker-list {
   max-height: 135px;
+}
+
+/* =====================================================
+   CLEAN 4-CORNER MINIMALIST HUD (FULL-CANVAS 100% 3D BOARD)
+   - Bottom-Right (slot-br) is ALWAYS SELF
+   - Each player card displays ONLY: Avatar, Name, Cash, Total Net Worth
+   - Zero heavy sidebars or bottom docks; crisp on PC, Mobile Landscape & Portrait
+===================================================== */
+.game-shell.is-clean-hud {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.game-shell.is-clean-hud.is-virtual-landscape {
+  position: fixed;
+  width: 100dvh;
+  height: 100dvw;
+}
+
+.game-shell.is-clean-hud .full-canvas-stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Top-Center Minimal Floating Utility Pill */
+.hud-top-pill {
+  position: absolute;
+  top: calc(10px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 99px;
+  background: rgba(15, 44, 74, 0.86);
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 8px 22px rgba(8, 30, 56, 0.32);
+  backdrop-filter: blur(12px);
+  max-width: calc(100% - 20px);
+}
+
+.hud-top-pill .topbar-brand-logo {
+  height: 26px;
+  border-radius: 6px;
+  flex: 0 0 auto;
+}
+
+.hud-top-pill .room-pill-btn,
+.hud-top-pill .timer-pill {
+  padding: 4px 9px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.hud-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.hud-top-actions .topbar-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 99px;
+  color: #e0f2fe;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.hud-top-actions .topbar-icon-btn:hover {
+  background: rgba(56, 189, 248, 0.28) !important;
+  border-color: rgba(186, 230, 253, 0.65) !important;
+  color: #ffffff;
+}
+
+.hud-top-actions .topbar-icon-btn.is-active {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.55), rgba(2, 132, 199, 0.7)) !important;
+  border-color: rgba(224, 242, 254, 0.85) !important;
+  color: #ffffff;
+}
+
+/* Subtle Live Ticker & Map-Pick Banner cleanly under Top Pill */
+.game-shell.is-clean-hud .stage-live-toast.clean-ticker {
+  top: calc(56px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  max-width: min(56%, 460px);
+  padding: 4px 13px;
+  font-size: 0.74rem;
+  color: #f0f9ff;
+}
+
+.game-shell.is-clean-hud .sail-banner {
+  top: calc(56px + var(--safe-top));
+  z-index: 27;
+  max-width: min(64%, 520px);
+}
+
+/* 4-Corner Player HUD Slots */
+.corner-hud-slot {
+  position: absolute;
+  z-index: 28;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.corner-hud-slot.slot-tl {
+  top: calc(10px + var(--safe-top));
+  left: 12px;
+  align-items: flex-start;
+}
+
+.corner-hud-slot.slot-tr {
+  top: calc(10px + var(--safe-top));
+  right: 12px;
+  align-items: flex-end;
+}
+
+.corner-hud-slot.slot-bl {
+  bottom: calc(12px + var(--safe-bottom));
+  left: 12px;
+  align-items: flex-start;
+}
+
+.corner-hud-slot.slot-br {
+  bottom: calc(12px + var(--safe-bottom));
+  right: 12px;
+  align-items: flex-end;
+}
+
+/* Minimalist Corner Player Card (Avatar + Name + Cash + Total ONLY) */
+.corner-player-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 152px;
+  max-width: 210px;
+  padding: 6px 13px 6px 7px;
+  border-radius: 17px;
+  background: rgba(15, 44, 74, 0.88);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(11px);
+  box-shadow: 0 8px 22px rgba(8, 30, 56, 0.34);
+  text-align: left;
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.corner-player-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.52);
+}
+
+/* Mirror Right-Edge Corners (TR & BR) so Avatar anchors symmetrically to the outer edge */
+.corner-hud-slot.slot-tr .corner-player-card,
+.corner-hud-slot.slot-br .corner-player-card {
+  flex-direction: row-reverse;
+  text-align: right;
+  padding: 6px 7px 6px 13px;
+}
+
+.corner-player-card.is-self {
+  border-color: rgba(251, 191, 36, 0.78);
+  background: linear-gradient(
+    145deg,
+    rgba(22, 62, 102, 0.92) 0%,
+    rgba(13, 39, 68, 0.92) 100%
+  );
+  box-shadow:
+    0 0 0 1px rgba(253, 224, 71, 0.32),
+    0 10px 24px rgba(8, 30, 56, 0.42);
+}
+
+.corner-player-card.is-out {
+  opacity: 0.5;
+  filter: grayscale(0.82);
+}
+
+.cpc-avatar {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  border: 2px solid var(--p-color);
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgba(255, 255, 255, 0.24),
+    rgba(10, 32, 56, 0.88)
+  );
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.cpc-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.cpc-name {
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: #e0f2fe;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 126px;
+}
+
+.cpc-cash {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #fde047;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(8, 28, 52, 0.55);
+}
+
+.cpc-total {
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: #bae6fd;
+  white-space: nowrap;
+}
+
+/* Bottom-Center Clean Primary Action CTA */
+.hud-bottom-cta {
+  position: absolute;
+  bottom: calc(14px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 29;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.game-shell.is-clean-hud .waiting-turn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 99px;
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #f0f9ff;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 20px rgba(8, 30, 56, 0.32);
+  white-space: nowrap;
+}
+
+/* Unified Slide-Over Drawer (Desktop & Landscape = Right Drawer; Portrait = Bottom Sheet) */
+.hud-drawer-backdrop {
+  z-index: 70;
+}
+
+@media (min-width: 681px) {
+  .hud-drawer-backdrop {
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+
+  .hud-drawer-panel {
+    width: min(376px, 88vw);
+    height: 100%;
+    max-height: 100%;
+    border-radius: 22px 0 0 22px;
+    border-top: none;
+    border-left: 2px solid rgba(255, 255, 255, 0.36);
+    padding-bottom: 0;
+    animation: drawerSlideIn 0.2s ease-out;
+  }
+
+  .hud-drawer-panel .sheet-handle {
+    display: none;
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(36px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* =====================================================
+   CLEAN HUD — MOBILE LANDSCAPE (REAL OR VIRTUAL 90° ROTATE)
+===================================================== */
+.game-shell.is-clean-hud.is-mobile-landscape .hud-top-pill {
+  top: 5px;
+  padding: 3px 6px;
+  gap: 5px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .hud-top-pill .topbar-brand-logo {
+  height: 20px;
+  border-radius: 4px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .hud-top-pill .room-pill-btn,
+.game-shell.is-clean-hud.is-mobile-landscape .hud-top-pill .timer-pill {
+  padding: 2px 7px;
+  font-size: 0.7rem;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .hud-top-actions {
+  gap: 3px;
+  padding-left: 5px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .hud-top-actions .topbar-icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .stage-live-toast.clean-ticker,
+.game-shell.is-clean-hud.is-mobile-landscape .sail-banner {
+  top: 41px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 48%;
+  padding: 3px 10px;
+  font-size: 0.67rem;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .corner-hud-slot.slot-tl {
+  top: 6px;
+  left: max(8px, var(--safe-top));
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .corner-hud-slot.slot-tr {
+  top: 6px;
+  right: max(8px, var(--safe-bottom));
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .corner-hud-slot.slot-bl {
+  bottom: 6px;
+  left: max(8px, var(--safe-top));
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .corner-hud-slot.slot-br {
+  bottom: 6px;
+  right: max(8px, var(--safe-bottom));
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .corner-player-card {
+  min-width: 118px;
+  max-width: 156px;
+  padding: 4px 8px 4px 5px;
+  gap: 6px;
+  border-radius: 13px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .corner-hud-slot.slot-tr .corner-player-card,
+.game-shell.is-clean-hud.is-mobile-landscape .corner-hud-slot.slot-br .corner-player-card {
+  padding: 4px 5px 4px 8px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .cpc-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .cpc-avatar svg {
+  width: 24px;
+  height: 24px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .cpc-name {
+  font-size: 0.67rem;
+  max-width: 92px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .cpc-cash {
+  font-size: 0.8rem;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .cpc-total {
+  font-size: 0.61rem;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .hud-bottom-cta {
+  bottom: 6px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .hud-bottom-cta .primary-cta,
+.game-shell.is-clean-hud.is-mobile-landscape .hud-bottom-cta .secondary-btn {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 0.82rem;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .waiting-turn-pill {
+  min-height: 34px;
+  padding: 5px 14px;
+  font-size: 0.74rem;
+}
+
+/* Keep Camera FABs cleanly centered on right edge between slot-tr & slot-br */
+.game-shell.is-clean-hud.is-mobile-landscape .camera-fab-stack {
+  top: 50%;
+  right: max(6px, var(--safe-bottom));
+  transform: translateY(-50%);
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .cam-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .cam-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* =====================================================
+   CLEAN HUD — MOBILE PORTRAIT (NARROW PHONES <= 680px)
+===================================================== */
+@media (max-width: 680px) {
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .hud-top-pill {
+    top: calc(6px + var(--safe-top));
+    padding: 4px 6px;
+    gap: 4px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .hud-top-pill .topbar-brand-logo {
+    height: 22px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .hud-top-pill .room-pill-btn,
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .hud-top-pill .timer-pill {
+    padding: 3px 7px;
+    font-size: 0.72rem;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .hud-top-actions {
+    gap: 3px;
+    padding-left: 4px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .hud-top-actions .topbar-icon-btn {
+    width: 27px;
+    height: 27px;
+  }
+
+  /* Place Top-Left & Top-Right player corners right below the top pill */
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .corner-hud-slot.slot-tl {
+    top: calc(50px + var(--safe-top));
+    left: 6px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .corner-hud-slot.slot-tr {
+    top: calc(50px + var(--safe-top));
+    right: 6px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .corner-hud-slot.slot-bl {
+    bottom: calc(8px + var(--safe-bottom));
+    left: 6px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .corner-hud-slot.slot-br {
+    bottom: calc(8px + var(--safe-bottom));
+    right: 6px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .corner-player-card {
+    min-width: 118px;
+    max-width: 158px;
+    padding: 4px 8px 4px 5px;
+    gap: 6px;
+    border-radius: 13px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .corner-hud-slot.slot-tr .corner-player-card,
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .corner-hud-slot.slot-br .corner-player-card {
+    padding: 4px 5px 4px 8px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .cpc-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .cpc-avatar svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .cpc-name {
+    font-size: 0.69rem;
+    max-width: 96px;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .cpc-cash {
+    font-size: 0.82rem;
+  }
+
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .cpc-total {
+    font-size: 0.62rem;
+  }
+
+  /* Ticker sits below the top corner cards so zero horizontal squeeze */
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .stage-live-toast.clean-ticker,
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .sail-banner {
+    top: calc(114px + var(--safe-top));
+    max-width: 92%;
+  }
+
+  /* Raise Bottom CTA above Bottom-Left & Bottom-Right corner cards on narrow portrait phones */
+  .game-shell.is-clean-hud:not(.is-mobile-landscape) .hud-bottom-cta {
+    bottom: calc(74px + var(--safe-bottom));
+  }
+}
+
+/* =====================================================
+   SPOTLIGHT MODE HUD DIMMING & TOP CONTROL BAR
+   Dims 4 corner HUD cards while keeping Spotlight Bar & glowing tiles bright!
+===================================================== */
+.game-shell.is-clean-hud .corner-hud-slot,
+.game-shell.is-clean-hud .hud-top-pill {
+  transition: opacity 0.34s ease, filter 0.34s ease;
+}
+
+.game-shell.is-clean-hud.is-spotlight-active .corner-hud-slot,
+.game-shell.is-clean-hud.is-spotlight-active .hud-top-pill {
+  opacity: 0.22;
+  filter: brightness(0.42);
+  pointer-events: none;
+}
+
+.spotlight-control-bar {
+  position: absolute;
+  top: calc(12px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: min(94%, 580px);
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: linear-gradient(
+    180deg,
+    rgba(24, 52, 86, 0.96) 0%,
+    rgba(11, 29, 52, 0.97) 100%
+  );
+  border: 2px solid #fde047;
+  box-shadow:
+    0 0 32px rgba(253, 224, 71, 0.45),
+    0 14px 36px rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(12px);
+  text-align: center;
+  animation: spotlightBarIn 0.26s cubic-bezier(0.2, 0.95, 0.35, 1);
+}
+
+@keyframes spotlightBarIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+.spotlight-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #fef9c3;
+  line-height: 1.3;
+}
+
+.spotlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.spotlight-mode-btn {
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.1);
+  color: #e0f2fe;
+  font-size: 0.76rem;
+  font-weight: 800;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.spotlight-mode-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.spotlight-mode-btn.is-active {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  border-color: #ffffff;
+  color: #2b1102;
+  box-shadow: 0 3px 0 #92400e, 0 0 18px rgba(251, 191, 36, 0.55);
+}
+
+.spotlight-mode-btn.is-voucher.is-active {
+  background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+  color: #022c22;
+  box-shadow: 0 3px 0 #065f46;
+}
+
+.spotlight-skip-btn {
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1.5px solid rgba(248, 113, 113, 0.5);
+  background: rgba(127, 29, 29, 0.45);
+  color: #fecaca;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.spotlight-skip-btn:hover {
+  background: rgba(185, 28, 28, 0.65);
+  color: #ffffff;
+}
+
+.spotlight-bottom-hint {
+  border-color: rgba(253, 224, 71, 0.75) !important;
+  color: #fef08a !important;
+  background: rgba(15, 36, 62, 0.92) !important;
+  box-shadow: 0 0 22px rgba(253, 224, 71, 0.35);
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .spotlight-control-bar {
+  top: 6px;
+  padding: 6px 12px;
+  gap: 5px;
+  border-radius: 15px;
+  max-width: min(86%, 540px);
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .spotlight-title {
+  font-size: 0.74rem;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .spotlight-mode-btn,
+.game-shell.is-clean-hud.is-mobile-landscape .spotlight-skip-btn {
+  padding: 4px 9px;
+  font-size: 0.69rem;
+}
+
+/* =====================================================
+   COMPACT HELD-CARDS BAG PILL & DRAWER
+===================================================== */
+.hud-bottom-cta {
+  gap: 8px;
+}
+
+.card-bag-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 99px;
+  border: 2px solid #fde047;
+  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 0 #78350f, 0 8px 18px rgba(180, 83, 9, 0.42);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.card-bag-pill-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.card-bag-pill-btn.is-active {
+  box-shadow: 0 0 0 2px #ffffff, 0 4px 0 #78350f;
+}
+
+.game-shell.is-clean-hud.is-mobile-landscape .card-bag-pill-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 0.74rem;
+}
+
+.held-cards-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.held-utility-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(253, 224, 71, 0.55);
+  background: rgba(15, 42, 70, 0.86);
+}
+
+.held-utility-card.is-escape {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.55), rgba(15, 42, 70, 0.9));
+}
+
+.held-utility-card.is-voucher {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.45), rgba(15, 42, 70, 0.9));
+}
+
+.held-util-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+}
+
+.held-util-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.held-util-body strong {
+  font-size: 0.86rem;
+  color: #fef9c3;
+}
+
+.held-util-body span {
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.held-section-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  margin-top: 4px;
+}
+
+.held-action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.held-action-card {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(13, 36, 62, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+}
+
+.held-card-thumb {
+  width: 62px;
+  height: 62px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14), rgba(6, 20, 38, 0.88));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.held-card-thumb .card-svg-art {
+  max-height: 54px;
+}
+
+.held-card-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.held-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.held-card-head strong {
+  font-size: 0.86rem;
+  color: #ffffff;
+}
+
+.held-card-badge {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #fde047;
+  color: #2b1102;
+  white-space: nowrap;
+}
+
+.held-card-info p {
+  margin: 0;
+  font-size: 0.73rem;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.held-use-btn {
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  font-size: 0.76rem !important;
+  border-radius: 10px !important;
 }

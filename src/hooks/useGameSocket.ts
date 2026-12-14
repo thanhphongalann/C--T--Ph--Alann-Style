@@ -132,6 +132,7 @@ export function useGameSocket() {
       avatar: string,
       character?: CharacterConfig,
       accountUsername?: string,
+      vsComputer = false,
     ) => {
       savePlayerProfile(playerName, avatar);
       getGameSocket().emit('create_room', {
@@ -139,6 +140,7 @@ export function useGameSocket() {
         avatar,
         character,
         accountUsername,
+        vsComputer,
         playerToken: getOrCreateTabToken(),
       });
     },
@@ -206,6 +208,10 @@ export function useGameSocket() {
     getGameSocket().emit('submit_action', payload);
   }, []);
 
+  const useHeldCard = useCallback((cardIndex: number) => {
+    getGameSocket().emit('use_held_card', { cardIndex });
+  }, []);
+
   const endTurn = useCallback(() => {
     getGameSocket().emit('end_turn');
   }, []);
@@ -234,6 +240,7 @@ export function useGameSocket() {
     startGame,
     rollDice,
     submitAction,
+    useHeldCard,
     endTurn,
     sendChat,
     rematchLobby,

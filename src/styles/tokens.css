@@ -1,25 +1,25 @@
 :root {
-  --bg-deep: #1d130b;
-  --bg-surface: #2a1b11;
-  --bg-elevated: #3a2618;
-  --bg-glass: rgba(34, 21, 13, 0.88);
-  --border-subtle: rgba(217, 167, 74, 0.26);
-  --border-strong: rgba(224, 173, 74, 0.48);
+  --bg-deep: #13446c;
+  --bg-surface: #173b5e;
+  --bg-elevated: #214e78;
+  --bg-glass: rgba(16, 46, 76, 0.84);
+  --border-subtle: rgba(255, 255, 255, 0.2);
+  --border-strong: rgba(255, 255, 255, 0.38);
 
-  --text-primary: #fbf4e4;
-  --text-secondary: #d7c3a2;
-  --text-muted: #a68d68;
+  --text-primary: #ffffff;
+  --text-secondary: #cbe8ff;
+  --text-muted: #8dbce0;
 
-  --accent-primary: #d99726;
-  --accent-secondary: #158074;
-  --accent-gold: #f5c04a;
-  --accent-emerald: #22966c;
-  --accent-danger: #dc3c4c;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #22c55e;
+  --accent-gold: #fbbf24;
+  --accent-emerald: #22c55e;
+  --accent-danger: #fb7185;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
 
   --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
@@ -74,6 +74,6 @@ button:disabled {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(217, 167, 74, 0.32);
+  background: rgba(255, 255, 255, 0.3);
   border-radius: 99px;
 }

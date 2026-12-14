@@ -14,6 +14,7 @@ interface VfxLayerProps {
   game: GameState;
   players: PlayerState[];
   isAnimatingMove: boolean;
+  trailTileIndex?: number | null;
 }
 
 interface FloatingMoneyFx {
@@ -21,11 +22,20 @@ interface FloatingMoneyFx {
   playerName: string;
   color: string;
   delta: number;
+  label?: string;
+  isStartBonus?: boolean;
 }
 
 interface CenterBannerFx {
   id: string;
-  kind: 'jail' | 'port' | 'landmark' | 'house' | 'takeover' | 'jackpot';
+  kind:
+    | 'jail'
+    | 'port'
+    | 'landmark'
+    | 'house'
+    | 'takeover'
+    | 'jackpot'
+    | 'start_bonus';
   title: string;
   subtitle: string;
   imageUrl?: string | null;
@@ -37,6 +47,7 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
   game,
   players,
   isAnimatingMove,
+  trailTileIndex = null,
 }) => {
   const [moneyPopups, setMoneyPopups] = useState<FloatingMoneyFx[]>([]);
   const [banner, setBanner] = useState<CenterBannerFx | null>(null);
@@ -44,6 +55,8 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
   const prevCashRef = useRef<Record<string, number>>(
     Object.fromEntries(players.map((p) => [p.id, p.cash])),
   );
+  const prevStartBonusSeqRef = useRef<number>(game.lastStartBonus?.seq ?? 0);
+  const creditedStartBonusRef = useRef<Record<string, number>>({});
   const prevMaroonedRef = useRef<Record<string, number>>(
     Object.fromEntries(players.map((p) => [p.id, p.maroonedTurns])),
   );
@@ -81,22 +94,74 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
     }, durationMs);
   };
 
+  const pushMoneyPopup = (fx: Omit<FloatingMoneyFx, 'id'>, durationMs = 1900) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setMoneyPopups((prev) => [...prev.slice(-4), { ...fx, id }]);
+    window.setTimeout(() => {
+      setMoneyPopups((curr) => curr.filter((x) => x.id !== id));
+    }, durationMs);
+  };
+
+  // Immediate live Start Tile (#1) Pass-Through OR Exact-Landing Coin Burst VFX!
+  // Fires the exact moment the hopping pawn crosses tile index 0 (or on settle fallback).
+  useEffect(() => {
+    const bonus = game.lastStartBonus;
+    if (!bonus || bonus.seq <= prevStartBonusSeqRef.current) return;
+
+    const shouldFireNow = trailTileIndex === 0 || !isAnimatingMove;
+    if (!shouldFireNow) return;
+
+    prevStartBonusSeqRef.current = bonus.seq;
+    const beneficiary = players.find((p) => p.id === bonus.playerId);
+    if (!beneficiary) return;
+
+    creditedStartBonusRef.current[bonus.playerId] =
+      (creditedStartBonusRef.current[bonus.playerId] ?? 0) + bonus.amount;
+
+    const isExactLand = bonus.mode === 'land';
+    pushMoneyPopup(
+      {
+        playerName: beneficiary.name,
+        color: beneficiary.color,
+        delta: bonus.amount,
+        label: isExactLand ? 'Đứng Bắt đầu' : 'Qua Bắt đầu',
+        isStartBonus: true,
+      },
+      2200,
+    );
+
+    triggerBanner(
+      {
+        kind: 'start_bonus',
+        title: isExactLand
+          ? `🎉 ĐỨNG Ô BẮT ĐẦU! +${formatMoney(bonus.amount)}`
+          : `🏁 QUA Ô BẮT ĐẦU! +${formatMoney(bonus.amount)}`,
+        subtitle: `${beneficiary.name} tự động nhận thưởng qua cổng Bắt đầu (#1)!`,
+        imageUrl: '/assets/tiles/tile-start.png',
+        accent: '#22c55e',
+      },
+      2100,
+    );
+  }, [game.lastStartBonus, trailTileIndex, isAnimatingMove, players]);
+
   // Trigger visual effects once pawn finishes hopping/dice finish rolling!
   useEffect(() => {
     if (isAnimatingMove) return;
 
-    // 1. Floating money gain / loss popups
+    // 1. Floating money gain / loss popups (subtract already-shown Start bonus to prevent duplicate popups)
     const newPopups: FloatingMoneyFx[] = [];
     for (const p of players) {
       const prev = prevCashRef.current[p.id];
+      const alreadyCredited = creditedStartBonusRef.current[p.id] ?? 0;
+      delete creditedStartBonusRef.current[p.id];
       if (prev !== undefined && p.cash !== prev) {
-        const delta = p.cash - prev;
-        if (Math.abs(delta) >= 20) {
+        const netDelta = p.cash - prev - alreadyCredited;
+        if (Math.abs(netDelta) >= 20) {
           newPopups.push({
             id: `${Date.now()}-${p.id}-${Math.random().toString(36).slice(2, 5)}`,
             playerName: p.name,
             color: p.color,
-            delta,
+            delta: netDelta,
           });
         }
       }
@@ -119,7 +184,7 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
             kind: 'jail',
             title: 'VÀO ĐẢO HOANG!',
             subtitle: `${p.name} bị mắc kẹt (${p.maroonedTurns} lượt) tại góc Đảo hoang #11`,
-            imageUrl: '/assets/tiles/tile-jail-deserted.jpg',
+            imageUrl: '/assets/tiles/tile-jail-deserted.png',
             accent: '#f43f5e',
           },
           2400,
@@ -182,7 +247,7 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
             kind: 'takeover',
             title: `⚔️ CHIẾM ${meta.name.toUpperCase()}!`,
             subtitle: `${newOwner?.name ?? 'Người chơi'} đã thâu tóm toàn bộ hòn đảo!`,
-            imageUrl: `/assets/tiles/${meta.id}-main.jpg`,
+            imageUrl: `/assets/tiles/${meta.id}-main.png`,
             accent: meta.accent,
           },
           2400,
@@ -215,17 +280,24 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
       prevHouseLevelsRef.current[stt] = prop.houseLevel;
     }
 
-    // 6. Travel Corner Flight VFX via latest logs
+    // 6. Travel Corner Flight VFX — scan ALL newly added logs (never shadowed by auto-turn log!)
     const latestLog: LogEntry | undefined = room.logs[room.logs.length - 1];
     if (latestLog && latestLog.id !== prevLogIdRef.current) {
+      const prevIdx = prevLogIdRef.current
+        ? room.logs.findIndex((l) => l.id === prevLogIdRef.current)
+        : -1;
+      const newLogs =
+        prevIdx >= 0 ? room.logs.slice(prevIdx + 1) : [latestLog];
       prevLogIdRef.current = latestLog.id;
-      if (latestLog.text.includes('cất cánh Du lịch')) {
+
+      const travelLog = newLogs.find((l) => l.text.includes('cất cánh Du lịch'));
+      if (travelLog) {
         triggerBanner(
           {
             kind: 'port',
             title: '✈️ CHUYẾN BAY DU LỊCH!',
-            subtitle: latestLog.text,
-            imageUrl: '/assets/tiles/tile-trade-port.jpg',
+            subtitle: travelLog.text,
+            imageUrl: '/assets/tiles/tile-trade-port.png',
             accent: '#2dd4bf',
           },
           2100,
@@ -252,24 +324,30 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
             return (
               <div
                 key={fx.id}
-                className={`vfx-money-pill ${positive ? 'gain' : 'loss'}`}
+                className={`vfx-money-pill ${positive ? 'gain' : 'loss'} ${
+                  fx.isStartBonus ? 'is-start-bonus' : ''
+                }`}
               >
                 <span
                   className="vfx-money-dot"
                   style={{ backgroundColor: fx.color }}
                 />
-                <span className="vfx-money-name">{fx.playerName}</span>
+                <span className="vfx-money-name">
+                  {fx.label ? `${fx.playerName} • ${fx.label}` : fx.playerName}
+                </span>
                 <strong className="vfx-money-amt">
                   {positive ? `+${formatMoney(fx.delta)}` : formatMoney(fx.delta)}
                 </strong>
-                <span className="vfx-coin-burst">{positive ? '🪙✨' : '💸'}</span>
+                <span className="vfx-coin-burst">
+                  {fx.isStartBonus ? '🏁🪙✨' : positive ? '🪙✨' : '💸'}
+                </span>
               </div>
             );
           })}
         </div>
       )}
 
-      {/* Dramatic Event Banner VFX (Jail Bars, Airport/Port Flight, Landmark Build, Takeover) */}
+      {/* Dramatic Event Banner VFX (Jail Bars, Airport/Port Flight, Start Bonus, Landmark Build, Takeover) */}
       {banner && (
         <div
           key={banner.id}
@@ -287,6 +365,25 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
           )}
 
           {banner.kind === 'port' && <div className="vfx-flight-streak" />}
+
+          {banner.kind === 'start_bonus' && (
+            <div className="vfx-start-coin-shower">
+              {Array.from({ length: 14 }).map((_, idx) => (
+                <span
+                  key={idx}
+                  className="vfx-coin-spark"
+                  style={
+                    {
+                      left: `${16 + ((idx * 5.2) % 68)}%`,
+                      animationDelay: `${(idx % 5) * 0.08}s`,
+                    } as React.CSSProperties
+                  }
+                >
+                  🪙
+                </span>
+              ))}
+            </div>
+          )}
 
           <div className="vfx-banner-card">
             {banner.imageUrl && (

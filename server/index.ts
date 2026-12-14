@@ -398,6 +398,12 @@ io.on('connection', (socket) => {
     else if (res.roomCode) broadcastRoom(res.roomCode);
   });
 
+  socket.on('use_held_card', ({ cardIndex }) => {
+    const res = roomManager.useHeldCard(socket.id, cardIndex);
+    if (res.error) socket.emit('room_error', { message: res.error });
+    else if (res.roomCode) broadcastRoom(res.roomCode);
+  });
+
   socket.on('end_turn', () => {
     const res = roomManager.endTurn(socket.id);
     if (res.error) socket.emit('room_error', { message: res.error });

@@ -7,8 +7,12 @@ import {
   DEFAULT_ROOM_SETTINGS,
   PLAYER_AVATARS,
   PLAYER_COLORS,
+  TRAVEL_TILE_STT,
 } from '../shared/constants.js';
+import { TILE_BY_STT } from '../shared/boardData.js';
+import { MAX_HELD_CARDS } from '../shared/cardsData.js';
 import type {
+  ActionPrompt,
   ActionResponsePayload,
   CreateRoomPayload,
   JoinRoomPayload,
@@ -24,19 +28,21 @@ import type {
   PlayerMatchDelta,
 } from './db/types.js';
 import {
+  advanceTurn,
   createInitialGameState,
   createRoomDecks,
   handleEndTurn,
   handleRollDice,
   handleSubmitAction,
+  handleUseHeldCard,
   pushLog,
-  resolveTimeLimitWin,
   type RoomDecks,
 } from './gameEngine.js';
 
 interface InternalRoom {
   state: RoomState;
   decks: RoomDecks;
+  botActionTimer?: NodeJS.Timeout;
   tokenToPlayerId: Map<string, string>;
   socketToPlayerId: Map<string, string>;
   matchRecorded: boolean;
@@ -48,7 +54,18 @@ interface SocketSession {
   playerId: string;
 }
 
+type BotMove =
+  | { payload: ActionResponsePayload }
+  | { heldCardIndex: number };
+
 const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const BOT_THINK_MIN_MS = 650;
+const BOT_THINK_MAX_MS = 1100;
+
+function chooseRandom<T>(items: T[]): T | undefined {
+  if (items.length === 0) return undefined;
+  return items[Math.floor(Math.random() * items.length)];
+}
 
 function normalizePlayerKey(name: string): string {
   return name
@@ -65,7 +82,6 @@ export class RoomManager {
   private socketSessions = new Map<string, SocketSession>();
   private onRoomBroadcast: (roomCode: string, state: RoomState) => void;
   private storage?: IDualStorage;
-  private ticker: NodeJS.Timeout;
 
   constructor(
     onRoomBroadcast: (roomCode: string, state: RoomState) => void,
@@ -74,24 +90,6 @@ export class RoomManager {
     this.onRoomBroadcast = onRoomBroadcast;
     this.storage = storage;
 
-    // Check game countdown timers every second
-    this.ticker = setInterval(() => {
-      const now = Date.now();
-      for (const [code, internal] of this.rooms.entries()) {
-        const { state } = internal;
-        if (
-          state.status === 'playing' &&
-          state.game &&
-          now >= state.game.endsAt
-        ) {
-          if (resolveTimeLimitWin(state)) {
-            this.persistRoom(code, internal);
-            this.persistMatchIfFinished(internal);
-            this.onRoomBroadcast(code, state);
-          }
-        }
-      }
-    }, 1000);
   }
 
   private toPersistedRecord(internal: InternalRoom): PersistedRoomRecord {
@@ -159,19 +157,21 @@ export class RoomManager {
     };
 
     const playerById = new Map(state.players.map((p) => [p.id, p]));
-    const deltas: PlayerMatchDelta[] = win.rankings.map((r) => {
-      const p = playerById.get(r.playerId);
-      return {
-        playerKey: p?.accountUsername || normalizePlayerKey(r.name),
-        displayName: r.name,
-        avatar: p?.avatar ?? PLAYER_AVATARS[0],
-        character: p?.character ? sanitizeCharacter(p.character) : undefined,
-        won: r.playerId === win.winnerId,
-        landmarksBuilt: r.landmarksCount,
-        netWorth: r.netWorth,
-        playedAt: finishedAt,
-      };
-    });
+    const deltas: PlayerMatchDelta[] = win.rankings
+      .filter((r) => !playerById.get(r.playerId)?.isBot)
+      .map((r) => {
+        const p = playerById.get(r.playerId);
+        return {
+          playerKey: p?.accountUsername || normalizePlayerKey(r.name),
+          displayName: r.name,
+          avatar: p?.avatar ?? PLAYER_AVATARS[0],
+          character: p?.character ? sanitizeCharacter(p.character) : undefined,
+          won: r.playerId === win.winnerId,
+          landmarksBuilt: r.landmarksCount,
+          netWorth: r.netWorth,
+          playedAt: finishedAt,
+        };
+      });
 
     this.storage.saveMatchHistory(matchRecord, deltas).catch((err) => {
       console.warn(`[RoomManager] Lỗi lưu lịch sử trận ${state.code}:`, err);
@@ -197,14 +197,29 @@ export class RoomManager {
 
     const rec = loaded.data;
     for (const p of rec.state.players) {
-      p.connected = false;
+      p.connected = Boolean(p.isBot);
       p.character = sanitizeCharacter(p.character);
+      p.heldCards = Array.isArray(p.heldCards) ? p.heldCards : [];
     }
     if (rec.state.game) {
       rec.state.game.moveSeq = rec.state.game.moveSeq ?? 0;
       rec.state.game.lastMovedPlayerId =
         rec.state.game.lastMovedPlayerId ?? null;
       rec.state.game.lastMoveFrom = rec.state.game.lastMoveFrom ?? null;
+      rec.state.game.lastStartBonus = rec.state.game.lastStartBonus ?? null;
+      rec.state.game.hasRolledThisTurn =
+        rec.state.game.hasRolledThisTurn ??
+        Boolean(
+          rec.state.game.activePrompt &&
+            rec.state.game.activePrompt.type !== 'deserted_escape',
+        );
+      if (
+        rec.state.status === 'playing' &&
+        rec.state.game.phase === 'waiting_end_turn' &&
+        !rec.state.game.activePrompt
+      ) {
+        advanceTurn(rec.state);
+      }
     }
 
     const hydrated: InternalRoom = {
@@ -294,6 +309,7 @@ export class RoomManager {
       maroonedTurns: 0,
       escapeCards: 0,
       buildDiscountVouchers: 0,
+      heldCards: [],
       consecutiveDoubles: 0,
     };
 
@@ -310,6 +326,38 @@ export class RoomManager {
 
     pushLog(state, 'system', `🎉 Phòng ${code} đã được tạo bởi ${player.name}.`);
 
+    if (payload.vsComputer) {
+      const bot: PlayerState = {
+        id: randomUUID(),
+        name: 'Máy Alann',
+        avatar: PLAYER_AVATARS[3],
+        character: sanitizeCharacter(),
+        isBot: true,
+        color: PLAYER_COLORS[1],
+        connected: true,
+        isHost: false,
+        ready: true,
+        position: 0,
+        cash: state.settings.startingCash,
+        bankrupt: false,
+        maroonedTurns: 0,
+        escapeCards: 0,
+        buildDiscountVouchers: 0,
+        heldCards: [],
+        consecutiveDoubles: 0,
+      };
+      state.players.push(bot);
+      state.status = 'playing';
+      const game = createInitialGameState(state);
+      game.currentPlayerIndex = Math.random() < 0.5 ? 0 : 1;
+      state.game = game;
+      pushLog(
+        state,
+        'system',
+        `🎲 ${player.name} đấu với ${bot.name}. Bốc thăm lượt đầu: ${state.players[game.currentPlayerIndex].name}. Kết quả tùy từng ván!`,
+      );
+    }
+
     const internal: InternalRoom = {
       state,
       decks: createRoomDecks(),
@@ -321,6 +369,7 @@ export class RoomManager {
     this.rooms.set(code, internal);
     this.socketSessions.set(socketId, { roomCode: code, playerId });
     this.persistRoom(code, internal);
+    this.scheduleBotTurn(code, internal);
 
     return { room: state, playerId };
   }
@@ -357,6 +406,7 @@ export class RoomManager {
           existingPlayer,
         );
         this.persistRoom(code, internal);
+        this.scheduleBotTurn(code, internal);
         return { room: internal.state, playerId: existingPlayer.id };
       }
     }
@@ -392,6 +442,7 @@ export class RoomManager {
       maroonedTurns: 0,
       escapeCards: 0,
       buildDiscountVouchers: 0,
+      heldCards: [],
       consecutiveDoubles: 0,
     };
 
@@ -428,6 +479,7 @@ export class RoomManager {
 
     this.bindSocketToPlayer(socketId, code, internal, player);
     this.persistRoom(code, internal);
+    this.scheduleBotTurn(code, internal);
     return { room: internal.state, playerId: player.id };
   }
 
@@ -496,7 +548,10 @@ export class RoomManager {
       }
       pushLog(internal.state, 'system', `🚪 ${player.name} đã rời phòng.`);
 
-      if (internal.state.players.length === 0) {
+      if (
+        internal.state.players.length === 0 ||
+        !internal.state.players.some((p) => !p.isBot)
+      ) {
         this.rooms.delete(session.roomCode);
         this.persistDeleteRoom(session.roomCode);
         return null;
@@ -535,6 +590,370 @@ export class RoomManager {
           this.rooms.delete(code);
         }
       }, 10 * 60 * 1000);
+    }
+  }
+
+  private scheduleBotTurn(
+    roomCode: string,
+    internal: InternalRoom,
+    requestedDelayMs?: number,
+  ): void {
+    const { state } = internal;
+    const game = state.game;
+    const current = game ? state.players[game.currentPlayerIndex] : null;
+    if (
+      state.status !== 'playing' ||
+      !game ||
+      !current?.isBot ||
+      !state.players.some((player) => !player.isBot && player.connected) ||
+      internal.botActionTimer
+    ) {
+      return;
+    }
+
+    const delay =
+      requestedDelayMs ??
+      BOT_THINK_MIN_MS +
+        Math.floor(Math.random() * (BOT_THINK_MAX_MS - BOT_THINK_MIN_MS + 1));
+    internal.botActionTimer = setTimeout(() => {
+      internal.botActionTimer = undefined;
+      this.runBotStep(roomCode, internal);
+    }, delay);
+  }
+
+  private runBotStep(roomCode: string, internal: InternalRoom): void {
+    if (this.rooms.get(roomCode) !== internal) return;
+    const { state } = internal;
+    const game = state.game;
+    if (
+      state.status !== 'playing' ||
+      !game ||
+      !state.players.some((player) => !player.isBot && player.connected)
+    ) {
+      return;
+    }
+
+    const bot = state.players[game.currentPlayerIndex];
+    if (!bot?.isBot || bot.bankrupt) return;
+    if (game.activePrompt && game.activePrompt.playerId !== bot.id) return;
+
+    const previousRollCount = game.dice.rollCount;
+    const previousMoveSeq = game.moveSeq;
+    let error: string | null = null;
+    if (game.activePrompt) {
+      const move = this.chooseBotPromptMove(state, bot, game.activePrompt);
+      if (move && 'heldCardIndex' in move) {
+        error = handleUseHeldCard(
+          state,
+          bot.id,
+          move.heldCardIndex,
+          internal.decks,
+        );
+      } else if (move) {
+        error = handleSubmitAction(
+          state,
+          bot.id,
+          move.payload,
+          internal.decks,
+        );
+      } else {
+        error = 'Máy không tìm được hành động cho lượt này.';
+      }
+    } else if (game.phase === 'waiting_roll') {
+      error = handleRollDice(state, bot.id, internal.decks);
+    } else if (game.phase === 'waiting_end_turn') {
+      error = handleEndTurn(state, bot.id);
+    } else {
+      error = 'Lượt máy đang ở trạng thái không hợp lệ.';
+    }
+
+    if (error) {
+      console.warn(`[RoomManager] Lượt của máy ${bot.name} gặp lỗi: ${error}`);
+      const prompt = game.activePrompt;
+      if (prompt?.playerId === bot.id) {
+        const fallback = this.getBotFallbackPayload(state, bot, prompt);
+        if (fallback) {
+          error = handleSubmitAction(state, bot.id, fallback, internal.decks);
+        }
+      } else if (game.phase === 'waiting_end_turn') {
+        error = handleEndTurn(state, bot.id);
+      } else if (game.phase === 'waiting_roll') {
+        error = handleRollDice(state, bot.id, internal.decks);
+      }
+
+      if (error) {
+        console.warn(`[RoomManager] Bỏ qua lượt lỗi của máy: ${error}`);
+        advanceTurn(state);
+      }
+    }
+
+    this.persistRoom(roomCode, internal);
+    this.persistMatchIfFinished(internal);
+    this.onRoomBroadcast(roomCode, state);
+    this.scheduleBotTurn(
+      roomCode,
+      internal,
+      this.getBotDelayAfterAction(game, previousRollCount, previousMoveSeq),
+    );
+  }
+
+  private getBotDelayAfterAction(
+    game: NonNullable<RoomState['game']>,
+    previousRollCount: number,
+    previousMoveSeq: number,
+  ): number {
+    const pathLength = game.lastMovePath.length;
+    const stepMs =
+      pathLength <= 10
+        ? 230
+        : pathLength <= 16
+          ? 175
+          : pathLength <= 24
+            ? 130
+            : 95;
+    const movementDuration = pathLength * stepMs + 280 + 180;
+
+    if (game.dice.rollCount > previousRollCount) {
+      return 950 + movementDuration;
+    }
+    if (game.moveSeq > previousMoveSeq) {
+      return movementDuration;
+    }
+    return (
+      BOT_THINK_MIN_MS +
+      Math.floor(Math.random() * (BOT_THINK_MAX_MS - BOT_THINK_MIN_MS + 1))
+    );
+  }
+
+  private shouldBotBuy(cash: number, price: number): boolean {
+    if (cash < price) return false;
+    const remainingCash = cash - price;
+    const chance =
+      remainingCash >= 1500
+        ? 0.88
+        : remainingCash >= 800
+          ? 0.7
+          : remainingCash >= 350
+            ? 0.5
+            : 0.28;
+    return Math.random() < chance;
+  }
+
+  private chooseBotPromptMove(
+    room: RoomState,
+    bot: PlayerState,
+    prompt: ActionPrompt,
+  ): BotMove | null {
+    const game = room.game;
+    if (!game) return null;
+
+    switch (prompt.type) {
+      case 'buy_island':
+        return {
+          payload: {
+            kind: 'buy_island',
+            accept: this.shouldBotBuy(bot.cash, prompt.price),
+          },
+        };
+      case 'takeover_island':
+        return {
+          payload: {
+            kind: 'takeover_island',
+            accept:
+              bot.cash >= prompt.takeoverCost &&
+              Math.random() < (bot.cash - prompt.takeoverCost > 900 ? 0.48 : 0.24),
+          },
+        };
+      case 'buy_city': {
+        const targetLevel =
+          prompt.canBuyLevel3 && Math.random() < 0.28 ? 3 : 1;
+        const totalCost =
+          prompt.price +
+          (targetLevel - 1) * (TILE_BY_STT[prompt.tileStt]?.houseCost ?? 120);
+        return {
+          payload: {
+            kind: 'buy_city',
+            accept: this.shouldBotBuy(bot.cash, totalCost),
+            targetLevel,
+          },
+        };
+      }
+      case 'takeover_city':
+        return {
+          payload: {
+            kind: 'takeover_city',
+            accept:
+              bot.cash >= prompt.takeoverCost &&
+              Math.random() < (bot.cash - prompt.takeoverCost > 900 ? 0.4 : 0.2),
+          },
+        };
+      case 'upgrade_city': {
+        const targetLevel =
+          prompt.canUpgradeToLevel3 && Math.random() < 0.32
+            ? 3
+            : prompt.currentLevel + 1;
+        const useVoucher =
+          bot.buildDiscountVouchers > 0 &&
+          (bot.cash < prompt.upgradeCost + 500 || Math.random() < 0.45);
+        const baseCost =
+          prompt.upgradeCost * (targetLevel - prompt.currentLevel);
+        const cost = useVoucher
+          ? Math.round(baseCost * 0.5)
+          : baseCost;
+        return {
+          payload: {
+            kind: 'upgrade_city',
+            accept:
+              bot.cash >= cost &&
+              Math.random() < (bot.cash - cost > 900 ? 0.52 : 0.28),
+            useVoucher,
+            targetLevel,
+          },
+        };
+      }
+      case 'festival_select': {
+        const builds = prompt.buildableCityStts
+          .map((tileStt) => {
+            const tile = TILE_BY_STT[tileStt];
+            const baseCost = tile?.houseCost ?? 120;
+            const useVoucher =
+              bot.buildDiscountVouchers > 0 &&
+              (bot.cash < baseCost + 400 || Math.random() < 0.5);
+            const cost = useVoucher ? Math.round(baseCost * 0.5) : baseCost;
+            return { tileStt, useVoucher, cost };
+          })
+          .filter((build) => bot.cash >= build.cost);
+        const build =
+          builds.length > 0 &&
+          (prompt.eligibleTileStts.length === 0 || Math.random() < 0.32)
+            ? chooseRandom(builds)
+            : undefined;
+        if (build) {
+          return {
+            payload: {
+              kind: 'festival_select',
+              mode: 'build_landmark',
+              targetStt: build.tileStt,
+              useVoucher: build.useVoucher,
+            },
+          };
+        }
+        const festivalTarget = chooseRandom(prompt.eligibleTileStts);
+        if (festivalTarget) {
+          return {
+            payload: {
+              kind: 'festival_select',
+              mode: 'festival',
+              targetStt: festivalTarget,
+            },
+          };
+        }
+        const fallbackBuild = chooseRandom(builds);
+        return fallbackBuild
+          ? {
+              payload: {
+                kind: 'festival_select',
+                mode: 'build_landmark',
+                targetStt: fallbackBuild.tileStt,
+                useVoucher: fallbackBuild.useVoucher,
+              },
+            }
+          : { payload: { kind: 'festival_select', skip: true } };
+      }
+      case 'travel_select': {
+        const destinations = Array.from({ length: 40 }, (_, index) => index + 1)
+          .filter((tileStt) => tileStt !== TRAVEL_TILE_STT);
+        return {
+          payload: {
+            kind: 'travel_select',
+            targetStt: chooseRandom(destinations),
+          },
+        };
+      }
+      case 'card_reveal':
+        return {
+          payload: {
+            kind: 'card_ack',
+            keep:
+              bot.heldCards.length < MAX_HELD_CARDS && Math.random() < 0.24,
+          },
+        };
+      case 'deserted_escape': {
+        const method =
+          bot.escapeCards > 0 && Math.random() < 0.72
+            ? 'use_card'
+            : bot.cash >= prompt.bailCost && Math.random() < 0.4
+              ? 'pay_bail'
+              : 'roll';
+        return { payload: { kind: 'deserted_escape', method } };
+      }
+      case 'jail_card_offer':
+        return {
+          payload: {
+            kind: 'jail_card_offer',
+            useCard: bot.escapeCards > 0 && Math.random() < 0.55,
+          },
+        };
+      case 'liquidation': {
+        const cashCardIndex = bot.heldCards.findIndex(
+          (card) =>
+            (card.effect === 'money_delta' && (card.amount ?? 0) > 0) ||
+            card.effect === 'collect_all',
+        );
+        if (cashCardIndex >= 0 && Math.random() < 0.75) {
+          return { heldCardIndex: cashCardIndex };
+        }
+        const ownedAssets = Object.entries(game.properties)
+          .filter(([, property]) => property.ownerId === bot.id)
+          .map(([tileStt]) => Number(tileStt));
+        const tileStt = chooseRandom(ownedAssets);
+        return tileStt
+          ? { payload: { kind: 'sell_asset', tileStt } }
+          : { payload: { kind: 'declare_bankruptcy' } };
+      }
+      default:
+        return null;
+    }
+  }
+
+  private getBotFallbackPayload(
+    room: RoomState,
+    bot: PlayerState,
+    prompt: ActionPrompt,
+  ): ActionResponsePayload | null {
+    switch (prompt.type) {
+      case 'buy_island':
+        return { kind: 'buy_island', accept: false };
+      case 'takeover_island':
+        return { kind: 'takeover_island', accept: false };
+      case 'buy_city':
+        return { kind: 'buy_city', accept: false };
+      case 'takeover_city':
+        return { kind: 'takeover_city', accept: false };
+      case 'upgrade_city':
+        return { kind: 'upgrade_city', accept: false };
+      case 'festival_select':
+        return { kind: 'festival_select', skip: true };
+      case 'travel_select':
+        return { kind: 'travel_select', skip: true };
+      case 'card_reveal':
+        return { kind: 'card_ack', keep: false };
+      case 'deserted_escape':
+        return { kind: 'deserted_escape', method: 'roll' };
+      case 'jail_card_offer':
+        return { kind: 'jail_card_offer', useCard: false };
+      case 'liquidation': {
+        const tileStt = Number(
+          Object.entries(room.game?.properties ?? {}).find(
+            ([, property]) => property.ownerId === bot.id,
+          )?.[0],
+        );
+        return tileStt
+          ? { kind: 'sell_asset', tileStt }
+          : { kind: 'declare_bankruptcy' };
+      }
+      default:
+        return null;
     }
   }
 
@@ -582,13 +1001,6 @@ export class RoomManager {
     if (typeof patch.passGoBonus === 'number') {
       s.passGoBonus = Math.max(100, Math.min(1000, Math.round(patch.passGoBonus)));
     }
-    if (typeof patch.matchDurationMinutes === 'number') {
-      s.matchDurationMinutes = Math.max(
-        5,
-        Math.min(90, Math.round(patch.matchDurationMinutes)),
-      );
-    }
-
     this.persistRoom(ctx.roomCode, ctx.internal);
     return { roomCode: ctx.roomCode };
   }
@@ -640,6 +1052,9 @@ export class RoomManager {
       (p) => p.id === targetPlayerId,
     );
     if (idx === -1) return { error: 'Không tìm thấy người chơi.' };
+    if (ctx.internal.state.players[idx].isBot) {
+      return { error: 'Không thể mời đối thủ máy ra khỏi phòng.' };
+    }
 
     const [removed] = ctx.internal.state.players.splice(idx, 1);
     const kickedSocketIds: string[] = [];
@@ -681,13 +1096,20 @@ export class RoomManager {
     ctx.internal.decks = createRoomDecks();
     ctx.internal.matchRecorded = false;
     ctx.internal.state.status = 'playing';
-    ctx.internal.state.game = createInitialGameState(ctx.internal.state);
+    const game = createInitialGameState(ctx.internal.state);
+    if (ctx.internal.state.players.some((player) => player.isBot)) {
+      game.currentPlayerIndex = Math.floor(
+        Math.random() * ctx.internal.state.players.length,
+      );
+    }
+    ctx.internal.state.game = game;
     pushLog(
       ctx.internal.state,
       'system',
-      `🚀 Trận đấu bắt đầu! Thời lượng ${ctx.internal.state.settings.matchDurationMinutes} phút — Lượt đầu tiên thuộc về ${ctx.internal.state.players[0].name}.`,
+      `🚀 Trận đấu bắt đầu! Lượt đầu tiên thuộc về ${ctx.internal.state.players[game.currentPlayerIndex].name}.`,
     );
     this.persistRoom(ctx.roomCode, ctx.internal);
+    this.scheduleBotTurn(ctx.roomCode, ctx.internal);
     return { roomCode: ctx.roomCode };
   }
 
@@ -702,6 +1124,7 @@ export class RoomManager {
     if (err) return { error: err };
     this.persistRoom(ctx.roomCode, ctx.internal);
     this.persistMatchIfFinished(ctx.internal);
+    this.scheduleBotTurn(ctx.roomCode, ctx.internal);
     return { roomCode: ctx.roomCode };
   }
 
@@ -720,6 +1143,26 @@ export class RoomManager {
     if (err) return { error: err };
     this.persistRoom(ctx.roomCode, ctx.internal);
     this.persistMatchIfFinished(ctx.internal);
+    this.scheduleBotTurn(ctx.roomCode, ctx.internal);
+    return { roomCode: ctx.roomCode };
+  }
+
+  public useHeldCard(
+    socketId: string,
+    cardIndex: number,
+  ): { roomCode?: string; error?: string } {
+    const ctx = this.resolveContext(socketId);
+    if (!ctx) return { error: 'Bạn chưa ở trong phòng.' };
+    const err = handleUseHeldCard(
+      ctx.internal.state,
+      ctx.player.id,
+      cardIndex,
+      ctx.internal.decks,
+    );
+    if (err) return { error: err };
+    this.persistRoom(ctx.roomCode, ctx.internal);
+    this.persistMatchIfFinished(ctx.internal);
+    this.scheduleBotTurn(ctx.roomCode, ctx.internal);
     return { roomCode: ctx.roomCode };
   }
 
@@ -730,6 +1173,7 @@ export class RoomManager {
     if (err) return { error: err };
     this.persistRoom(ctx.roomCode, ctx.internal);
     this.persistMatchIfFinished(ctx.internal);
+    this.scheduleBotTurn(ctx.roomCode, ctx.internal);
     return { roomCode: ctx.roomCode };
   }
 
@@ -757,13 +1201,14 @@ export class RoomManager {
     ctx.internal.state.game = null;
     ctx.internal.matchRecorded = false;
     for (const p of ctx.internal.state.players) {
-      p.ready = p.isHost;
+      p.ready = p.isHost || Boolean(p.isBot);
       p.bankrupt = false;
       p.position = 0;
       p.cash = ctx.internal.state.settings.startingCash;
       p.maroonedTurns = 0;
       p.escapeCards = 0;
       p.buildDiscountVouchers = 0;
+      p.heldCards = [];
       p.consecutiveDoubles = 0;
     }
     pushLog(
@@ -790,6 +1235,8 @@ export class RoomManager {
   }
 
   public dispose(): void {
-    clearInterval(this.ticker);
+    for (const internal of this.rooms.values()) {
+      if (internal.botActionTimer) clearTimeout(internal.botActionTimer);
+    }
   }
 }

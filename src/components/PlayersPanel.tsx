@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trophy, WifiOff } from 'lucide-react';
+import { Bot, Trophy, WifiOff } from 'lucide-react';
 import {
   ALL_COLOR_GROUPS,
   ALL_ISLAND_IDS,
@@ -28,19 +28,15 @@ export const PlayersPanel: React.FC<PlayersPanelProps> = ({
   game,
   myPlayerId,
 }) => {
-  const currentPlayer = players[game.currentPlayerIndex];
-
   return (
     <div className="panel-stack">
       <div className="panel-section">
         <div className="panel-section-head">
           <h4>Người chơi ({players.filter((p) => !p.bankrupt).length}/{players.length})</h4>
-          <span className="muted-pill">Lượt #{game.turnNumber}</span>
         </div>
 
         <div className="players-cards-list">
           {players.map((p) => {
-            const isCurrent = currentPlayer?.id === p.id && !p.bankrupt;
             const ownedIslands = getPlayerOwnedIslands(game.properties, p.id);
             const ownedPairs = getPlayerOwnedColorPairs(game.properties, p.id);
             const landmarks = getPlayerBuiltLandmarkCount(game.properties, p.id);
@@ -51,7 +47,6 @@ export const PlayersPanel: React.FC<PlayersPanelProps> = ({
                 key={p.id}
                 className={[
                   'player-card',
-                  isCurrent ? 'is-current' : '',
                   p.id === myPlayerId ? 'is-me' : '',
                   p.bankrupt ? 'is-bankrupt' : '',
                 ]
@@ -71,7 +66,11 @@ export const PlayersPanel: React.FC<PlayersPanelProps> = ({
                     <div className="pc-name-row">
                       <strong>{p.name}</strong>
                       {p.id === myPlayerId && <span className="mini-tag me">Bạn</span>}
-                      {isCurrent && <span className="mini-tag turn">Đang đi</span>}
+                      {p.isBot && (
+                        <span className="mini-tag bot">
+                          <Bot size={11} /> Máy
+                        </span>
+                      )}
                       {p.maroonedTurns > 0 && (
                         <span className="mini-tag warn">
                           Đảo hoang ({p.maroonedTurns})
@@ -156,7 +155,7 @@ export const PlayersPanel: React.FC<PlayersPanelProps> = ({
       <div className="panel-section">
         <div className="panel-section-head">
           <h4>
-            <Trophy size={15} /> 4 Điều kiện chiến thắng
+            <Trophy size={15} /> 3 Điều kiện chiến thắng
           </h4>
         </div>
         <div className="win-rules-list">

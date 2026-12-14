@@ -12,7 +12,9 @@ import { BOARD_TILES } from '@shared/boardData';
 import {
   ALL_ISLAND_IDS,
   ISLAND_META,
+  MAX_HOUSE_LEVEL,
   TRAVEL_TILE_STT,
+  formatMoney,
 } from '@shared/constants';
 import type { GameState, PlayerState, TileDefinition } from '@shared/types';
 import { SPECIAL_TILE_ASSET_SLOTS } from '../assets/assetRegistry';
@@ -38,6 +40,7 @@ interface Board3DProps {
   onPickTravelTarget?: (stt: number) => void;
   festivalEligibleStts?: number[] | null;
   festivalPickMode?: 'festival' | 'build_landmark' | null;
+  spotlightUseVoucher?: boolean;
   onPickFestivalTarget?: (stt: number) => void;
   virtualLandscape?: boolean;
 }
@@ -66,57 +69,98 @@ function getTileCenterPx(tileIndex: number): { x: number; y: number } {
 }
 
 /**
- * Hand-etched Đông Sơn bronze drum sunburst & traditional Vietnamese corner cloud border
- * rendered subtly on the silk-parchment center courtyard.
+ * Lush stylized 3D cartoon central park & sparkling lagoon courtyard
+ * embedded seamlessly inside the 40-tile boardwalk (ZERO boxy frames!).
  */
-const DongSonParchmentWatermark: React.FC = () => (
+const CenterCartoonParkBg: React.FC = () => (
   <svg
-    className="center-dongson-bg"
+    className="center-park-bg"
     viewBox="0 0 700 700"
     fill="none"
     aria-hidden="true"
   >
-    {/* Double vintage parchment frame border */}
-    <rect x="8" y="8" width="684" height="684" rx="14" stroke="#9e7437" strokeWidth="2.5" strokeOpacity="0.45" />
-    <rect x="18" y="18" width="664" height="664" rx="10" stroke="#9e7437" strokeWidth="1.2" strokeDasharray="8 6" strokeOpacity="0.4" />
+    <defs>
+      <radialGradient id="parkLawn" cx="46%" cy="42%" r="60%">
+        <stop offset="0%" stopColor="#b5ed72" />
+        <stop offset="58%" stopColor="#82d452" />
+        <stop offset="100%" stopColor="#58b344" />
+      </radialGradient>
+      <radialGradient id="parkPond" cx="42%" cy="38%" r="60%">
+        <stop offset="0%" stopColor="#85f4ff" />
+        <stop offset="55%" stopColor="#35cbe0" />
+        <stop offset="100%" stopColor="#1ca2c4" />
+      </radialGradient>
+      <radialGradient id="plazaStone" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stopColor="#fffdf6" stopOpacity="0.92" />
+        <stop offset="76%" stopColor="#f3ebd8" stopOpacity="0.86" />
+        <stop offset="100%" stopColor="#e5d7ba" stopOpacity="0" />
+      </radialGradient>
+    </defs>
 
-    {/* Traditional Vietnamese corner scrolls */}
-    <g stroke="#8e652a" strokeWidth="2.2" strokeOpacity="0.45" fill="none">
-      <path d="M26 62 C26 36 36 26 62 26 M26 46 C38 46 46 38 46 26" />
-      <path d="M674 62 C674 36 664 26 638 26 M674 46 C662 46 654 38 654 26" />
-      <path d="M26 638 C26 664 36 674 62 674 M26 654 C38 654 46 662 46 674" />
-      <path d="M674 638 C674 664 664 674 638 674 M674 654 C662 654 654 662 654 674" />
-    </g>
+    {/* Soft lush green cartoon park meadow */}
+    <rect x="0" y="0" width="700" height="700" rx="20" fill="url(#parkLawn)" />
 
-    {/* Đông Sơn Bronze Drum Concentric Medallion */}
-    <g transform="translate(350 350)" stroke="#8b6226" strokeOpacity="0.22">
-      <circle r="248" strokeWidth="2" />
-      <circle r="232" strokeWidth="1.5" strokeDasharray="6 8" />
-      <circle r="196" strokeWidth="2.2" />
-      <circle r="154" strokeWidth="1.5" strokeDasharray="10 6" />
-      <circle r="112" strokeWidth="2" />
-      <circle r="68" strokeWidth="1.5" />
-      {/* 12-ray Đông Sơn Sun Star */}
-      {Array.from({ length: 12 }).map((_, i) => {
-        const deg = i * 30;
-        return (
-          <g key={i} transform={`rotate(${deg})`}>
-            <path d="M0 -68 L11 -110 L0 -152 L-11 -110 Z" fill="#9c7232" fillOpacity="0.12" stroke="none" />
-            <line x1="0" y1="-156" x2="0" y2="-194" strokeWidth="1.8" />
-            <circle cx="0" cy="-214" r="4" fill="#9c7232" fillOpacity="0.18" stroke="none" />
-          </g>
-        );
-      })}
-    </g>
-
-    {/* Soft S-curve Vietnam compass rose watermark line */}
+    {/* Curved creamy-white stone garden pathways connecting the 4 directions */}
     <path
-      d="M 110 560 C 210 530 280 570 350 545 C 420 520 490 565 590 535"
-      stroke="#2d7d76"
-      strokeOpacity="0.18"
-      strokeWidth="5"
+      d="M 85 615 Q 250 470 350 350 Q 450 230 615 85"
+      stroke="#fff6e0"
+      strokeOpacity="0.62"
+      strokeWidth="44"
       strokeLinecap="round"
     />
+    <path
+      d="M 85 85 Q 230 230 350 350 Q 470 470 615 615"
+      stroke="#fff6e0"
+      strokeOpacity="0.54"
+      strokeWidth="38"
+      strokeLinecap="round"
+    />
+
+    {/* Sparkling Miniature Park Lagoon + Pink Lotus Pads */}
+    <path
+      d="M 48 395 C 45 315, 118 282, 185 305 C 245 326, 232 420, 178 465 C 122 512, 50 470, 48 395 Z"
+      fill="url(#parkPond)"
+      stroke="#fff2c8"
+      strokeWidth="10"
+    />
+    <path d="M 88 375 Q 124 366 158 378" stroke="#ffffff" strokeOpacity="0.68" strokeWidth="3.5" strokeLinecap="round" />
+    <circle cx="106" cy="415" r="14" fill="#4cc75c" />
+    <circle cx="108" cy="413" r="5" fill="#ff7eb6" />
+    <circle cx="148" cy="436" r="12" fill="#5ed66b" />
+    <circle cx="149" cy="434" r="4.5" fill="#ffa8d0" />
+
+    {/* Second Sunny Pond Cove on East Side */}
+    <path
+      d="M 522 252 C 565 215, 648 232, 654 298 C 660 364, 595 404, 540 375 C 488 348, 482 288, 522 252 Z"
+      fill="url(#parkPond)"
+      stroke="#fff2c8"
+      strokeWidth="9"
+    />
+    <path d="M 550 296 Q 585 288 618 298" stroke="#ffffff" strokeOpacity="0.68" strokeWidth="3.5" strokeLinecap="round" />
+    <circle cx="602" cy="342" r="12" fill="#4cc75c" />
+    <circle cx="603" cy="340" r="4.5" fill="#ff7eb6" />
+
+    {/* Soft Sunny Cobblestone Plaza Center Circle */}
+    <circle cx="350" cy="355" r="205" fill="url(#plazaStone)" />
+
+    {/* Cute Puffy Cartoon Park Bushes & Tiny Blossoms tucked in corners */}
+    <g>
+      <circle cx="52" cy="52" r="28" fill="#3ca64b" />
+      <circle cx="45" cy="44" r="18" fill="#82de5c" />
+      <circle cx="88" cy="44" r="18" fill="#4ab852" />
+      <circle cx="648" cy="52" r="28" fill="#3ca64b" />
+      <circle cx="640" cy="44" r="18" fill="#82de5c" />
+      <circle cx="608" cy="46" r="18" fill="#4ab852" />
+      <circle cx="54" cy="648" r="26" fill="#3ca64b" />
+      <circle cx="48" cy="640" r="16" fill="#82de5c" />
+      <circle cx="646" cy="648" r="26" fill="#3ca64b" />
+      <circle cx="640" cy="640" r="16" fill="#82de5c" />
+      {/* Tiny sunny meadow flowers */}
+      <circle cx="118" cy="192" r="5" fill="#fff59d" />
+      <circle cx="136" cy="206" r="4" fill="#ff9eb8" />
+      <circle cx="576" cy="492" r="5" fill="#fff59d" />
+      <circle cx="556" cy="510" r="4" fill="#ffffff" />
+    </g>
   </svg>
 );
 
@@ -132,6 +176,7 @@ export const Board3D: React.FC<Board3DProps> = ({
   onPickTravelTarget,
   festivalEligibleStts = null,
   festivalPickMode = null,
+  spotlightUseVoucher = false,
   onPickFestivalTarget,
   virtualLandscape = false,
 }) => {
@@ -150,13 +195,33 @@ export const Board3D: React.FC<Board3DProps> = ({
     handlers,
   } = useBoardCamera(viewportRef, { virtualLandscape });
 
+  const isSpotlightPick = Boolean(
+    travelTargetMode ||
+      (festivalEligibleStts && festivalEligibleStts.length > 0),
+  );
+
   const currentPlayer = players[game.currentPlayerIndex];
-  const activeVisualPos = currentPlayer
-    ? anim.displayPositions[currentPlayer.id] ?? currentPlayer.position
+  const visualPlayer =
+    (anim.isRollingDice && game.dice.rolledByPlayerId
+      ? players.find((p) => p.id === game.dice.rolledByPlayerId)
+      : anim.hoppingPlayerId
+        ? players.find((p) => p.id === anim.hoppingPlayerId)
+        : null) ?? currentPlayer;
+
+  const activeVisualPos = visualPlayer
+    ? anim.displayPositions[visualPlayer.id] ?? visualPlayer.position
     : null;
+
+  // Frame the entire 3D board cleanly whenever Spotlight Pick mode (#21 Sự kiện / #31 Du lịch) activates!
+  useEffect(() => {
+    if (isSpotlightPick) {
+      resetView('iso');
+    }
+  }, [isSpotlightPick, resetView]);
 
   // Center camera on the dice tray while dice roll, then follow character step-by-step while hopping
   useEffect(() => {
+    if (isSpotlightPick) return;
     if (!autoFollow) return;
     if (anim.isRollingDice) {
       resetView('iso');
@@ -169,16 +234,17 @@ export const Board3D: React.FC<Board3DProps> = ({
       }
       return;
     }
-    if (currentPlayer && game.dice.rollCount > 0 && activeVisualPos !== null) {
+    if (visualPlayer && game.dice.rollCount > 0 && activeVisualPos !== null) {
       focusTile(activeVisualPos);
     }
   }, [
+    isSpotlightPick,
     autoFollow,
     anim.isRollingDice,
     anim.hoppingPlayerId,
     anim.hopStepCount,
     activeVisualPos,
-    currentPlayer,
+    visualPlayer,
     game.dice.rollCount,
     focusTile,
     resetView,
@@ -198,16 +264,17 @@ export const Board3D: React.FC<Board3DProps> = ({
 
   const handleTileClick = (tile: TileDefinition) => {
     if (wasDragRef.current) return;
-    if (travelTargetMode && onPickTravelTarget && tile.stt !== TRAVEL_TILE_STT) {
-      onPickTravelTarget(tile.stt);
+    if (travelTargetMode && onPickTravelTarget) {
+      if (tile.stt !== TRAVEL_TILE_STT) {
+        onPickTravelTarget(tile.stt);
+      }
       return;
     }
-    if (
-      festivalEligibleStts &&
-      onPickFestivalTarget &&
-      festivalEligibleStts.includes(tile.stt)
-    ) {
-      onPickFestivalTarget(tile.stt);
+    if (festivalEligibleStts && onPickFestivalTarget) {
+      if (festivalEligibleStts.includes(tile.stt)) {
+        onPickFestivalTarget(tile.stt);
+      }
+      // During Spotlight pick, ignore clicks on dimmed non-owned tiles
       return;
     }
     onSelectTile(tile);
@@ -219,22 +286,23 @@ export const Board3D: React.FC<Board3DProps> = ({
   };
 
   return (
-    <div className="board3d-wrapper">
+    <div
+      className={[
+        'board3d-wrapper',
+        isSpotlightPick ? 'is-spotlight-pick' : '',
+        travelTargetMode
+          ? 'spotlight-travel'
+          : festivalPickMode === 'build_landmark'
+            ? 'spotlight-build'
+            : festivalEligibleStts
+              ? 'spotlight-festival'
+              : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       {/* Full-bleed sunlit Vietnamese mountains & rivers horizon behind the 3D scene */}
       <ViewportLandscapeBackdrop variant="game" />
-
-      {travelTargetMode && (
-        <div className="sail-banner">
-          ✈️ Góc Du lịch: Chạm trực tiếp 1 ô bất kỳ trên bàn cờ 3D để bay tới!
-        </div>
-      )}
-      {festivalEligibleStts && (
-        <div className="sail-banner festival-banner">
-          {festivalPickMode === 'build_landmark'
-            ? '🏛️ Góc #21 Xây biểu tượng: Chạm 1 tỉnh đang phát sáng để nâng cấp / dựng Biểu tượng!'
-            : '🎉 Góc #21 Sự kiện: Chạm 1 thành phố bạn đang sở hữu (đang phát sáng) để ×2 giá thuê!'}
-        </div>
-      )}
 
       {/* Interactive 3D Viewport */}
       <div
@@ -273,7 +341,7 @@ export const Board3D: React.FC<Board3DProps> = ({
                 const isActiveHere =
                   anim.trailTileIndex !== null
                     ? anim.trailTileIndex === tile.index
-                    : currentPlayer && !currentPlayer.bankrupt
+                    : visualPlayer && !visualPlayer.bankrupt
                       ? activeVisualPos === tile.index
                       : false;
 
@@ -284,6 +352,28 @@ export const Board3D: React.FC<Board3DProps> = ({
                       festivalEligibleStts.includes(tile.stt),
                   );
 
+                let spotlightCue: string | null = null;
+                if (festivalEligibleStts && isTargetable) {
+                  if (festivalPickMode === 'build_landmark') {
+                    const nextLv = (prop?.houseLevel ?? 0) + 1;
+                    const baseCost = tile.houseCost ?? 120;
+                    const finalCost = spotlightUseVoucher
+                      ? Math.round(baseCost * 0.5)
+                      : baseCost;
+                    spotlightCue =
+                      nextLv >= MAX_HOUSE_LEVEL
+                        ? `🏛️ BIỂU TƯỢNG (${formatMoney(finalCost)})`
+                        : `🏗️ Cấp ${nextLv} (${formatMoney(finalCost)})`;
+                  } else {
+                    const curMult = prop?.eventMultiplier ?? 1;
+                    const nextMult = curMult < 2 ? 2 : Math.min(4, curMult * 2);
+                    spotlightCue = `✨ SỰ KIỆN ×${nextMult}`;
+                  }
+                }
+
+                const isStartBurst =
+                  tile.stt === 1 && anim.trailTileIndex === 0;
+
                 return (
                   <Tile3D
                     key={tile.stt}
@@ -293,14 +383,16 @@ export const Board3D: React.FC<Board3DProps> = ({
                     isSelected={selectedTileStt === tile.stt}
                     isActivePlayerHere={isActiveHere}
                     isSelectableTarget={isTargetable}
+                    spotlightCue={spotlightCue}
+                    isStartBurst={isStartBurst}
                     onSelect={handleTileClick}
                   />
                 );
               })}
 
-              {/* 9x9 Traditional Silk-Parchment & Đông Sơn Center Courtyard */}
+              {/* 9x9 Lush Cartoon Park & Lagoon Center Courtyard */}
               <div className="board3d-center">
-                <DongSonParchmentWatermark />
+                <CenterCartoonParkBg />
 
                 {/* Top Center: Lacquer Card Decks + Heritage Crest */}
                 <div className="center-header-row">
@@ -427,7 +519,7 @@ export const Board3D: React.FC<Board3DProps> = ({
                     group.length === 1
                       ? { dx: 0, dy: 0 }
                       : PAWN_OFFSETS[slotIdx % PAWN_OFFSETS.length];
-                  const isCurrent = currentPlayer?.id === player.id;
+                  const isCurrent = visualPlayer?.id === player.id;
                   const isHoppingMe = anim.hoppingPlayerId === player.id;
 
                   return (
@@ -461,17 +553,11 @@ export const Board3D: React.FC<Board3DProps> = ({
                             : ''
                         }`}
                       >
-                        {/* Real 3D Extruded Chess Figurine Pedestal (rises 12px off tile!) */}
+                        {/* Smooth Circular Glowing Board-Game Token Disc (NO boxy CSS cube!) */}
                         <div className="pawn3d-ground-shadow" />
-                        <div className="pawn3d-pedestal-3d">
-                          <span className="ped-top" />
-                          <span className="ped-wall ped-south" />
-                          <span className="ped-wall ped-north" />
-                          <span className="ped-wall ped-west" />
-                          <span className="ped-wall ped-east" />
-                        </div>
+                        <div className="pawn3d-token-disc" />
 
-                        {/* Upright Hi-DPI Supersampled 3D Figurine Standing ON TOP of Pedestal */}
+                        {/* Upright Hi-DPI Supersampled 3D Figurine Standing Directly on the Token Disc */}
                         <div className="pawn3d-standee">
                           <span className="pawn3d-tag">{player.name}</span>
                           <div className="pawn3d-character-standee">

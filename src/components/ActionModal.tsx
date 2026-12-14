@@ -12,7 +12,6 @@ import {
   COLOR_GROUP_META,
   ISLAND_META,
   MAX_HOUSE_LEVEL,
-  TRAVEL_TILE_STT,
   formatMoney,
 } from '@shared/constants';
 import { LANDMARK_BY_ID } from '@shared/landmarksData';
@@ -39,7 +38,7 @@ interface ActionModalProps {
   minimized: boolean;
   onMinimize: () => void;
   onSubmitAction: (payload: ActionResponsePayload) => void;
-  onEnterTravelMapMode: () => void;
+  onUseHeldCard: (cardIndex: number) => void;
   onEnterFestivalMapMode: (mode: 'festival' | 'build_landmark') => void;
   onRematchLobby: () => void;
 }
@@ -52,12 +51,11 @@ export const ActionModal: React.FC<ActionModalProps> = ({
   minimized,
   onMinimize,
   onSubmitAction,
-  onEnterTravelMapMode,
+  onUseHeldCard,
   onEnterFestivalMapMode,
   onRematchLobby,
 }) => {
   const [useVoucher, setUseVoucher] = useState(false);
-  const [quickTravelStt, setQuickTravelStt] = useState<number>(1);
   const [corner21Mode, setCorner21Mode] = useState<'festival' | 'build_landmark'>(
     'festival',
   );
@@ -69,9 +67,7 @@ export const ActionModal: React.FC<ActionModalProps> = ({
   useEffect(() => {
     if (!prompt) return;
     setUseVoucher(false);
-    if (prompt.type === 'travel_select') {
-      setQuickTravelStt(1);
-    } else if (prompt.type === 'festival_select') {
+    if (prompt.type === 'festival_select') {
       setCorner21Mode('festival');
       setSelectedFestivalStt(prompt.eligibleTileStts[0] ?? null);
       setSelectedBuildStt(prompt.buildableCityStts[0] ?? null);
@@ -153,7 +149,9 @@ export const ActionModal: React.FC<ActionModalProps> = ({
         drawerCharacter={drawer?.character}
         drawerColor={drawer?.color}
         isMyCard={isMyCard}
-        onConfirm={() => onSubmitAction({ kind: 'card_ack' })}
+        heldCardsCount={me?.heldCards?.length ?? 0}
+        onConfirm={() => onSubmitAction({ kind: 'card_ack', keep: false })}
+        onKeep={() => onSubmitAction({ kind: 'card_ack', keep: true })}
         onMinimize={onMinimize}
       />
     );
@@ -344,6 +342,25 @@ export const ActionModal: React.FC<ActionModalProps> = ({
               >
                 Mua &amp; Xây Cấp 1 ({formatMoney(prompt.price)})
               </button>
+              {prompt.canBuyLevel3 && (() => {
+                const totalCost = prompt.price + 2 * (tile.houseCost ?? 120);
+                return (
+                  <button
+                    type="button"
+                    className="secondary-btn accent-outline"
+                    disabled={me.cash < totalCost}
+                    onClick={() =>
+                      onSubmitAction({
+                        kind: 'buy_city',
+                        accept: true,
+                        targetLevel: 3,
+                      })
+                    }
+                  >
+                    Mua thẳng Cấp 3 ({formatMoney(totalCost)})
+                  </button>
+                );
+              })()}
             </div>
           </>
         )}
@@ -428,6 +445,11 @@ export const ActionModal: React.FC<ActionModalProps> = ({
                 useVoucher && prompt.discountedCost !== undefined
                   ? prompt.discountedCost
                   : prompt.upgradeCost;
+              const level3BaseCost =
+                prompt.upgradeCost * (3 - prompt.currentLevel);
+              const level3Cost = useVoucher
+                ? Math.round(level3BaseCost * 0.5)
+                : level3BaseCost;
               return (
                 <div className="modal-actions">
                   <button
@@ -455,6 +477,23 @@ export const ActionModal: React.FC<ActionModalProps> = ({
                       ? `Dựng Biểu tượng (${formatMoney(finalCost)})`
                       : `Nâng cấp (${formatMoney(finalCost)})`}
                   </button>
+                  {prompt.canUpgradeToLevel3 && (
+                    <button
+                      type="button"
+                      className="secondary-btn accent-outline"
+                      disabled={me.cash < level3Cost}
+                      onClick={() =>
+                        onSubmitAction({
+                          kind: 'upgrade_city',
+                          accept: true,
+                          useVoucher,
+                          targetLevel: 3,
+                        })
+                      }
+                    >
+                      Mua thẳng Cấp 3 ({formatMoney(level3Cost)})
+                    </button>
+                  )}
                 </div>
               );
             })()}
@@ -712,42 +751,6 @@ export const ActionModal: React.FC<ActionModalProps> = ({
             <div className="port-sail-controls">
               <button
                 type="button"
-                className="primary-cta large pulse-cta"
-                onClick={onEnterTravelMapMode}
-              >
-                🗺️ Chạm chọn trực tiếp trên bàn cờ 3D
-              </button>
-
-              <div className="quick-sail-row">
-                <select
-                  value={quickTravelStt}
-                  onChange={(e) => setQuickTravelStt(Number(e.target.value))}
-                >
-                  {BOARD_TILES.filter((t) => t.stt !== TRAVEL_TILE_STT).map(
-                    (t) => (
-                      <option key={t.stt} value={t.stt}>
-                        #{t.stt} — {t.name}
-                        {t.groupLabel !== '-' ? ` (${t.groupLabel})` : ''}
-                      </option>
-                    ),
-                  )}
-                </select>
-                <button
-                  type="button"
-                  className="secondary-btn accent-outline"
-                  onClick={() =>
-                    onSubmitAction({
-                      kind: 'travel_select',
-                      targetStt: quickTravelStt,
-                    })
-                  }
-                >
-                  Bay ngay
-                </button>
-              </div>
-
-              <button
-                type="button"
                 className="secondary-btn"
                 onClick={() =>
                   onSubmitAction({ kind: 'travel_select', skip: true })
@@ -759,18 +762,39 @@ export const ActionModal: React.FC<ActionModalProps> = ({
           </>
         )}
 
-        {/* 8. GÓC #11 — ĐẢO HOANG ESCAPE */}
+        {/* 8. GÓC #11 — ĐẢO HOANG ESCAPE (Đầu lượt khi đang bị giam trên đảo) */}
         {prompt.type === 'deserted_escape' && (
           <>
-            <span className="modal-kicker">🏝️ GÓC #11 • LUẬT ĐẢO HOANG</span>
-            <h3>Bạn đang ở Đảo hoang</h3>
+            <span className="modal-kicker">🏝️ GÓC #11 • LUẬT ĐẢO HOANG / NHÀ TÙ</span>
+            <h3>
+              {prompt.hasEscapeCard
+                ? 'Bạn có muốn dùng Thẻ Miễn ra tù không?'
+                : 'Bạn đang ở Đảo hoang'}
+            </h3>
             <p className="modal-desc">
-              Còn <strong>{prompt.turnsLeft} lượt</strong> nữa sẽ tự động rời đảo. Chọn cách thoát đảo ngay bây giờ:
+              Còn <strong>{prompt.turnsLeft} lượt</strong> nữa sẽ tự động rời đảo.{' '}
+              {prompt.hasEscapeCard
+                ? `Bạn đang giữ ${me.escapeCards} Thẻ Miễn ra tù — có thể dùng ngay để thoát miễn phí và tung xúc xắc!`
+                : 'Chọn cách thoát đảo ngay bây giờ:'}
             </p>
             <div className="escape-btn-stack">
+              {prompt.hasEscapeCard && (
+                <button
+                  type="button"
+                  className="primary-cta pulse-cta"
+                  onClick={() =>
+                    onSubmitAction({
+                      kind: 'deserted_escape',
+                      method: 'use_card',
+                    })
+                  }
+                >
+                  🎫 Dùng Thẻ Miễn ra tù (Thoát ngay &amp; tung xúc xắc!)
+                </button>
+              )}
               <button
                 type="button"
-                className="primary-cta"
+                className={prompt.hasEscapeCard ? 'secondary-btn' : 'primary-cta'}
                 onClick={() =>
                   onSubmitAction({ kind: 'deserted_escape', method: 'roll' })
                 }
@@ -790,20 +814,43 @@ export const ActionModal: React.FC<ActionModalProps> = ({
               >
                 🚤 Nộp phí cứu hộ ({formatMoney(prompt.bailCost)}) &amp; tung ngay
               </button>
-              {prompt.hasEscapeCard && (
-                <button
-                  type="button"
-                  className="secondary-btn accent-outline"
-                  onClick={() =>
-                    onSubmitAction({
-                      kind: 'deserted_escape',
-                      method: 'use_card',
-                    })
-                  }
-                >
-                  🎫 Dùng Thẻ Miễn ra tù
-                </button>
-              )}
+            </div>
+          </>
+        )}
+
+        {/* 8b. VỪA VÀO TÙ / ĐẢO HOANG (#11) KHI ĐANG GIỮ THẺ MIỄN RA TÙ */}
+        {prompt.type === 'jail_card_offer' && (
+          <>
+            <div className="modal-art-hero">
+              <img src="/assets/tiles/tile-jail-deserted.png" alt="Đảo hoang" />
+            </div>
+            <span className="modal-kicker" style={{ color: '#fde047' }}>
+              🎫 PHÁT HIỆN THẺ MIỄN RA TÙ ({prompt.escapeCardsCount} THẺ)
+            </span>
+            <h3>Bạn có muốn dùng Thẻ Miễn ra tù ngay không?</h3>
+            <p className="modal-desc">
+              {prompt.reason} Bạn đang cất{' '}
+              <strong>{prompt.escapeCardsCount} Thẻ Miễn ra tù</strong>. Dùng ngay để thoát tù luôn (lượt sau đi bình thường), hoặc cất lại để dùng sau!
+            </p>
+            <div className="escape-btn-stack">
+              <button
+                type="button"
+                className="primary-cta pulse-cta"
+                onClick={() =>
+                  onSubmitAction({ kind: 'jail_card_offer', useCard: true })
+                }
+              >
+                🎫 Dùng Thẻ Miễn ra tù thoát ngay!
+              </button>
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() =>
+                  onSubmitAction({ kind: 'jail_card_offer', useCard: false })
+                }
+              >
+                🎒 Không dùng — Cất thẻ lại (Ở Đảo hoang 3 lượt)
+              </button>
             </div>
           </>
         )}
@@ -821,8 +868,37 @@ export const ActionModal: React.FC<ActionModalProps> = ({
               <strong className="text-danger">
                 {formatMoney(Math.max(0, prompt.amountOwed - me.cash))}
               </strong>
-              . Hãy bán nhà hoặc tài sản để thanh toán!
+              . Hãy dùng thẻ cộng tiền dự phòng hoặc bán nhà/tài sản để thanh toán!
             </p>
+            {(me.heldCards ?? []).some(
+              (c) =>
+                (c.effect === 'money_delta' && (c.amount ?? 0) > 0) ||
+                c.effect === 'collect_all',
+            ) && (
+              <div className="liquidation-list">
+                {(me.heldCards ?? []).map((card, idx) => {
+                  const isCashCard =
+                    (card.effect === 'money_delta' && (card.amount ?? 0) > 0) ||
+                    card.effect === 'collect_all';
+                  if (!isCashCard) return null;
+                  return (
+                    <div key={`${card.id}-${idx}`} className="liq-row">
+                      <div>
+                        <strong>🎴 {card.title}</strong>
+                        <span>Thẻ dự phòng ({card.badgeText})</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="chip-btn accent"
+                        onClick={() => onUseHeldCard(idx)}
+                      >
+                        Dùng ngay
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
             <div className="liquidation-list">
               {getPlayerOwnedProperties(game.properties, me.id).map((prop) => {
                 const t = TILE_BY_STT[prop.tileStt];

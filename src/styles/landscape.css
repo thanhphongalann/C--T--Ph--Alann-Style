@@ -1,6 +1,6 @@
 /* =====================================================
-   VIETNAMESE MOUNTAINS, RIVERS & 3D VALLEY LANDSCAPE
-   Eliminates empty dark void around both 3D Board & Lobby
+   SUNNY 3D CARTOON VIETNAMESE WORLD (MONOPOLY GO / GHIBLI VIBE)
+   Bright sky, fluffy clouds, smooth golden rice hills & crystal water
 ===================================================== */
 
 .vn-sky-backdrop {
@@ -11,36 +11,35 @@
   overflow: hidden;
   background: linear-gradient(
     180deg,
-    #b7dbcf 0%,
-    #dcead7 24%,
-    #f2ebd2 46%,
-    #bad9ca 66%,
-    #63a598 86%,
-    #2f6c68 100%
+    #4fc0f7 0%,
+    #87dcff 28%,
+    #cdf3ff 54%,
+    #85e3f5 76%,
+    #2ab4d6 100%
   );
 }
 
 .vn-sky-backdrop.is-lobby {
   position: fixed;
-  filter: saturate(0.95) brightness(0.92);
+  filter: saturate(1.04);
 }
 
 .vn-sun-glow {
   position: absolute;
-  top: -12%;
-  left: 14%;
-  width: min(62vw, 680px);
-  height: min(62vw, 680px);
+  top: -14%;
+  left: 12%;
+  width: min(58vw, 640px);
+  height: min(58vw, 640px);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 250, 224, 0.92) 0%,
-    rgba(253, 232, 178, 0.45) 36%,
-    rgba(246, 226, 170, 0) 72%
+    rgba(255, 254, 232, 0.96) 0%,
+    rgba(255, 245, 190, 0.45) 38%,
+    rgba(255, 245, 190, 0) 72%
   );
 }
 
-/* Soft drifting watercolor cloud banks */
+/* Soft drifting fluffy cartoon cloud banks */
 .vn-cloud-layer {
   position: absolute;
   inset: 0;
@@ -51,6 +50,7 @@
   position: absolute;
   height: auto;
   will-change: transform;
+  filter: drop-shadow(0 8px 14px rgba(32, 120, 175, 0.16));
 }
 
 .vn-cloud.cloud-1 {
@@ -68,10 +68,10 @@
 }
 
 .vn-cloud.cloud-3 {
-  top: 22%;
+  top: 20%;
   left: 38%;
   width: clamp(140px, 20vw, 290px);
-  opacity: 0.78;
+  opacity: 0.85;
   animation: vnCloudDriftA 64s ease-in-out infinite alternate-reverse;
 }
 
@@ -102,8 +102,7 @@
 }
 
 /* =====================================================
-   EXTENDED 3D VALLEY TERRAIN ATTACHED TO .board3d-camera
-   Spans 2000x2000 centered beneath the 912x912 board plinth
+   EXTENDED 3D CARTOON ISLAND & VALLEY WORLD UNDER BOARD
 ===================================================== */
 .terrain3d-world {
   position: absolute;
@@ -124,7 +123,6 @@
   width: 2000px;
   height: 2000px;
   display: block;
-  filter: drop-shadow(0 28px 46px rgba(17, 45, 38, 0.45));
 }
 
 .river-flow-lines {
@@ -136,7 +134,7 @@
     stroke-dashoffset: 0;
   }
   to {
-    stroke-dashoffset: -152;
+    stroke-dashoffset: -168;
   }
 }
 
@@ -151,11 +149,6 @@
   animation-delay: -1.8s;
 }
 
-.sampan-boat.boat-3 {
-  animation-duration: 6.1s;
-  animation-delay: -3.2s;
-}
-
 @keyframes sampanBob {
   from {
     opacity: 0.94;
@@ -165,7 +158,7 @@
   }
 }
 
-/* Standing 3D Counter-Rotated Karst Mountains, Waterfalls & Bamboo */
+/* Standing 3D Cartoon Karst Mountains, Waterfalls, Cottages & Tree Groves */
 .terrain3d-feature {
   position: absolute;
   width: 10px;
@@ -183,8 +176,8 @@
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(22, 48, 36, 0.42) 0%,
-    rgba(22, 48, 36, 0) 72%
+    rgba(24, 78, 42, 0.32) 0%,
+    rgba(24, 78, 42, 0) 72%
   );
   transform: scale(var(--feat-scale, 1));
 }
@@ -202,19 +195,20 @@
     scale(var(--feat-scale, 1));
 }
 
-.feat-bamboo .terrain3d-feature-standee {
-  width: 148px;
+.feat-bamboo .terrain3d-feature-standee,
+.feat-tree-cluster .terrain3d-feature-standee {
+  width: 162px;
 }
 
-.feat-pagoda-hill .terrain3d-feature-standee {
-  width: 185px;
+.feat-rice-cottage .terrain3d-feature-standee {
+  width: 188px;
 }
 
 .terrain-prop-svg {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 10px 14px rgba(15, 38, 30, 0.34));
+  filter: drop-shadow(0 10px 14px rgba(18, 66, 48, 0.28));
 }
 
 @media (prefers-reduced-motion: reduce) {

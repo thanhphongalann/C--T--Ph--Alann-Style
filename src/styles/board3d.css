@@ -1,7 +1,7 @@
 /* =====================================================
-   CSS 3D ISOMETRIC VIETNAMESE HERITAGE BOARD (11x11 = 40 TILES)
-   Carved Lacquered Rosewood Plinth + Embossed Parchment Tiles
-   + Silk Đông Sơn Center Map + Emerald Velvet Dice Tray
+   CSS 3D ISOMETRIC CARTOON GAME BOARD (MONOPOLY GO / ZINGPLAY STYLE)
+   Frameless Floating Grass-Island Boardwalk + Bright Smooth Marble Tiles
+   + Lush Central Park Lagoon + Pure Transparent 3D Miniature Cutouts
 ===================================================== */
 .board3d-wrapper {
   position: relative;
@@ -21,12 +21,12 @@
   z-index: 30;
   padding: 9px 18px;
   border-radius: 99px;
-  background: linear-gradient(135deg, #115e59, #0f766e);
-  border: 1.5px solid #e6c16c;
-  color: #fffdf5;
+  background: linear-gradient(180deg, #22d3ee 0%, #0284c7 100%);
+  border: 2px solid #ffffff;
+  color: #ffffff;
   font-size: 0.84rem;
-  font-weight: 700;
-  box-shadow: 0 10px 26px rgba(15, 60, 52, 0.45);
+  font-weight: 800;
+  box-shadow: 0 5px 0 #0369a1, 0 12px 24px rgba(2, 132, 199, 0.35);
   white-space: nowrap;
   max-width: 92%;
   overflow: hidden;
@@ -34,9 +34,8 @@
 }
 
 .sail-banner.festival-banner {
-  background: linear-gradient(135deg, #9f1239, #c2410c);
-  border-color: #fde08d;
-  box-shadow: 0 10px 26px rgba(159, 18, 57, 0.45);
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+  box-shadow: 0 5px 0 #9f1239, 0 12px 24px rgba(225, 29, 72, 0.35);
 }
 
 .board3d-viewport {
@@ -74,37 +73,27 @@
 }
 
 /* =====================================================
-   3D EXTRUDED CARVED MAHOGANY TABLETOP PLINTH (912x912x34px)
+   SCULPTED FLOATING GRASS-AND-EARTH ISLAND SLAB (NO HEAVY WOOD FRAME!)
+   Matches the lush bevelled turf + clay earth base of house-lv2.png
 ===================================================== */
 .board3d-plinth {
   position: relative;
   width: 912px;
   height: 912px;
   transform-style: preserve-3d;
-  border-radius: 16px;
-  background:
-    repeating-linear-gradient(
-      24deg,
-      rgba(255, 224, 175, 0.04) 0px,
-      rgba(255, 224, 175, 0.04) 3px,
-      rgba(24, 10, 4, 0.07) 3px,
-      rgba(24, 10, 4, 0.07) 9px
-    ),
-    linear-gradient(145deg, #623217 0%, #44210f 55%, #321609 100%);
-  box-shadow:
-    inset 0 0 0 4px #c79338,
-    inset 0 0 0 7px #3d1c0c;
+  border-radius: 26px;
+  background: #84d654;
 }
 
 .plinth-shadow {
   position: absolute;
-  inset: -26px;
-  border-radius: 30px;
+  inset: -24px;
+  border-radius: 44px;
   background: radial-gradient(
     circle,
-    rgba(22, 14, 8, 0.62) 45%,
-    rgba(22, 14, 8, 0.22) 66%,
-    rgba(22, 14, 8, 0) 82%
+    rgba(16, 68, 42, 0.36) 46%,
+    rgba(16, 68, 42, 0.12) 68%,
+    rgba(16, 68, 42, 0) 84%
   );
   transform: translateZ(-35px);
   pointer-events: none;
@@ -120,49 +109,63 @@
   left: 0;
   bottom: 0;
   width: 912px;
-  height: 34px;
+  height: 30px;
   transform-origin: bottom center;
   transform: rotateX(-90deg);
-  background: linear-gradient(180deg, #743e1f 0%, #4e2611 45%, #2f1407 100%);
-  border-top: 3px solid #d4a143;
-  border-bottom: 2px solid #220e05;
+  background: linear-gradient(
+    180deg,
+    #7ed650 0%,
+    #5fb53d 28%,
+    #cf995e 32%,
+    #a87440 100%
+  );
+  border-radius: 0 0 14px 14px;
 }
 
 .plinth-north {
   left: 0;
   top: 0;
   width: 912px;
-  height: 34px;
+  height: 30px;
   transform-origin: top center;
   transform: rotateX(90deg);
-  background: linear-gradient(180deg, #4b2511 0%, #2b1307 100%);
-  border-bottom: 2px solid #b58432;
+  background: linear-gradient(180deg, #56a83a 0%, #8f6034 100%);
 }
 
 .plinth-east {
   right: 0;
   top: 0;
-  width: 34px;
+  width: 30px;
   height: 912px;
   transform-origin: center right;
   transform: rotateY(90deg);
-  background: linear-gradient(90deg, #2d1408 0%, #582d15 60%, #6c381b 100%);
-  border-right: 3px solid #c99438;
+  background: linear-gradient(
+    90deg,
+    #8f6034 0%,
+    #bf8952 68%,
+    #5eb33c 72%,
+    #7bd44e 100%
+  );
 }
 
 .plinth-west {
   left: 0;
   top: 0;
-  width: 34px;
+  width: 30px;
   height: 912px;
   transform-origin: center left;
   transform: rotateY(-90deg);
-  background: linear-gradient(90deg, #7b4322 0%, #532912 52%, #311608 100%);
-  border-left: 3px solid #d9a84c;
+  background: linear-gradient(
+    90deg,
+    #82da54 0%,
+    #62b83e 28%,
+    #d6a167 32%,
+    #ad7944 100%
+  );
 }
 
 /* =====================================================
-   11x11 PERIMETER GRID
+   11x11 SEAMLESS BOARDWALK GRID
 ===================================================== */
 .board3d-grid {
   position: relative;
@@ -175,11 +178,12 @@
 }
 
 /* =====================================================
-   INDIVIDUAL 3D HANDCRAFTED PARCHMENT & WOODEN TILES
+   SMOOTH GLOSSY CARTOON BOARDWALK TILES (NO UGLY FRAMES!)
 ===================================================== */
 .tile3d {
-  --tile-z: 7px;
+  --tile-z: 8px;
   position: relative;
+  padding: 2px;
   transform-style: preserve-3d;
   transform: translateZ(var(--tile-z));
   cursor: pointer;
@@ -188,12 +192,12 @@
 }
 
 .tile3d.is-elevated {
-  --tile-z: 11px;
+  --tile-z: 10px;
 }
 
 .tile3d.is-special-tile,
 .tile3d.is-physical-corner {
-  --tile-z: 14px;
+  --tile-z: 12px;
 }
 
 .tile3d:hover {
@@ -206,82 +210,74 @@
 }
 
 .tile3d.is-targetable .tile3d-top {
-  border-color: #eab308;
   box-shadow:
-    inset 0 0 0 2.5px #f59e0b,
-    0 0 18px rgba(245, 158, 11, 0.72);
-  animation: targetPulse 1.2s ease-in-out infinite;
+    inset 0 0 0 3px #facc15,
+    0 0 22px rgba(250, 204, 21, 0.85);
+  animation: targetPulse 1.15s ease-in-out infinite;
 }
 
 @keyframes targetPulse {
   0%,
   100% {
     box-shadow:
-      inset 0 0 0 2.5px #f59e0b,
-      0 0 12px rgba(245, 158, 11, 0.55);
+      inset 0 0 0 3px #facc15,
+      0 0 14px rgba(250, 204, 21, 0.65);
   }
   50% {
     box-shadow:
-      inset 0 0 0 3px #fde047,
-      0 0 26px rgba(250, 204, 21, 0.92);
+      inset 0 0 0 3.5px #fef08a,
+      0 0 28px rgba(250, 204, 21, 0.98);
   }
 }
 
-/* Warm Carved Travertine Stone / Teakwood 3D Tile Side Walls */
+/* Smooth Soft Cream-Marble 3D Tile Side Extrusion */
 .tile3d-side {
   position: absolute;
   pointer-events: none;
 }
 
 .tile3d-side-south {
-  left: 1px;
-  right: 1px;
-  bottom: 0;
+  left: 4px;
+  right: 4px;
+  bottom: 2px;
   height: var(--tile-z);
   transform-origin: bottom center;
   transform: rotateX(-90deg);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--tile-accent) 26%, #cfb484) 0%,
-    #927349 100%
-  );
+  background: linear-gradient(180deg, #dceaf2 0%, #adc8d9 100%);
+  border-radius: 0 0 5px 5px;
 }
 
 .tile3d-side-north {
-  left: 1px;
-  right: 1px;
-  top: 0;
+  left: 4px;
+  right: 4px;
+  top: 2px;
   height: var(--tile-z);
   transform-origin: top center;
   transform: rotateX(90deg);
-  background: #8a6c44;
+  background: #a4c1d4;
 }
 
 .tile3d-side-west {
-  top: 1px;
-  bottom: 1px;
-  left: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 2px;
   width: var(--tile-z);
   transform-origin: center left;
   transform: rotateY(-90deg);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--tile-accent) 22%, #d8bf92) 0%,
-    #9b7c50 100%
-  );
+  background: linear-gradient(90deg, #e5f1f8 0%, #b8d2e2 100%);
 }
 
 .tile3d-side-east {
-  top: 1px;
-  bottom: 1px;
-  right: 0;
+  top: 4px;
+  bottom: 4px;
+  right: 2px;
   width: var(--tile-z);
   transform-origin: center right;
   transform: rotateY(90deg);
-  background: #866840;
+  background: #a2bed1;
 }
 
-/* Warm Tactile Ivory-Parchment Tile Surface */
+/* Clean Bright Glossy Cartoon Marble Tile Face (ZERO dark outline box!) */
 .tile3d-top {
   position: relative;
   width: 100%;
@@ -290,106 +286,86 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 2px;
-  background:
-    radial-gradient(circle at 25% 20%, rgba(255, 253, 245, 0.72), transparent 65%),
-    linear-gradient(155deg, #fbf3df 0%, #efe0bd 62%, #e4cf9f 100%);
-  border: 1.5px solid #b59259;
-  border-radius: 5px;
+  gap: 1.5px;
+  background: linear-gradient(160deg, #ffffff 0%, #f4fafd 68%, #e4f1f8 100%);
+  border: none;
+  border-radius: 10px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 252, 240, 0.9),
-    inset 0 -2px 4px rgba(98, 66, 30, 0.22);
+    inset 0 2px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -2px 4px rgba(102, 152, 184, 0.22),
+    0 2px 6px rgba(24, 72, 54, 0.16);
   overflow: visible;
   transform-style: preserve-3d;
 }
 
-/* 4 Physical Heritage Corners: Embossed Gold & Silk Relief */
+/* 4 Physical Corners: Soft Pastel-Tinted Glossy Pads */
 .tile3d.is-physical-corner .tile3d-top {
   padding: 4px;
-  background:
-    radial-gradient(circle at 50% 45%, #fff9e8 0%, #f1ddb0 72%, #dfbe7d 100%);
-  border: 2px solid #c58d2b;
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 249, 232, 0.8),
-    inset 0 0 0 3.5px rgba(173, 118, 34, 0.45);
+  border-radius: 14px;
 }
 
-/* Subtle natural paper tints per tile category (no harsh dark neon!) */
 .tile-type-start .tile3d-top {
-  background: linear-gradient(145deg, #f3fae9 0%, #dbeec4 60%, #bfdca0 100%);
-  border-color: #2f855a;
+  background: linear-gradient(145deg, #ecfdf5 0%, #bbf7d0 100%);
 }
 
 .tile-type-deserted_island .tile3d-top {
-  background: linear-gradient(145deg, #fdf3e7 0%, #f1d4b5 60%, #e1b389 100%);
-  border-color: #b45309;
+  background: linear-gradient(145deg, #fff7ed 0%, #fed7aa 100%);
 }
 
 .tile-type-festival .tile3d-top {
-  background: linear-gradient(145deg, #fff5eb 0%, #f9dec6 60%, #efc09b 100%);
-  border-color: #c2410c;
+  background: linear-gradient(145deg, #fff1f2 0%, #fecdd3 100%);
 }
 
 .tile-type-travel .tile3d-top {
-  background: linear-gradient(145deg, #edf9f6 0%, #cdebe4 60%, #a5d8cd 100%);
-  border-color: #0f766e;
+  background: linear-gradient(145deg, #ecfeff 0%, #a5f3fc 100%);
 }
 
 .tile-type-island .tile3d-top {
-  background: linear-gradient(155deg, #f1faf8 0%, #d8efe9 100%);
-  border-color: #2a8a81;
+  background: linear-gradient(150deg, #ecfeff 0%, #cffafe 100%);
 }
 
 .tile-type-chance .tile3d-top {
-  background: linear-gradient(155deg, #fff7e2 0%, #f6dfaa 100%);
-  border-color: #c27d20;
+  background: linear-gradient(150deg, #fffbeb 0%, #fde68a 100%);
 }
 
 .tile-type-community .tile3d-top {
-  background: linear-gradient(155deg, #eef8fa 0%, #cfe8ef 100%);
-  border-color: #2b7a91;
+  background: linear-gradient(150deg, #f0f9ff 0%, #bae6fd 100%);
 }
 
 .tile-type-tax .tile3d-top {
-  background: linear-gradient(155deg, #fdf0ee 0%, #f2d0cb 100%);
-  border-color: #b43c3c;
+  background: linear-gradient(150deg, #fff1f2 0%, #fecdd3 100%);
 }
 
 .tile-type-go_to_deserted .tile3d-top {
-  background: linear-gradient(155deg, #fcf2e6 0%, #ecd0ad 100%);
-  border-color: #b45309;
+  background: linear-gradient(150deg, #fff7ed 0%, #fdba74 100%);
 }
 
-/* Ownership, Selection & Active Turn States */
+/* Ownership, Festival & Selection Glows */
 .tile3d.is-owned .tile3d-top {
-  border-color: var(--owner-color);
   box-shadow:
-    inset 0 0 0 2px var(--owner-color),
-    0 2px 12px color-mix(in srgb, var(--owner-color) 42%, transparent);
+    inset 0 0 0 2.5px var(--owner-color),
+    0 4px 14px color-mix(in srgb, var(--owner-color) 42%, transparent);
 }
 
 .tile3d.has-festival .tile3d-top {
-  border-color: #dc2626;
   box-shadow:
-    inset 0 0 0 2px #dc2626,
-    0 0 18px rgba(234, 88, 12, 0.58);
+    inset 0 0 0 2.5px #f43f5e,
+    0 0 18px rgba(244, 63, 94, 0.52);
 }
 
 .tile3d.is-selected .tile3d-top {
-  border-color: #d97706;
   box-shadow:
-    inset 0 0 0 2.5px #f59e0b,
-    0 0 20px rgba(217, 119, 6, 0.62);
+    inset 0 0 0 3px #f59e0b,
+    0 0 22px rgba(245, 158, 11, 0.65);
 }
 
 .tile3d.is-active-here .tile3d-top {
-  border-color: #0d9488;
   box-shadow:
-    inset 0 0 0 2.5px #14b8a6,
-    0 0 20px rgba(20, 184, 166, 0.65);
+    inset 0 0 0 3px #0ea5e9,
+    0 0 22px rgba(14, 165, 233, 0.62);
 }
 
-/* Traditional Lacquer Color Header Band — Crisp High-Contrast for Mobile */
+/* Glossy Candy-Colored Top Strip (Monopoly Go style!) */
 .tile3d-band {
   position: relative;
   z-index: 2;
@@ -397,24 +373,22 @@
   align-items: center;
   justify-content: space-between;
   gap: 2px;
-  padding: 2px 4px;
-  border-radius: 3px;
+  padding: 2.5px 5px;
+  border-radius: 7px 7px 4px 4px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(0, 0, 0, 0.16) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 48%, rgba(0, 0, 0, 0.14) 100%),
     var(--tile-accent);
-  border-bottom: 1.5px solid #e2b85c;
-  color: #fffdf5;
-  text-shadow: 0 1px 2px rgba(16, 8, 3, 0.86);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(12, 24, 42, 0.55);
   font-weight: 800;
   font-size: 9px;
-  line-height: 1.08;
+  line-height: 1.05;
 }
 
 .tile3d-stt {
   font-family: var(--font-display);
   font-size: 9px;
   font-weight: 800;
-  opacity: 0.96;
 }
 
 .tile3d-group-tag {
@@ -430,62 +404,47 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 1px;
+  padding: 1px 2px;
 }
 
 .tile3d-stt-pill {
   font-family: var(--font-display);
   font-size: 9.5px;
   font-weight: 800;
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: rgba(88, 46, 18, 0.85);
-  border: 1px solid rgba(235, 192, 98, 0.7);
-  color: #fff8e6;
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: rgba(15, 42, 68, 0.14);
+  color: #163a5c;
 }
 
 .tile3d-corner-crest {
   font-size: 11px;
   line-height: 1;
-  color: #9e6212;
+  color: #f59e0b;
 }
 
-/* Framed Sunlit Collector Illustration Window (real physical printed card art) */
-.tile3d-art-frame {
+/* Open Transparent Miniature Stage on Unowned Tiles */
+.tile3d-art-stage {
   position: relative;
   z-index: 1;
   flex: 1 1 auto;
-  min-height: 16px;
+  min-height: 18px;
   width: 100%;
-  border-radius: 3px;
-  overflow: hidden;
-  border: 1.2px solid #b58c4d;
-  background: #e9d9b4;
-  box-shadow: inset 0 1px 3px rgba(60, 35, 14, 0.28);
+  display: grid;
+  place-items: center;
+  overflow: visible;
   pointer-events: none;
 }
 
-.tile3d.is-physical-corner .tile3d-art-frame {
-  border: 1.5px solid #c58d2b;
-  border-radius: 5px;
-}
-
-/* Museum gilded bezel around existing 3D raster dioramas */
-.tile3d-art-frame.is-enamel-medallion {
-  border: 1.5px solid #c69238;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 240, 198, 0.45),
-    0 1px 3px rgba(60, 34, 12, 0.25);
-}
-
-.tile3d-art-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.tile3d-art-stage img {
+  width: 94%;
+  height: 94%;
+  max-height: 38px;
+  object-fit: contain;
   display: block;
 }
 
-/* High-Contrast Warm Ivory Name & Price Plate (Easy to read even on small phones!) */
+/* Ultra-Clean Frameless Name & Glossy Candy Price Pill */
 .tile3d-body {
   position: relative;
   z-index: 3;
@@ -496,16 +455,14 @@
   justify-content: center;
   text-align: center;
   gap: 1.5px;
-  padding: 2px 2px 1px;
-  border-radius: 3px;
-  background: rgba(255, 249, 234, 0.92);
+  padding: 0 1px 1px;
 }
 
 .tile3d-name {
   font-size: 10.5px;
   font-weight: 800;
-  color: #1f0d04;
-  line-height: 1.06;
+  color: #122b45;
+  line-height: 1.08;
   letter-spacing: -0.02em;
   white-space: nowrap;
   max-width: 100%;
@@ -516,25 +473,25 @@
 .tile3d.is-physical-corner .tile3d-name {
   font-size: 11.5px;
   font-weight: 900;
-  color: #361507;
+  color: #0e253d;
 }
 
 .tile3d-price {
   font-family: var(--font-display);
   font-size: 9.5px;
   font-weight: 800;
-  padding: 0.5px 5px;
-  border-radius: 3px;
-  background: #6b3614;
-  border: 1px solid #d9a742;
-  color: #fff8e4;
-  line-height: 1.15;
+  padding: 0.5px 6px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(120, 53, 15, 0.55);
+  box-shadow: 0 1.5px 0 #b45309;
+  line-height: 1.2;
 }
 
 .tile3d-price.is-tax {
-  background: #991b1b;
-  border-color: #fca5a5;
-  color: #fff5f5;
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+  box-shadow: 0 1.5px 0 #9f1239;
 }
 
 /* Festival Event Multiplier Floating Badge */
@@ -542,27 +499,27 @@
   position: absolute;
   top: -8px;
   left: -6px;
-  z-index: 4;
-  padding: 2px 5px;
+  z-index: 6;
+  padding: 2px 6px;
   border-radius: 99px;
-  background: linear-gradient(135deg, #c2410c, #dc2626);
-  border: 1.5px solid #fde68a;
-  color: #fffdf5;
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+  border: 2px solid #ffffff;
+  color: #ffffff;
   font-family: var(--font-display);
   font-size: 9px;
   font-weight: 800;
-  transform: translateZ(10px);
-  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.58);
+  transform: translateZ(12px);
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.52);
   animation: festivalBadgePulse 1.4s ease-in-out infinite;
 }
 
 @keyframes festivalBadgePulse {
   0%,
   100% {
-    transform: translateZ(10px) scale(1);
+    transform: translateZ(12px) scale(1);
   }
   50% {
-    transform: translateZ(14px) scale(1.1);
+    transform: translateZ(16px) scale(1.1);
   }
 }
 
@@ -570,22 +527,21 @@
   position: absolute;
   top: -7px;
   right: -5px;
-  z-index: 4;
-  width: 21px;
-  height: 21px;
+  z-index: 6;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--owner-color);
-  border: 2px solid #f7e6b8;
+  border: 2px solid #ffffff;
   display: grid;
   place-items: center;
   font-size: 10px;
-  transform: translateZ(7px);
-  box-shadow: 0 3px 8px rgba(32, 16, 6, 0.45);
+  transform: translateZ(9px);
+  box-shadow: 0 3px 10px rgba(15, 38, 64, 0.35);
 }
 
 /* =====================================================
-   COMPACT 4-TIER LEVEL PIPS + TRUE 3D RISING STRUCTURES
-   Level 1 (Buy 1st time) -> Level 2 -> Level 3 -> Landmark Lv 4!
+   PURE TRANSPARENT 3D MINIATURE DIORAMA MODELS (ZERO CSS BOXES!)
 ===================================================== */
 .tile3d-level-pips {
   position: relative;
@@ -594,21 +550,19 @@
   align-items: center;
   justify-content: center;
   gap: 3px;
-  height: 7px;
+  height: 6px;
 }
 
 .lv-pip {
   width: 9px;
   height: 4px;
   border-radius: 99px;
-  background: rgba(124, 82, 42, 0.2);
-  border: 1px solid rgba(124, 82, 42, 0.35);
+  background: rgba(20, 62, 96, 0.14);
 }
 
 .lv-pip.is-lit {
-  background: #c24127;
-  border-color: #7c1d12;
-  box-shadow: 0 0 4px rgba(194, 65, 39, 0.45);
+  background: #22c55e;
+  box-shadow: 0 0 5px rgba(34, 197, 94, 0.55);
 }
 
 .lv-pip.is-crown {
@@ -617,15 +571,13 @@
 
 .lv-pip.is-crown.is-lit {
   background: linear-gradient(90deg, #f59e0b, #fde047);
-  border-color: #92400e;
-  box-shadow: 0 0 6px rgba(245, 158, 11, 0.8);
+  box-shadow: 0 0 7px rgba(245, 158, 11, 0.85);
 }
 
-/* 3D Monument Anchor centered on top of the tile artwork */
 .tile3d-monument-anchor {
   position: absolute;
   left: 50%;
-  top: 44%;
+  top: 46%;
   width: 0;
   height: 0;
   z-index: 5;
@@ -633,251 +585,135 @@
   pointer-events: none;
 }
 
-/* Spring Rise-Up 3D Animation whenever building is bought or upgraded! */
-.building3d-rise-wrap {
-  --prism-w: 30px;
-  --prism-d: 22px;
-  --prism-h: 14px;
-  --roof-color: #c24127;
-  --wall-top: #f7ebd0;
-  --wall-bot: #d4b888;
-  --frame-size: 36px;
-  --frame-border: #c2552b;
+.tile3d-monument-anchor.is-corner-or-island {
+  top: 48%;
+}
+
+.diorama3d-rise-wrap {
+  --dio-size: 62px;
+  --dio-lift: 2px;
   position: relative;
   width: 0;
   height: 0;
   transform-style: preserve-3d;
-  animation: buildingRise3D 0.56s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+  animation: dioramaPopRise3D 0.56s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
 }
 
-@keyframes buildingRise3D {
+@keyframes dioramaPopRise3D {
   0% {
-    transform: translateZ(-6px) scale3d(0.2, 0.2, 0.08);
+    transform: translateZ(-4px) scale3d(0.22, 0.22, 0.1);
   }
   62% {
-    transform: translateZ(6px) scale3d(1.12, 1.12, 1.18);
+    transform: translateZ(7px) scale3d(1.12, 1.12, 1.15);
   }
   100% {
     transform: translateZ(0px) scale3d(1, 1, 1);
   }
 }
 
-/* Progressive 3D Scale & Luxury Across All 4 Levels */
-.building3d-rise-wrap.bld-lv-1 {
-  --prism-w: 30px;
-  --prism-d: 22px;
-  --prism-h: 14px;
-  --roof-color: #c24127;
-  --wall-top: #f8ecd2;
-  --wall-bot: #d2b686;
-  --frame-size: 36px;
-  --frame-border: #c75b30;
+.diorama3d-rise-wrap.dio-lv-1 {
+  --dio-size: 62px;
+  --dio-lift: 2px;
 }
 
-.building3d-rise-wrap.bld-lv-2 {
-  --prism-w: 35px;
-  --prism-d: 25px;
-  --prism-h: 21px;
-  --roof-color: #b45309;
-  --wall-top: #fdf3dc;
-  --wall-bot: #cca86e;
-  --frame-size: 42px;
-  --frame-border: #d97706;
+.diorama3d-rise-wrap.dio-lv-2 {
+  --dio-size: 72px;
+  --dio-lift: 3px;
 }
 
-.building3d-rise-wrap.bld-lv-3 {
-  --prism-w: 40px;
-  --prism-d: 28px;
-  --prism-h: 28px;
-  --roof-color: #991b1b;
-  --wall-top: #fff6e0;
-  --wall-bot: #d4ae6a;
-  --frame-size: 48px;
-  --frame-border: #e09f2d;
+.diorama3d-rise-wrap.dio-lv-3 {
+  --dio-size: 82px;
+  --dio-lift: 4px;
 }
 
-.building3d-rise-wrap.bld-lv-4 {
-  --prism-w: 46px;
-  --prism-d: 32px;
-  --prism-h: 34px;
-  --roof-color: #d99b26;
-  --wall-top: #fff7dc;
-  --wall-bot: #c89738;
-  --frame-size: 56px;
-  --frame-border: #f5b935;
+.diorama3d-rise-wrap.dio-lv-4 {
+  --dio-size: 90px;
+  --dio-lift: 6px;
 }
 
-.building3d-rise-wrap.bld-island {
-  --prism-w: 34px;
-  --prism-d: 24px;
-  --prism-h: 16px;
-  --roof-color: #0f766e;
-  --wall-top: #d8f2eb;
-  --wall-bot: #5ea69b;
-  --frame-size: 40px;
-  --frame-border: #2a9d8f;
+.diorama3d-rise-wrap.dio-corner {
+  --dio-size: 82px;
+  --dio-lift: 2px;
+  animation: none;
 }
 
-/* Ground Contact Aura Shadow */
-.building3d-aura {
+.diorama3d-rise-wrap.dio-island {
+  --dio-size: 68px;
+  --dio-lift: 2px;
+  animation: none;
+}
+
+.diorama3d-rise-wrap.dio-island-owned {
+  --dio-size: 76px;
+  --dio-lift: 5px;
+}
+
+.diorama3d-ground-shadow {
   position: absolute;
-  left: calc(-0.58 * var(--prism-w));
-  top: calc(-0.58 * var(--prism-d));
-  width: calc(1.16 * var(--prism-w));
-  height: calc(1.16 * var(--prism-d));
-  border-radius: 8px;
+  left: -28px;
+  top: -15px;
+  width: 56px;
+  height: 30px;
+  border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(28, 14, 5, 0.56) 28%,
-    color-mix(in srgb, var(--owner-color) 42%, transparent) 72%,
-    transparent 100%
+    rgba(16, 48, 72, 0.34) 25%,
+    rgba(16, 48, 72, 0.1) 62%,
+    transparent 82%
   );
   transform: translateZ(1px);
 }
 
-.bld-lv-4 .building3d-aura {
-  left: -30px;
-  top: -22px;
-  width: 60px;
-  height: 44px;
-  border-radius: 50%;
+.dio-lv-4 .diorama3d-ground-shadow {
+  left: -36px;
+  top: -20px;
+  width: 72px;
+  height: 40px;
   background: radial-gradient(
     ellipse at center,
-    rgba(250, 204, 21, 0.65) 18%,
-    rgba(217, 119, 6, 0.35) 56%,
-    transparent 76%
+    rgba(250, 204, 21, 0.72) 22%,
+    rgba(245, 158, 11, 0.34) 56%,
+    transparent 78%
   );
-  box-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.65);
 }
 
-/* True CSS 3D Extruded Building Block (5 Solid Faces!) */
-.building3d-prism {
+.dio-island-owned .diorama3d-ground-shadow {
+  left: -32px;
+  top: -18px;
+  width: 64px;
+  height: 36px;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--owner-color) 55%, rgba(16, 48, 72, 0.25)) 25%,
+    transparent 78%
+  );
+}
+
+.diorama3d-standee {
   position: absolute;
-  left: calc(-0.5 * var(--prism-w));
-  top: calc(-0.5 * var(--prism-d));
-  width: var(--prism-w);
-  height: var(--prism-d);
-  transform-style: preserve-3d;
-  transform: translateZ(var(--prism-h));
-}
-
-.prism-top {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(135deg, rgba(255, 250, 230, 0.32) 0%, transparent 60%),
-    var(--roof-color);
-  border: 1.5px solid color-mix(in srgb, var(--owner-color) 65%, #fde8b2);
-  border-radius: 3px;
-  box-shadow: inset 0 0 0 1px rgba(255, 248, 220, 0.4);
-}
-
-.prism-wall {
-  position: absolute;
-  backface-visibility: visible;
-}
-
-.prism-south {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--prism-h);
-  transform-origin: bottom center;
-  transform: rotateX(-90deg);
-  background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0px,
-      transparent 5px,
-      rgba(92, 48, 18, 0.38) 5px,
-      rgba(92, 48, 18, 0.38) 8px,
-      transparent 8px,
-      transparent 11px
-    ),
-    linear-gradient(180deg, var(--roof-color) 0%, var(--roof-color) 18%, var(--wall-top) 20%, var(--wall-bot) 100%);
-  border-bottom: 1.5px solid var(--owner-color);
-}
-
-.prism-north {
-  left: 0;
-  right: 0;
-  top: 0;
-  height: var(--prism-h);
-  transform-origin: top center;
-  transform: rotateX(90deg);
-  background: linear-gradient(180deg, #9d7e52 0%, #6b5030 100%);
-}
-
-.prism-west {
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--prism-h);
-  transform-origin: center left;
-  transform: rotateY(-90deg);
-  background:
-    repeating-linear-gradient(
-      180deg,
-      transparent 0px,
-      transparent 5px,
-      rgba(92, 48, 18, 0.32) 5px,
-      rgba(92, 48, 18, 0.32) 8px,
-      transparent 8px,
-      transparent 11px
-    ),
-    linear-gradient(90deg, var(--roof-color) 0%, var(--roof-color) 18%, #ebd9b4 20%, #b5925d 100%);
-  border-left: 1.5px solid var(--owner-color);
-}
-
-.prism-east {
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: var(--prism-h);
-  transform-origin: center right;
-  transform: rotateY(90deg);
-  background: linear-gradient(90deg, #7c5e3a 0%, #b49360 100%);
-}
-
-/* Upright Counter-Rotated 3D Model / Landmark Standee Perched On Top of 3D Base */
-.building3d-standee {
-  position: absolute;
-  bottom: 0;
+  bottom: -4px;
   left: 0;
   transform-origin: bottom center;
   transform:
     translateX(-50%)
-    translateZ(calc(var(--prism-h) - 1px))
+    translateZ(var(--dio-lift))
     rotateZ(calc(-1 * var(--cam-yaw, 38deg)))
     rotateX(calc(-1 * var(--cam-tilt, 50deg)));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
   pointer-events: none;
 }
 
-.building3d-model-frame {
-  position: relative;
-  width: var(--frame-size);
-  height: var(--frame-size);
-  padding: 2px;
-  border-radius: 10px 10px 6px 6px;
-  background: linear-gradient(155deg, #5e3117 0%, #2d1508 100%);
-  border: 2px solid var(--frame-border);
-  box-shadow:
-    0 8px 16px rgba(24, 12, 4, 0.52),
-    0 0 0 1px rgba(255, 245, 210, 0.45);
+.diorama3d-sprite {
+  width: var(--dio-size);
+  height: var(--dio-size);
+  object-fit: contain;
+  display: block;
 }
 
-.bld-lv-4 .building3d-model-frame {
-  padding: 2.5px;
-  border-radius: 14px 14px 7px 7px;
-  background: linear-gradient(145deg, #f5c04a 0%, #92400e 52%, #451a03 100%);
-  border: 2px solid #fef08a;
-  box-shadow:
-    0 12px 24px rgba(24, 12, 4, 0.62),
-    0 0 18px rgba(250, 204, 21, 0.68);
+.dio-lv-4 .diorama3d-sprite {
   animation: landmarkFloat3D 2.4s ease-in-out infinite;
 }
 
@@ -891,77 +727,59 @@
   }
 }
 
-.building3d-model-frame img {
-  width: 100%;
-  height: 100%;
-  border-radius: 7px 7px 4px 4px;
-  object-fit: cover;
-  display: block;
-}
-
-.bld-lv-4 .building3d-model-frame img {
-  border-radius: 11px 11px 5px 5px;
-}
-
-.building3d-crown-gem {
-  position: absolute;
-  top: -11px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 12px;
-  line-height: 1;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
-}
-
-.building3d-badge {
-  padding: 1px 6px;
+.diorama3d-badge {
+  margin-top: -6px;
+  padding: 1.5px 7px;
   border-radius: 99px;
-  background: rgba(43, 22, 10, 0.94);
-  border: 1.2px solid var(--frame-border);
-  color: #fff6de;
-  font-size: 7.5px;
+  background: rgba(15, 38, 64, 0.92);
+  border: 1.5px solid #ffffff;
+  color: #ffffff;
+  font-size: 8px;
   font-weight: 800;
   white-space: nowrap;
-  max-width: 72px;
+  max-width: 82px;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 3px 8px rgba(24, 12, 4, 0.45);
+  box-shadow: 0 3px 8px rgba(14, 34, 58, 0.35);
 }
 
-.bld-lv-4 .building3d-badge {
-  background: linear-gradient(135deg, #8a2c12, #4a1508);
-  border-color: #fde047;
-  color: #fef08a;
-  font-size: 8px;
-  max-width: 82px;
+.dio-lv-4 .diorama3d-badge {
+  background: linear-gradient(180deg, #f59e0b 0%, #c2410c 100%);
+  border-color: #fef08a;
+  color: #ffffff;
+  font-size: 8.5px;
+  max-width: 94px;
+}
+
+.diorama3d-badge.is-owner-pill {
+  border-color: var(--owner-color);
 }
 
 /* =====================================================
-   9x9 SILK-PARCHMENT & ĐÔNG SƠN CENTER COURTYARD
+   9x9 LUSH CARTOON CENTRAL PARK & LAGOON COURTYARD (FRAMELESS!)
 ===================================================== */
 .board3d-center {
   grid-row: 2 / 11;
   grid-column: 2 / 11;
   position: relative;
-  padding: 22px;
+  margin: 4px;
+  padding: 20px;
+  border-radius: 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background:
-    radial-gradient(circle at 50% 48%, #fbf2db 0%, #ecdab1 58%, #dac08c 100%);
-  border: 3px solid #8a5625;
-  box-shadow:
-    inset 0 0 0 2px #d8ac50,
-    inset 0 0 42px rgba(102, 65, 25, 0.24);
+  background: #88da56;
+  box-shadow: inset 0 4px 18px rgba(34, 96, 48, 0.22);
   transform: translateZ(2px);
   transform-style: preserve-3d;
 }
 
-.center-dongson-bg {
+.center-park-bg {
   position: absolute;
-  inset: 8px;
-  width: calc(100% - 16px);
-  height: calc(100% - 16px);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
   pointer-events: none;
 }
 
@@ -974,37 +792,37 @@
   transform-style: preserve-3d;
 }
 
-/* Physical Lacquer Card Stacks with Paper Thickness Shadow */
+/* Glossy 3D Cartoon Card Stacks */
 .center-deck-stack {
-  width: 146px;
-  padding: 12px 10px;
-  border-radius: 10px;
+  width: 144px;
+  padding: 11px 10px;
+  border-radius: 16px;
   text-align: center;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  color: #fffaf0;
+  color: #ffffff;
   transform: translateZ(10px);
-  box-shadow:
-    0 3px 0 #eadab8,
-    0 5px 0 #b89864,
-    0 8px 0 #eadab8,
-    0 11px 16px rgba(48, 25, 8, 0.36);
 }
 
 .center-deck-stack.deck-chance {
-  background: linear-gradient(145deg, #b83324 0%, #7c1912 100%);
-  border: 2px solid #e5b754;
+  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow:
+    0 5px 0 #c2410c,
+    0 12px 20px rgba(154, 52, 18, 0.32);
 }
 
 .center-deck-stack.deck-community {
-  background: linear-gradient(145deg, #1b6b61 0%, #0f4640 100%);
-  border: 2px solid #d9b561;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow:
+    0 5px 0 #0369a1,
+    0 12px 20px rgba(3, 105, 161, 0.32);
 }
 
 .center-deck-stack.is-drawing {
   animation: deckDrawLift 0.75s ease-in-out infinite alternate;
-  box-shadow: 0 18px 26px rgba(180, 83, 9, 0.45);
 }
 
 @keyframes deckDrawLift {
@@ -1017,15 +835,16 @@
 }
 
 .deck-badge {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #fff8e6;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.35);
 }
 
 .deck-sub {
   font-size: 10px;
-  color: rgba(255, 245, 224, 0.84);
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 600;
 }
 
 .center-emblem {
@@ -1034,18 +853,18 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  transform: translateZ(8px);
+  transform: translateZ(10px);
 }
 
 .center-logo-crest {
-  width: 242px;
-  border-radius: 14px;
+  width: 244px;
+  border-radius: 18px;
   overflow: hidden;
-  border: 2.5px solid #d4a13c;
+  border: 3px solid #ffffff;
   background: #140504;
   box-shadow:
-    0 10px 22px rgba(48, 22, 8, 0.42),
-    0 0 0 2px rgba(255, 244, 210, 0.55);
+    0 6px 0 rgba(180, 83, 9, 0.85),
+    0 14px 28px rgba(16, 56, 36, 0.34);
 }
 
 .center-logo-img {
@@ -1058,23 +877,24 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
+  padding: 6px 16px;
   border-radius: 99px;
-  background: linear-gradient(135deg, #522913, #3a1b0b);
-  border: 1.5px solid #d9a742;
+  background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
+  border: 2px solid #ffffff;
   font-size: 12.5px;
-  color: #fcebc2;
-  box-shadow: 0 4px 10px rgba(48, 24, 8, 0.28);
+  font-weight: 700;
+  color: #163a5c;
+  box-shadow: 0 4px 0 rgba(34, 120, 82, 0.35), 0 8px 16px rgba(16, 62, 42, 0.2);
 }
 
 .center-jackpot-pill strong {
   font-family: var(--font-display);
   font-size: 14.5px;
-  color: #fde07a;
+  color: #d97706;
 }
 
 /* =====================================================
-   CARVED WALNUT & EMERALD VELVET FELT 3D DICE TRAY
+   SUNNY GLOSSY CARTOON 3D DICE STAGE (NO DARK HEAVY WOOD BOX!)
 ===================================================== */
 .center-dice-stage {
   position: relative;
@@ -1084,73 +904,61 @@
 }
 
 .dice3d-arena {
-  padding: 20px 36px 16px;
-  border-radius: 20px;
-  background: radial-gradient(circle at 50% 42%, #246850 0%, #164938 68%, #0f3528 100%);
-  border: 4px solid #6b3719;
+  padding: 20px 38px 16px;
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.94) 0%, rgba(226, 247, 255, 0.9) 100%);
+  border: 3.5px solid #ffffff;
   box-shadow:
-    inset 0 0 0 2px #d8a642,
-    inset 0 10px 22px rgba(6, 24, 18, 0.52),
-    0 12px 24px rgba(46, 24, 9, 0.36);
+    0 7px 0 rgba(34, 134, 118, 0.42),
+    0 16px 32px rgba(16, 72, 58, 0.28);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
   transform: translateZ(8px);
   transform-style: preserve-3d;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .dice3d-arena.is-clickable {
   cursor: pointer;
-  border-color: #c88d2c;
+  border-color: #fde047;
   box-shadow:
-    inset 0 0 0 2px #f6d57a,
-    inset 0 10px 22px rgba(6, 24, 18, 0.45),
-    0 0 0 4px rgba(217, 155, 38, 0.34),
-    0 12px 28px rgba(146, 64, 14, 0.42);
+    0 7px 0 #d97706,
+    0 0 0 5px rgba(250, 204, 21, 0.38),
+    0 16px 34px rgba(217, 119, 6, 0.36);
   animation: diceReadyPulse 1.6s ease-in-out infinite;
 }
 
 .dice3d-arena.is-clickable:hover {
   transform: translateZ(14px) scale(1.04);
-  border-color: #eab308;
-  box-shadow:
-    inset 0 0 0 2px #fef08a,
-    0 0 0 5px rgba(234, 179, 8, 0.38),
-    0 14px 32px rgba(146, 64, 14, 0.5);
 }
 
 .dice3d-arena.is-rolling {
-  border-color: #eab308;
+  border-color: #38bdf8;
   box-shadow:
-    inset 0 0 0 2px #fde047,
-    0 0 30px rgba(234, 179, 8, 0.52);
+    0 7px 0 #0284c7,
+    0 0 32px rgba(56, 189, 248, 0.55);
 }
 
 @keyframes diceReadyPulse {
   0%,
   100% {
     box-shadow:
-      inset 0 0 0 2px #f6d57a,
-      inset 0 10px 22px rgba(6, 24, 18, 0.45),
-      0 0 0 2px rgba(217, 155, 38, 0.38),
-      0 10px 24px rgba(120, 53, 15, 0.35);
+      0 7px 0 #d97706,
+      0 0 0 2px rgba(250, 204, 21, 0.42),
+      0 14px 28px rgba(217, 119, 6, 0.3);
   }
   50% {
     box-shadow:
-      inset 0 0 0 2px #fef08a,
-      inset 0 10px 22px rgba(6, 24, 18, 0.45),
-      0 0 0 9px rgba(217, 155, 38, 0),
-      0 14px 34px rgba(180, 83, 9, 0.52);
+      0 7px 0 #d97706,
+      0 0 0 11px rgba(250, 204, 21, 0),
+      0 18px 36px rgba(234, 179, 8, 0.48);
   }
 }
 
 .dice3d-arena.is-double {
-  border-color: #e2a428;
-  box-shadow:
-    inset 0 0 0 2px #fde68a,
-    0 0 26px rgba(234, 179, 8, 0.48);
+  border-color: #f59e0b;
 }
 
 .dice3d-pair {
@@ -1169,8 +977,8 @@
 .die3d-shadow {
   position: absolute;
   inset: 4px;
-  border-radius: 10px;
-  background: rgba(5, 20, 14, 0.65);
+  border-radius: 12px;
+  background: rgba(15, 58, 76, 0.38);
   filter: blur(6px);
   transform: translateZ(1px);
 }
@@ -1262,15 +1070,15 @@
   transition: transform 0.92s cubic-bezier(0.18, 0.92, 0.24, 1);
 }
 
-/* Hand-carved Warm Ivory Bone Dice Faces */
+/* Crisp Glossy Toy-White 3D Dice Faces */
 .die3d-face {
   position: absolute;
   inset: 0;
   padding: 7px;
-  border-radius: 9px;
-  background: linear-gradient(145deg, #fffdf6 0%, #f1e3c4 100%);
-  border: 1.5px solid #d5bc8e;
-  box-shadow: inset 0 0 7px rgba(102, 68, 28, 0.22);
+  border-radius: 11px;
+  background: linear-gradient(145deg, #ffffff 0%, #e8f1f8 100%);
+  border: 1.5px solid #cbd9e6;
+  box-shadow: inset 0 0 7px rgba(15, 42, 70, 0.14);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
@@ -1278,24 +1086,12 @@
   backface-visibility: hidden;
 }
 
-.die3d-face.face-1 {
-  transform: translateZ(26px);
-}
-.die3d-face.face-6 {
-  transform: rotateY(180deg) translateZ(26px);
-}
-.die3d-face.face-2 {
-  transform: rotateY(90deg) translateZ(26px);
-}
-.die3d-face.face-5 {
-  transform: rotateY(-90deg) translateZ(26px);
-}
-.die3d-face.face-3 {
-  transform: rotateX(90deg) translateZ(26px);
-}
-.die3d-face.face-4 {
-  transform: rotateX(-90deg) translateZ(26px);
-}
+.die3d-face.face-1 { transform: translateZ(26px); }
+.die3d-face.face-6 { transform: rotateY(180deg) translateZ(26px); }
+.die3d-face.face-2 { transform: rotateY(90deg) translateZ(26px); }
+.die3d-face.face-5 { transform: rotateY(-90deg) translateZ(26px); }
+.die3d-face.face-3 { transform: rotateX(90deg) translateZ(26px); }
+.die3d-face.face-4 { transform: rotateX(-90deg) translateZ(26px); }
 
 .die3d-pip {
   width: 9px;
@@ -1306,14 +1102,13 @@
 
 .die3d-pip.on {
   opacity: 1;
-  background: #2b180e;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+  background: #16324f;
 }
 
 .die3d-pip.on.accent {
-  width: 12px;
-  height: 12px;
-  background: #b91c1c;
+  width: 12.5px;
+  height: 12.5px;
+  background: #ef4444;
 }
 
 .dice3d-readout {
@@ -1325,15 +1120,15 @@
 .dice3d-sum {
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 800;
-  color: #fff9e8;
+  font-weight: 900;
+  color: #122f4d;
 }
 
 .dice3d-double-tag {
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 99px;
-  background: #f5b942;
-  color: #361b08;
+  background: linear-gradient(180deg, #fbbf24, #d97706);
+  color: #ffffff;
   font-size: 11px;
   font-weight: 800;
 }
@@ -1341,29 +1136,28 @@
 .dice3d-ready {
   font-size: 12px;
   font-weight: 700;
-  color: #cfe4d6;
+  color: #426685;
 }
 
 .dice3d-tap-cta {
-  padding: 5px 14px;
+  padding: 6px 16px;
   border-radius: 99px;
-  background: linear-gradient(135deg, #c2410c, #b91c1c);
-  border: 1.5px solid #f7d274;
-  color: #fffdf5;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  box-shadow: 0 4px 14px rgba(153, 27, 27, 0.48);
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 0 #15803d, 0 8px 16px rgba(22, 163, 74, 0.35);
 }
 
 .dice3d-rolling-text {
   font-size: 13px;
-  font-weight: 800;
-  color: #fde68a;
-  letter-spacing: 0.03em;
+  font-weight: 900;
+  color: #0284c7;
 }
 
-/* Bottom Center: 4 Islands Carved Wooden Plaques */
+/* Bottom Center: 4 Glossy Cartoon Island Pills */
 .center-islands-sanctuary {
   position: relative;
   display: grid;
@@ -1373,13 +1167,11 @@
 }
 
 .sanctuary-card {
-  padding: 8px 9px;
-  border-radius: 10px;
-  background: linear-gradient(160deg, #fdf6e4 0%, #eddcb4 100%);
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef8fd 100%);
   border: 2px solid var(--owner-color);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 252, 240, 0.85),
-    0 5px 12px rgba(62, 34, 12, 0.24);
+  box-shadow: 0 4px 0 rgba(28, 102, 74, 0.25), 0 8px 14px rgba(16, 62, 46, 0.16);
   cursor: pointer;
   transition: transform 0.14s ease;
 }
@@ -1394,7 +1186,7 @@
   align-items: center;
   font-size: 11px;
   font-weight: 800;
-  color: #3a1f0e;
+  color: #12314f;
 }
 
 .sanctuary-name {
@@ -1404,25 +1196,15 @@
 }
 
 .sanctuary-mini-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
-  object-fit: cover;
-  border: 1.5px solid #b88b43;
-}
-
-.sanctuary-lm-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 5px;
-  object-fit: cover;
-  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 
 .sanctuary-stt {
   font-family: var(--font-display);
   font-size: 10px;
-  color: #7a5228;
+  color: #4f7291;
 }
 
 .sanctuary-owner {
@@ -1432,19 +1214,19 @@
   margin-top: 4px;
   font-size: 10.5px;
   font-weight: 700;
-  color: #2f1a0c;
+  color: #163a5c;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .unowned-text {
-  color: #846542;
+  color: #6b8ca8;
   font-weight: 600;
 }
 
 /* =====================================================
-   STANDING 3D BILLBOARD PLAYER PAWNS (STEP-BY-STEP HOP)
+   STANDING 3D CHIBI FIGURINE PAWNS (STEP-BY-STEP HOP)
 ===================================================== */
 .board3d-pawns-layer {
   position: absolute;
@@ -1463,7 +1245,7 @@
   transform: translate3d(
     calc(var(--pawn-x, 864px) + var(--pawn-dx, 0px) - 15px),
     calc(var(--pawn-y, 864px) + var(--pawn-dy, 0px) - 15px),
-    15px
+    14px
   );
   transition: transform var(--hop-ms, 220ms) cubic-bezier(0.24, 0.84, 0.36, 1);
 }
@@ -1495,96 +1277,32 @@
   100% { transform: translateZ(0px) scale(1); }
 }
 
-/* Soft Contact Shadow Under Chess Figurine Pedestal */
 .pawn3d-ground-shadow {
   position: absolute;
   inset: -4px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(22, 10, 4, 0.68) 35%,
-    rgba(22, 10, 4, 0) 76%
+    rgba(14, 42, 68, 0.45) 32%,
+    rgba(14, 42, 68, 0) 76%
   );
   transform: translateZ(0.5px);
 }
 
-/* Real 3D Extruded Chess Figurine Base (12px thick metallic-rimmed plinth!) */
-.pawn3d-pedestal-3d {
-  --ped-h: 11px;
+.pawn3d-token-disc {
   position: absolute;
   inset: 2px;
-  transform-style: preserve-3d;
-  transform: translateZ(var(--ped-h));
-}
-
-.ped-top {
-  position: absolute;
-  inset: 0;
-  border-radius: 7px;
+  border-radius: 50%;
   background:
-    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.45), transparent 60%),
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6), transparent 58%),
     var(--pawn-color);
-  border: 2px solid #fde6a8;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(14, 42, 68, 0.36);
+  transform: translateZ(2px);
 }
 
-.pawn3d.is-turn .ped-top {
+.pawn3d.is-turn .pawn3d-token-disc {
   animation: pawnHalo 1.5s ease-in-out infinite;
-}
-
-.ped-wall {
-  position: absolute;
-  backface-visibility: visible;
-}
-
-.ped-south {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--ped-h);
-  transform-origin: bottom center;
-  transform: rotateX(-90deg);
-  background: linear-gradient(
-    180deg,
-    #f0c056 0%,
-    var(--pawn-color) 25%,
-    color-mix(in srgb, var(--pawn-color) 55%, #1a0c05) 100%
-  );
-}
-
-.ped-north {
-  left: 0;
-  right: 0;
-  top: 0;
-  height: var(--ped-h);
-  transform-origin: top center;
-  transform: rotateX(90deg);
-  background: color-mix(in srgb, var(--pawn-color) 48%, #1a0c05);
-}
-
-.ped-west {
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--ped-h);
-  transform-origin: center left;
-  transform: rotateY(-90deg);
-  background: linear-gradient(
-    90deg,
-    #f0c056 0%,
-    var(--pawn-color) 28%,
-    color-mix(in srgb, var(--pawn-color) 62%, #1a0c05) 100%
-  );
-}
-
-.ped-east {
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: var(--ped-h);
-  transform-origin: center right;
-  transform: rotateY(90deg);
-  background: color-mix(in srgb, var(--pawn-color) 44%, #1a0c05);
 }
 
 @keyframes pawnHalo {
@@ -1593,11 +1311,10 @@
     box-shadow: 0 0 0 0 var(--pawn-color), 0 0 16px var(--pawn-color);
   }
   50% {
-    box-shadow: 0 0 0 8px transparent, 0 0 24px #fde047;
+    box-shadow: 0 0 0 10px transparent, 0 0 24px #fde047;
   }
 }
 
-/* Upright Figurine Standing Cleanly ON TOP of the 11px 3D Pedestal — ZERO Floor Clipping! */
 .pawn3d-standee {
   position: absolute;
   bottom: 15px;
@@ -1605,7 +1322,7 @@
   transform-origin: bottom center;
   transform:
     translateX(-50%)
-    translateZ(12px)
+    translateZ(4px)
     rotateZ(calc(-1 * var(--cam-yaw, 38deg)))
     rotateX(calc(-1 * var(--cam-tilt, 50deg)));
   display: flex;
@@ -1617,9 +1334,9 @@
 .pawn3d-tag {
   padding: 2px 8px;
   border-radius: 99px;
-  background: linear-gradient(135deg, rgba(42, 22, 11, 0.96), rgba(24, 12, 5, 0.96));
-  border: 1.5px solid var(--pawn-color);
-  color: #fffaf0;
+  background: rgba(15, 38, 64, 0.94);
+  border: 1.5px solid #ffffff;
+  color: #ffffff;
   font-size: 9.5px;
   font-weight: 800;
   line-height: 1.25;
@@ -1627,11 +1344,11 @@
   max-width: 82px;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 3px 8px rgba(18, 8, 3, 0.55);
+  box-shadow: 0 3px 8px rgba(12, 32, 54, 0.38);
 }
 
 /* =====================================================
-   FLOATING CAMERA CONTROLS (LACQUER WOOD & BRASS ON MOBILE/PC)
+   FLOATING CAMERA CONTROLS (GLOSSY CARTOON GAME PILLS)
 ===================================================== */
 .camera-fab-stack {
   position: absolute;
@@ -1643,34 +1360,34 @@
   flex-direction: column;
   gap: 6px;
   padding: 6px;
-  border-radius: 16px;
-  background: rgba(39, 23, 13, 0.86);
-  border: 1px solid rgba(217, 164, 65, 0.45);
-  box-shadow: 0 10px 24px rgba(24, 14, 7, 0.38);
+  border-radius: 18px;
+  background: rgba(16, 44, 72, 0.8);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 24px rgba(10, 42, 74, 0.3);
   backdrop-filter: blur(10px);
 }
 
 .cam-btn {
   width: 38px;
   height: 38px;
-  border-radius: 11px;
-  border: 1px solid rgba(217, 164, 65, 0.28);
-  background: rgba(62, 36, 20, 0.9);
-  color: #f6e7c8;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
   display: grid;
   place-items: center;
-  transition: background 0.14s ease, border-color 0.14s ease;
+  transition: background 0.14s ease, transform 0.12s ease;
 }
 
 .cam-btn:hover {
-  border-color: rgba(245, 196, 81, 0.78);
-  background: rgba(84, 49, 27, 0.95);
+  background: rgba(255, 255, 255, 0.26);
+  transform: scale(1.05);
 }
 
 .cam-btn.is-active {
-  background: linear-gradient(135deg, rgba(180, 83, 9, 0.52), rgba(15, 118, 110, 0.48));
-  border-color: #eab308;
-  color: #fef3c7;
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  border-color: #ffffff;
+  color: #ffffff;
 }
 
 @media (max-width: 767px) {
@@ -1683,6 +1400,247 @@
   .cam-btn {
     width: 34px;
     height: 34px;
-    border-radius: 9px;
+    border-radius: 10px;
+  }
+}
+
+/* =====================================================
+   START TILE (#1) PASS / LAND GOLDEN SHOCKWAVE BURST
+===================================================== */
+.tile3d-start-shockwave {
+  position: absolute;
+  inset: -8px;
+  border-radius: 18px;
+  border: 4px solid #fde047;
+  box-shadow:
+    0 0 28px rgba(253, 224, 71, 0.95),
+    inset 0 0 18px rgba(52, 211, 153, 0.75);
+  pointer-events: none;
+  animation: startTileShockwave 0.72s ease-out forwards;
+}
+
+.tile3d.is-start-burst .tile3d-top {
+  box-shadow:
+    inset 0 0 0 3.5px #fde047,
+    0 0 36px rgba(34, 197, 94, 0.92),
+    0 0 54px rgba(253, 224, 71, 0.85) !important;
+}
+
+@keyframes startTileShockwave {
+  0% {
+    opacity: 1;
+    transform: translateZ(4px) scale(0.82);
+  }
+  100% {
+    opacity: 0;
+    transform: translateZ(26px) scale(1.65);
+  }
+}
+
+/* =====================================================
+   3D BOARD SPOTLIGHT SELECTION MODE (#21 SỰ KIỆN & #31 DU LỊCH)
+   Dims the entire scene smoothly while lighting up ONLY selectable tiles!
+   100% preserve-3d safe: NEVER applies filter/opacity on preserve-3d ancestors!
+===================================================== */
+.board3d-wrapper .vp-landscape,
+.board3d-wrapper .terrain3d-skirt,
+.board3d-wrapper .plinth-wall,
+.board3d-wrapper .center-park-bg,
+.board3d-wrapper .center-header-row,
+.board3d-wrapper .center-sanctuaries-grid,
+.board3d-wrapper .dice-arena,
+.board3d-wrapper .tile3d-top,
+.board3d-wrapper .tile3d-side,
+.board3d-wrapper .tile3d-band,
+.board3d-wrapper .tile3d-top-meta,
+.board3d-wrapper .tile3d-art-stage,
+.board3d-wrapper .tile3d-body,
+.board3d-wrapper .tile3d-level-pips,
+.board3d-wrapper .diorama3d-sprite,
+.board3d-wrapper .diorama3d-badge,
+.board3d-wrapper .tile3d-festival-badge,
+.board3d-wrapper .tile3d-owner-ribbon,
+.board3d-wrapper .pawn3d-character-standee,
+.board3d-wrapper .pawn3d-tag,
+.board3d-wrapper .pawn3d-token-disc {
+  transition: filter 0.34s ease, opacity 0.34s ease, background 0.34s ease, box-shadow 0.25s ease;
+}
+
+.board3d-wrapper.is-spotlight-pick .vp-landscape {
+  filter: brightness(0.22) saturate(0.5);
+}
+
+.board3d-wrapper.is-spotlight-pick .terrain3d-skirt {
+  filter: brightness(0.24) saturate(0.5);
+}
+
+.board3d-wrapper.is-spotlight-pick .board3d-plinth {
+  background: #1b3020;
+}
+
+.board3d-wrapper.is-spotlight-pick .plinth-wall {
+  filter: brightness(0.26) saturate(0.45);
+}
+
+.board3d-wrapper.is-spotlight-pick .center-park-bg,
+.board3d-wrapper.is-spotlight-pick .center-header-row,
+.board3d-wrapper.is-spotlight-pick .center-sanctuaries-grid,
+.board3d-wrapper.is-spotlight-pick .dice-arena {
+  filter: brightness(0.24) saturate(0.48);
+  pointer-events: none;
+}
+
+.board3d-wrapper.is-spotlight-pick .pawn3d-character-standee,
+.board3d-wrapper.is-spotlight-pick .pawn3d-tag,
+.board3d-wrapper.is-spotlight-pick .pawn3d-token-disc {
+  opacity: 0.32;
+}
+
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) {
+  pointer-events: none;
+}
+
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-top {
+  background: linear-gradient(160deg, #273b4f 0%, #1b2b3b 100%);
+  box-shadow: none;
+}
+
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-side,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-band,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-top-meta,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-art-stage,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-body,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-level-pips,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .diorama3d-sprite,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .diorama3d-badge,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-festival-badge,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-owner-ribbon {
+  filter: brightness(0.28) saturate(0.42);
+}
+
+/* Luminous Spotlight Highlight on Eligible Owned Tiles */
+.board3d-wrapper.is-spotlight-pick .tile3d.is-targetable {
+  transform: translateZ(calc(var(--tile-z) + 18px));
+  z-index: 16;
+  cursor: pointer;
+}
+
+.board3d-wrapper.is-spotlight-pick .tile3d.is-targetable:hover {
+  transform: translateZ(calc(var(--tile-z) + 27px));
+  z-index: 22;
+}
+
+.board3d-wrapper.is-spotlight-pick .tile3d.is-targetable .tile3d-top {
+  background: linear-gradient(160deg, #ffffff 0%, #fefce8 70%, #fef08a 100%);
+  box-shadow:
+    inset 0 0 0 3.5px #fde047,
+    0 0 28px rgba(253, 224, 71, 0.98),
+    0 0 58px rgba(236, 72, 153, 0.72);
+  animation: spotlightTileGlow 1.3s ease-in-out infinite;
+}
+
+.board3d-wrapper.is-spotlight-pick.spotlight-travel .tile3d.is-targetable .tile3d-top {
+  background: linear-gradient(160deg, #ffffff 0%, #f0f9ff 72%, #e0f2fe 100%);
+  box-shadow:
+    inset 0 0 0 3px #38bdf8,
+    0 0 22px rgba(56, 189, 248, 0.9),
+    0 0 40px rgba(253, 224, 71, 0.45);
+  animation: spotlightTravelGlow 1.5s ease-in-out infinite;
+}
+
+.board3d-wrapper.is-spotlight-pick.spotlight-travel .tile3d.is-targetable {
+  transform: translateZ(calc(var(--tile-z) + 10px));
+}
+
+.board3d-wrapper.is-spotlight-pick.spotlight-travel .tile3d.is-targetable:hover {
+  transform: translateZ(calc(var(--tile-z) + 22px));
+}
+
+.board3d-wrapper.is-spotlight-pick .tile3d.is-targetable .diorama3d-sprite {
+  filter: brightness(1.12) drop-shadow(0 0 14px rgba(253, 224, 71, 0.95));
+}
+
+@keyframes spotlightTileGlow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 3.5px #fde047,
+      0 0 22px rgba(253, 224, 71, 0.9),
+      0 0 44px rgba(236, 72, 153, 0.62);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 4px #ffffff,
+      0 0 36px rgba(253, 224, 71, 1),
+      0 0 72px rgba(236, 72, 153, 0.88);
+  }
+}
+
+@keyframes spotlightTravelGlow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 3px #38bdf8,
+      0 0 18px rgba(56, 189, 248, 0.8);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 3.5px #fde047,
+      0 0 30px rgba(56, 189, 248, 1);
+  }
+}
+
+/* Floating Camera-Facing Spotlight Cue Pill Above Glowing Tiles */
+.tile3d-spotlight-anchor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(66px);
+  pointer-events: none;
+  z-index: 25;
+}
+
+.tile3d-spotlight-cue {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform-origin: bottom center;
+  transform:
+    translateX(-50%)
+    rotateZ(calc(-1 * var(--cam-yaw, 38deg)))
+    rotateX(calc(-1 * var(--cam-tilt, 50deg)));
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  border: 2px solid #ffffff;
+  color: #3b1702;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow:
+    0 4px 0 #b45309,
+    0 8px 22px rgba(253, 224, 71, 0.9);
+  animation: spotlightCueBob 1.15s ease-in-out infinite;
+}
+
+.board3d-wrapper.spotlight-build .tile3d-spotlight-cue {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  color: #ffffff;
+  box-shadow:
+    0 4px 0 #0369a1,
+    0 8px 22px rgba(56, 189, 248, 0.9);
+}
+
+@keyframes spotlightCueBob {
+  0%,
+  100% {
+    margin-bottom: 0px;
+  }
+  50% {
+    margin-bottom: 7px;
   }
 }

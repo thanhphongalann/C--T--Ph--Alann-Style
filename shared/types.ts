@@ -135,8 +135,7 @@ export interface CardDefinition {
 export type WinConditionType =
   | 'four_islands'
   | 'three_color_sets'
-  | 'last_standing'
-  | 'time_limit';
+  | 'last_standing';
 
 export interface WinResult {
   winnerId: string;
@@ -162,6 +161,7 @@ export interface PlayerState {
   name: string;
   avatar: string;
   character: CharacterConfig;
+  isBot?: boolean;
   accountUsername?: string;
   color: string;
   connected: boolean;
@@ -170,9 +170,11 @@ export interface PlayerState {
   position: number; // 0..39 (index, stt = position + 1)
   cash: number;
   bankrupt: boolean;
-  maroonedTurns: number; // >0 means stuck on Đảo hoang / Nhà tù (#40)
+  lapsCompleted?: number;
+  maroonedTurns: number; // >0 means stuck on Đảo hoang / Nhà tù (#11)
   escapeCards: number;
   buildDiscountVouchers: number; // 50% off next landmark/house build
+  heldCards: CardDefinition[]; // Beneficial Chance/Community cards saved to use later
   consecutiveDoubles: number;
 }
 
@@ -180,7 +182,6 @@ export interface RoomSettings {
   maxPlayers: number;
   startingCash: number;
   passGoBonus: number;
-  matchDurationMinutes: number; // 15 | 20 | 30 | 45
 }
 
 export type TurnPhase =
@@ -211,6 +212,7 @@ export type ActionPrompt =
       playerId: string;
       tileStt: number;
       price: number;
+      canBuyLevel3?: boolean;
     }
   | {
       type: 'takeover_city';
@@ -228,6 +230,7 @@ export type ActionPrompt =
       upgradeCost: number;
       discountedCost?: number;
       hasFullColorSet: boolean;
+      canUpgradeToLevel3?: boolean;
     }
   | {
       type: 'festival_select';
@@ -255,6 +258,12 @@ export type ActionPrompt =
       hasEscapeCard: boolean;
     }
   | {
+      type: 'jail_card_offer';
+      playerId: string;
+      escapeCardsCount: number;
+      reason: string;
+    }
+  | {
       type: 'liquidation';
       playerId: string;
       amountOwed: number;
@@ -280,6 +289,13 @@ export interface LogEntry {
   text: string;
 }
 
+export interface StartBonusEvent {
+  seq: number;
+  playerId: string;
+  amount: number;
+  mode: 'pass' | 'land';
+}
+
 export interface GameState {
   phase: TurnPhase;
   turnNumber: number;
@@ -289,13 +305,14 @@ export interface GameState {
   lastMovedPlayerId: string | null;
   lastMoveFrom: number | null; // Starting tile index before lastMovePath
   lastMovePath: number[]; // Sequence of tile indices for step-by-step hop animation
+  lastStartBonus?: StartBonusEvent | null;
   parkingPool: number;
   properties: Record<number, PropertyState>; // Keyed by tile STT (1..40)
   builtLandmarks: BuiltLandmarkInstance[];
   activePrompt: ActionPrompt | null;
   canRollAgain: boolean;
+  hasRolledThisTurn?: boolean;
   startedAt: number;
-  endsAt: number;
   winner: WinResult | null;
 }
 
@@ -315,6 +332,7 @@ export interface CreateRoomPayload {
   avatar: string;
   character?: CharacterConfig;
   accountUsername?: string;
+  vsComputer?: boolean;
   playerToken: string;
 }
 
@@ -335,9 +353,14 @@ export interface ReconnectRoomPayload {
 export type ActionResponsePayload =
   | { kind: 'buy_island'; accept: boolean }
   | { kind: 'takeover_island'; accept: boolean }
-  | { kind: 'buy_city'; accept: boolean }
+  | { kind: 'buy_city'; accept: boolean; targetLevel?: 1 | 3 }
   | { kind: 'takeover_city'; accept: boolean }
-  | { kind: 'upgrade_city'; accept: boolean; useVoucher?: boolean }
+  | {
+      kind: 'upgrade_city';
+      accept: boolean;
+      useVoucher?: boolean;
+      targetLevel?: number;
+    }
   | {
       kind: 'festival_select';
       mode?: 'festival' | 'build_landmark';
@@ -346,8 +369,9 @@ export type ActionResponsePayload =
       skip?: boolean;
     }
   | { kind: 'travel_select'; targetStt?: number; skip?: boolean }
-  | { kind: 'card_ack' }
+  | { kind: 'card_ack'; keep?: boolean }
   | { kind: 'deserted_escape'; method: 'roll' | 'pay_bail' | 'use_card' }
+  | { kind: 'jail_card_offer'; useCard: boolean }
   | { kind: 'sell_asset'; tileStt: number }
   | { kind: 'declare_bankruptcy' };
 
@@ -375,6 +399,7 @@ export interface ClientToServerEvents {
   start_game: () => void;
   roll_dice: () => void;
   submit_action: (payload: ActionResponsePayload) => void;
+  use_held_card: (payload: { cardIndex: number }) => void;
   end_turn: () => void;
   send_chat: (payload: { text: string }) => void;
   rematch_lobby: () => void;

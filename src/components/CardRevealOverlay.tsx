@@ -1,5 +1,6 @@
 import React from 'react';
-import { Eye, Sparkles, X } from 'lucide-react';
+import { Backpack, Eye, Sparkles, X, Zap } from 'lucide-react';
+import { MAX_HELD_CARDS, getCardKeepMode } from '@shared/cardsData';
 import type { CharacterConfig } from '@shared/characterData';
 import type { CardDefinition } from '@shared/types';
 import { ChanceCardArt } from './ChanceCardArt';
@@ -13,7 +14,9 @@ interface CardRevealOverlayProps {
   drawerColor?: string;
   isMyCard: boolean;
   isPreview?: boolean;
+  heldCardsCount?: number;
   onConfirm?: () => void;
+  onKeep?: () => void;
   onMinimize?: () => void;
   onClosePreview?: () => void;
 }
@@ -26,11 +29,15 @@ export const CardRevealOverlay: React.FC<CardRevealOverlayProps> = ({
   drawerColor,
   isMyCard,
   isPreview = false,
+  heldCardsCount = 0,
   onConfirm,
+  onKeep,
   onMinimize,
   onClosePreview,
 }) => {
   const isChance = card.deck === 'chance';
+  const keepMode = getCardKeepMode(card);
+  const bagFull = heldCardsCount >= MAX_HELD_CARDS;
 
   return (
     <div
@@ -138,13 +145,50 @@ export const CardRevealOverlay: React.FC<CardRevealOverlayProps> = ({
             </button>
           ) : isMyCard ? (
             <>
-              <button
-                type="button"
-                className="primary-cta cardfx-btn pulse-cta"
-                onClick={onConfirm}
-              >
-                Thực hiện thẻ ngay
-              </button>
+              {keepMode === 'keep_only' ? (
+                <button
+                  type="button"
+                  className="primary-cta cardfx-btn cardfx-keep-primary pulse-cta"
+                  onClick={onKeep ?? onConfirm}
+                >
+                  <Backpack size={18} />
+                  {card.effect === 'escape_island_card'
+                    ? 'Cất Thẻ Miễn ra tù (dùng khi vào tù)'
+                    : 'Cất Phiếu giảm 50% sử dụng sau'}
+                </button>
+              ) : keepMode === 'optional_keep' ? (
+                <div className="cardfx-dual-btns">
+                  <button
+                    type="button"
+                    className="primary-cta cardfx-btn pulse-cta"
+                    onClick={onConfirm}
+                  >
+                    <Zap size={17} /> Dùng ngay
+                  </button>
+                  <button
+                    type="button"
+                    className="cardfx-keep-btn"
+                    disabled={bagFull}
+                    onClick={onKeep}
+                    title={
+                      bagFull
+                        ? `Túi thẻ đã đầy (${MAX_HELD_CARDS}/${MAX_HELD_CARDS})`
+                        : 'Cất thẻ vào túi để dùng ở lượt sau'
+                    }
+                  >
+                    <Backpack size={16} />
+                    {bagFull ? `Túi đầy (${MAX_HELD_CARDS})` : 'Giữ dùng sau'}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="primary-cta cardfx-btn pulse-cta"
+                  onClick={onConfirm}
+                >
+                  Thực hiện thẻ ngay
+                </button>
+              )}
               {onMinimize && (
                 <button
                   type="button"

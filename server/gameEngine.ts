@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { BOARD_TILES, TILE_BY_STT } from '../shared/boardData.js';
-import { CHANCE_CARDS, COMMUNITY_CARDS } from '../shared/cardsData.js';
+import {
+  CHANCE_CARDS,
+  COMMUNITY_CARDS,
+  MAX_HELD_CARDS,
+  getCardKeepMode,
+} from '../shared/cardsData.js';
 import {
   COLOR_SETS_TO_WIN,
   DESERTED_BAIL_COST,
@@ -112,12 +117,14 @@ export function createInitialGameState(room: RoomState): GameState {
   }
 
   for (const p of room.players) {
+    p.lapsCompleted = 0;
     p.position = 0;
     p.cash = room.settings.startingCash;
     p.bankrupt = false;
     p.maroonedTurns = 0;
     p.escapeCards = 0;
     p.buildDiscountVouchers = 0;
+    p.heldCards = [];
     p.consecutiveDoubles = 0;
   }
 
@@ -137,13 +144,14 @@ export function createInitialGameState(room: RoomState): GameState {
     lastMovedPlayerId: null,
     lastMoveFrom: null,
     lastMovePath: [],
+    lastStartBonus: null,
     parkingPool: PARKING_BASE_REWARD,
     properties,
     builtLandmarks: [],
     activePrompt: null,
     canRollAgain: false,
+    hasRolledThisTurn: false,
     startedAt: now,
-    endsAt: now + room.settings.matchDurationMinutes * 60 * 1000,
     winner: null,
   };
 }
@@ -248,25 +256,6 @@ export function checkWinConditions(room: RoomState): boolean {
   return false;
 }
 
-export function resolveTimeLimitWin(room: RoomState): boolean {
-  const game = room.game;
-  if (!game || room.status !== 'playing') return false;
-  const rankings = buildRankings(room);
-  const top = rankings[0];
-  if (!top) return false;
-  const winner = room.players.find((p) => p.id === top.playerId);
-  if (!winner) return false;
-
-  finishGame(
-    room,
-    winner,
-    'time_limit',
-    'Thắng theo thời gian',
-    `Hết giờ thi đấu! ${winner.name} dẫn đầu với tổng tài sản ${formatMoney(top.netWorth)}.`,
-  );
-  return true;
-}
-
 function finalizeStepOrAllowNext(room: RoomState): void {
   const game = room.game;
   if (!game || room.status !== 'playing') return;
@@ -283,6 +272,12 @@ function finalizeStepOrAllowNext(room: RoomState): void {
     return;
   }
 
+  if (!game.hasRolledThisTurn && player.maroonedTurns === 0) {
+    // Người chơi vừa dùng thẻ đã giữ trước khi tung xúc xắc -> vẫn giữ quyền tung xúc xắc lượt này!
+    game.phase = 'waiting_roll';
+    return;
+  }
+
   if (game.canRollAgain && player.maroonedTurns === 0) {
     game.phase = 'waiting_roll';
     pushLog(
@@ -292,8 +287,39 @@ function finalizeStepOrAllowNext(room: RoomState): void {
       player,
     );
   } else {
-    game.phase = 'waiting_end_turn';
+    // Không còn hành động hoặc lượt tung tiếp theo -> tự động chuyển lượt ngay!
+    advanceTurn(room);
   }
+}
+
+function awardStartTileBonus(
+  room: RoomState,
+  player: PlayerState,
+  mode: 'pass' | 'land',
+): void {
+  const game = room.game;
+  if (!game) return;
+  if (mode === 'pass' || (mode === 'land' && game.lastMoveFrom === 39)) {
+    player.lapsCompleted = (player.lapsCompleted ?? 0) + 1;
+  }
+  const amount =
+    mode === 'land' ? LAND_GO_EXACT_BONUS : room.settings.passGoBonus;
+  player.cash += amount;
+  const nextSeq = (game.lastStartBonus?.seq ?? 0) + 1;
+  game.lastStartBonus = {
+    seq: nextSeq,
+    playerId: player.id,
+    amount,
+    mode,
+  };
+  pushLog(
+    room,
+    'money',
+    mode === 'land'
+      ? `🎉 ${player.name} dừng đúng góc Bắt đầu (#1), nhận thưởng +${formatMoney(amount)}!`
+      : `🏁 ${player.name} đi qua Bắt đầu (#1) nhận +${formatMoney(amount)}!`,
+    player,
+  );
 }
 
 function sendPlayerToDesertedIsland(
@@ -331,6 +357,17 @@ function sendPlayerToDesertedIsland(
     `🏝️ ${player.name} bị đưa đến góc Đảo hoang (#${DESERTED_TILE_STT}) — ${reason}`,
     player,
   );
+
+  // Nếu người chơi đang giữ Thẻ Miễn ra tù -> lập tức hỏi có muốn dùng để thoát ngay không!
+  if (player.escapeCards > 0) {
+    game.activePrompt = {
+      type: 'jail_card_offer',
+      playerId: player.id,
+      escapeCardsCount: player.escapeCards,
+      reason,
+    };
+    game.phase = 'resolving_action';
+  }
 }
 
 function chargePlayer(
@@ -406,6 +443,7 @@ function executeBankruptcy(
   player.cash = 0;
   player.bankrupt = true;
   player.maroonedTurns = 0;
+  player.heldCards = [];
   game.canRollAgain = false;
 
   for (const prop of Object.values(game.properties)) {
@@ -470,13 +508,7 @@ function movePlayerSteps(
   game.lastMovePath = path;
 
   if (passedStart) {
-    player.cash += room.settings.passGoBonus;
-    pushLog(
-      room,
-      'money',
-      `🏁 ${player.name} đi qua Bắt đầu (#1) nhận +${formatMoney(room.settings.passGoBonus)}!`,
-      player,
-    );
+    awardStartTileBonus(room, player, 'pass');
   }
 
   resolveLanding(room, player, decks);
@@ -514,13 +546,7 @@ function movePlayerToStt(
   game.lastMovePath = path;
 
   if (awardPassGo && passedStart) {
-    player.cash += room.settings.passGoBonus;
-    pushLog(
-      room,
-      'money',
-      `🏁 ${player.name} đi qua Bắt đầu (#1) nhận +${formatMoney(room.settings.passGoBonus)}!`,
-      player,
-    );
+    awardStartTileBonus(room, player, 'pass');
   }
 
   resolveLanding(room, player, decks);
@@ -550,13 +576,7 @@ function resolveLanding(
 
   switch (tile.type) {
     case 'start': {
-      player.cash += LAND_GO_EXACT_BONUS;
-      pushLog(
-        room,
-        'money',
-        `🎉 ${player.name} dừng đúng góc Bắt đầu (#1), nhận thưởng +${formatMoney(LAND_GO_EXACT_BONUS)}!`,
-        player,
-      );
+      awardStartTileBonus(room, player, 'land');
       finalizeStepOrAllowNext(room);
       return;
     }
@@ -695,6 +715,7 @@ function resolveLanding(
           playerId: player.id,
           tileStt: tile.stt,
           price: tile.price ?? 180,
+          canBuyLevel3: (player.lapsCompleted ?? 0) > 0,
         };
         game.phase = 'resolving_action';
         return;
@@ -717,6 +738,8 @@ function resolveLanding(
                 ? Math.round(cost * 0.5)
                 : undefined,
             hasFullColorSet: hasFullSet,
+            canUpgradeToLevel3:
+              (player.lapsCompleted ?? 0) > 0 && prop.houseLevel === 1,
           };
           game.phase = 'resolving_action';
           return;
@@ -834,6 +857,7 @@ export function handleRollDice(
   const die2 = 1 + Math.floor(Math.random() * 6);
   const isDouble = die1 === die2;
 
+  game.hasRolledThisTurn = true;
   game.dice = {
     die1,
     die2,
@@ -949,15 +973,22 @@ export function handleSubmitAction(
       if (prompt.type !== 'buy_city') return 'Loại hành động không khớp.';
       const tile = TILE_BY_STT[prompt.tileStt];
       if (payload.accept) {
-        if (player.cash < prompt.price) return 'Không đủ tiền mua thành phố.';
-        player.cash -= prompt.price;
+        const targetLevel = payload.targetLevel ?? 1;
+        if (targetLevel !== 1 && !(targetLevel === 3 && prompt.canBuyLevel3)) {
+          return 'Cấp mua không hợp lệ.';
+        }
+        const totalCost =
+          prompt.price +
+          (targetLevel - 1) * (tile.houseCost ?? 120);
+        if (player.cash < totalCost) return 'Không đủ tiền mua thành phố.';
+        player.cash -= totalCost;
         const prop = game.properties[prompt.tileStt];
         prop.ownerId = player.id;
-        prop.houseLevel = 1; // Mua lần 1 dựng ngay công trình Cấp 1 nổi 3D!
+        prop.houseLevel = targetLevel;
         pushLog(
           room,
           'money',
-          `🏠 ${player.name} MUA ${tile.name} (${tile.groupLabel}) với giá ${formatMoney(prompt.price)} — dựng ngay công trình Cấp 1 nổi 3D!`,
+          `🏠 ${player.name} MUA ${tile.name} (${tile.groupLabel}) với giá ${formatMoney(totalCost)} — dựng ngay công trình Cấp ${targetLevel} nổi 3D!`,
           player,
         );
       } else {
@@ -998,16 +1029,25 @@ export function handleSubmitAction(
       if (prompt.type !== 'upgrade_city') return 'Loại hành động không khớp.';
       const tile = TILE_BY_STT[prompt.tileStt];
       if (payload.accept) {
+        const targetLevel = payload.targetLevel ?? prompt.currentLevel + 1;
+        if (
+          targetLevel !== prompt.currentLevel + 1 &&
+          !(targetLevel === 3 && prompt.canUpgradeToLevel3)
+        ) {
+          return 'Cấp nâng cấp không hợp lệ.';
+        }
         const useVoucher =
           Boolean(payload.useVoucher) && player.buildDiscountVouchers > 0;
+        const baseCost =
+          prompt.upgradeCost * (targetLevel - prompt.currentLevel);
         const cost = useVoucher
-          ? Math.round(prompt.upgradeCost * 0.5)
-          : prompt.upgradeCost;
+          ? Math.round(baseCost * 0.5)
+          : baseCost;
         if (player.cash < cost) return 'Không đủ tiền nâng cấp công trình.';
         player.cash -= cost;
         if (useVoucher) player.buildDiscountVouchers -= 1;
         const prop = game.properties[prompt.tileStt];
-        prop.houseLevel += 1;
+        prop.houseLevel = targetLevel;
 
         if (prop.houseLevel === MAX_HOUSE_LEVEL && tile.landmarkId) {
           if (!prop.landmarkIds.includes(tile.landmarkId)) {
@@ -1176,8 +1216,79 @@ export function handleSubmitAction(
     case 'card_ack': {
       if (prompt.type !== 'card_reveal') return 'Loại hành động không khớp.';
       const card = prompt.card;
+      const keepMode = getCardKeepMode(card);
+      const wantsKeep =
+        keepMode === 'keep_only' ||
+        (Boolean(payload.keep) && keepMode === 'optional_keep');
+
+      if (wantsKeep) {
+        if (card.effect === 'escape_island_card') {
+          player.escapeCards += 1;
+          pushLog(
+            room,
+            'card',
+            `🎒 ${player.name} đã cất Thẻ Miễn ra tù vào túi (đang có ${player.escapeCards} thẻ) — sẽ hỏi dùng khi vào tù / Đảo hoang!`,
+            player,
+          );
+          game.activePrompt = null;
+          finalizeStepOrAllowNext(room);
+          return null;
+        }
+        if (card.effect === 'build_discount_voucher') {
+          player.buildDiscountVouchers += 1;
+          pushLog(
+            room,
+            'card',
+            `🎒 ${player.name} đã cất Phiếu giảm 50% xây dựng vào túi (đang có ${player.buildDiscountVouchers} phiếu)!`,
+            player,
+          );
+          game.activePrompt = null;
+          finalizeStepOrAllowNext(room);
+          return null;
+        }
+        player.heldCards = player.heldCards ?? [];
+        if (player.heldCards.length >= MAX_HELD_CARDS) {
+          return `Túi thẻ đã đầy (tối đa ${MAX_HELD_CARDS} thẻ). Hãy dùng thẻ này ngay!`;
+        }
+        player.heldCards.push(card);
+        pushLog(
+          room,
+          'card',
+          `🎒 ${player.name} đã giữ lại thẻ "${card.title}" (${card.badgeText}) để sử dụng sau!`,
+          player,
+        );
+        game.activePrompt = null;
+        finalizeStepOrAllowNext(room);
+        return null;
+      }
+
       game.activePrompt = null;
       applyCardEffect(room, player, card, decks);
+      return null;
+    }
+
+    case 'jail_card_offer': {
+      if (prompt.type !== 'jail_card_offer') return 'Loại hành động không khớp.';
+      if (payload.useCard) {
+        if (player.escapeCards <= 0) return 'Bạn không còn Thẻ Miễn ra tù.';
+        player.escapeCards -= 1;
+        player.maroonedTurns = 0;
+        pushLog(
+          room,
+          'action',
+          `🎫 ${player.name} dùng ngay Thẻ Miễn ra tù thoát khỏi Đảo hoang (#11) (còn ${player.escapeCards} thẻ)!`,
+          player,
+        );
+      } else {
+        pushLog(
+          room,
+          'action',
+          `🎒 ${player.name} giữ lại Thẻ Miễn ra tù, tạm ở Đảo hoang (#11) (${player.maroonedTurns} lượt).`,
+          player,
+        );
+      }
+      game.activePrompt = null;
+      finalizeStepOrAllowNext(room);
       return null;
     }
 
@@ -1216,6 +1327,7 @@ export function handleSubmitAction(
       const die1 = 1 + Math.floor(Math.random() * 6);
       const die2 = 1 + Math.floor(Math.random() * 6);
       const isDouble = die1 === die2;
+      game.hasRolledThisTurn = true;
       game.dice = {
         die1,
         die2,
@@ -1249,7 +1361,7 @@ export function handleSubmitAction(
         }`,
         player,
       );
-      game.phase = 'waiting_end_turn';
+      advanceTurn(room);
       return null;
     }
 
@@ -1485,6 +1597,116 @@ function applyCardEffect(
   }
 }
 
+export function handleUseHeldCard(
+  room: RoomState,
+  playerId: string,
+  cardIndex: number,
+  decks: RoomDecks,
+): string | null {
+  const game = room.game;
+  if (!game || room.status !== 'playing') return 'Trận đấu không hoạt động.';
+  const player = room.players.find((p) => p.id === playerId);
+  if (!player || player.bankrupt) return 'Người chơi không hợp lệ.';
+
+  player.heldCards = player.heldCards ?? [];
+  if (
+    !Number.isInteger(cardIndex) ||
+    cardIndex < 0 ||
+    cardIndex >= player.heldCards.length
+  ) {
+    return 'Không tìm thấy thẻ bạn muốn sử dụng.';
+  }
+
+  const card = player.heldCards[cardIndex];
+
+  // Emergency cash card usage during Liquidation prompt!
+  if (
+    game.activePrompt?.type === 'liquidation' &&
+    game.activePrompt.playerId === playerId
+  ) {
+    const isCashCard =
+      (card.effect === 'money_delta' && (card.amount ?? 0) > 0) ||
+      card.effect === 'collect_all';
+    if (!isCashCard) {
+      return 'Khi đang thanh lý nợ, chỉ có thể dùng các thẻ cộng tiền!';
+    }
+    player.heldCards.splice(cardIndex, 1);
+    if (card.effect === 'money_delta') {
+      const amount = card.amount ?? 0;
+      player.cash += amount;
+      pushLog(
+        room,
+        'money',
+        `🎴 ${player.name} kích hoạt thẻ dự phòng "${card.title}" nhận +${formatMoney(amount)}!`,
+        player,
+      );
+    } else if (card.effect === 'collect_all') {
+      const perPlayer = card.amount ?? 50;
+      let total = 0;
+      for (const other of room.players) {
+        if (other.id === player.id || other.bankrupt) continue;
+        const paid = Math.min(other.cash, perPlayer);
+        other.cash -= paid;
+        total += paid;
+      }
+      player.cash += total;
+      pushLog(
+        room,
+        'money',
+        `🎴 ${player.name} kích hoạt thẻ dự phòng "${card.title}" thu +${formatMoney(total)}!`,
+        player,
+      );
+    }
+
+    const liq = game.activePrompt;
+    if (player.cash >= liq.amountOwed) {
+      player.cash -= liq.amountOwed;
+      if (liq.creditorId) {
+        const creditor = room.players.find((p) => p.id === liq.creditorId);
+        if (creditor && !creditor.bankrupt) {
+          creditor.cash += liq.amountOwed;
+        }
+      } else {
+        game.parkingPool += liq.amountOwed;
+      }
+      pushLog(
+        room,
+        'money',
+        `✅ ${player.name} đã dùng thẻ dự phòng để thanh toán đủ khoản nợ ${formatMoney(liq.amountOwed)}!`,
+        player,
+      );
+      game.activePrompt = null;
+      finalizeStepOrAllowNext(room);
+    }
+    return null;
+  }
+
+  // Standard turn usage: current player before rolling dice
+  const current = getCurrentPlayer(room);
+  if (!current || current.id !== playerId) {
+    return 'Chỉ có thể sử dụng thẻ đã giữ trong lượt của bạn.';
+  }
+  if (game.activePrompt) {
+    return 'Vui lòng hoàn thành hành động hiện tại trước khi dùng thẻ.';
+  }
+  if (player.maroonedTurns > 0) {
+    return 'Bạn đang ở Đảo hoang (#11), hãy thoát đảo trước khi dùng thẻ này.';
+  }
+  if (game.phase !== 'waiting_roll') {
+    return 'Chỉ có thể dùng thẻ trước khi tung xúc xắc.';
+  }
+
+  player.heldCards.splice(cardIndex, 1);
+  pushLog(
+    room,
+    'card',
+    `🎴 ${player.name} sử dụng thẻ đã giữ: "${card.title}" (${card.badgeText})!`,
+    player,
+  );
+  applyCardEffect(room, player, card, decks);
+  return null;
+}
+
 export function handleEndTurn(room: RoomState, playerId: string): string | null {
   const game = room.game;
   if (!game || room.status !== 'playing') return 'Trận đấu không hoạt động.';
@@ -1516,6 +1738,7 @@ export function advanceTurn(room: RoomState): void {
   game.currentPlayerIndex = nextIdx;
   game.turnNumber += 1;
   game.canRollAgain = false;
+  game.hasRolledThisTurn = false;
   game.activePrompt = null;
   const nextPlayer = room.players[nextIdx];
   if (nextPlayer) {

@@ -4,7 +4,6 @@ export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
   maxPlayers: 4,
   startingCash: 2500,
   passGoBonus: 300,
-  matchDurationMinutes: 20,
 };
 
 export const START_TILE_STT = 1;
@@ -187,12 +186,6 @@ export const WIN_CONDITIONS_META = [
     key: 'last_standing',
     title: 'Đối thủ phá sản',
     description: 'Tất cả người chơi khác bị phá sản',
-  },
-  {
-    stt: 4,
-    key: 'time_limit',
-    title: 'Thắng theo thời gian',
-    description: 'Hết giờ, người có tổng tài sản cao nhất chiến thắng',
   },
 ] as const;
 

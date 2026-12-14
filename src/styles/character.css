@@ -15,9 +15,9 @@
   gap: 12px;
   padding: 12px 14px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, rgba(66, 39, 20, 0.92) 0%, rgba(36, 22, 13, 0.94) 100%);
-  border: 1.5px solid rgba(224, 173, 74, 0.48);
-  box-shadow: 0 12px 28px rgba(26, 15, 7, 0.35);
+  background: linear-gradient(135deg, rgba(22, 66, 108, 0.9) 0%, rgba(16, 44, 76, 0.92) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 12px 28px rgba(10, 42, 74, 0.3);
 }
 
 .lobby-char-preview-btn {
@@ -27,8 +27,8 @@
   flex: 0 0 auto;
   padding: 4px;
   border-radius: 16px;
-  border: 2px solid rgba(224, 173, 74, 0.65);
-  background: radial-gradient(circle at 50% 60%, rgba(217, 151, 38, 0.24), rgba(30, 18, 10, 0.92));
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.38), rgba(14, 42, 74, 0.9));
   display: grid;
   place-items: center;
   transition: transform 0.15s ease;
@@ -85,11 +85,11 @@
   height: min(94dvh, 720px);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #352114 0%, #20130b 100%);
-  border-top: 1px solid var(--border-strong);
-  border-radius: 22px 22px 0 0;
+  background: linear-gradient(180deg, #1d4e7c 0%, #123354 100%);
+  border-top: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 24px 24px 0 0;
   overflow: hidden;
-  box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 -16px 50px rgba(8, 30, 56, 0.55);
 }
 
 .creator-header {

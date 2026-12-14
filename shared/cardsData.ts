@@ -1,5 +1,34 @@
 import type { CardDefinition } from './types.js';
 
+export const MAX_HELD_CARDS = 5;
+
+export type CardKeepMode = 'keep_only' | 'optional_keep' | 'must_execute';
+
+/**
+ * Classifies how a drawn Chance / Community card can be kept:
+ * - keep_only: Passive utility cards (Miễn ra tù, Phiếu giảm 50% xây dựng) -> cất lại để dùng sau
+ * - optional_keep: Beneficial functional cards (+tiền, thu tiền người chơi, bay tới #1/#21/#31) -> chọn Dùng ngay hoặc Giữ thẻ dùng sau
+ * - must_execute: Negative / penalty cards -> phải thực hiện ngay
+ */
+export function getCardKeepMode(card: CardDefinition): CardKeepMode {
+  if (
+    card.effect === 'escape_island_card' ||
+    card.effect === 'build_discount_voucher'
+  ) {
+    return 'keep_only';
+  }
+  if (card.effect === 'money_delta' && (card.amount ?? 0) > 0) {
+    return 'optional_keep';
+  }
+  if (card.effect === 'collect_all') {
+    return 'optional_keep';
+  }
+  if (card.effect === 'move_to_tile') {
+    return 'optional_keep';
+  }
+  return 'must_execute';
+}
+
 /**
  * 10 Thẻ Cơ Hội chuẩn gắn khớp với 4 góc mới (#1 Bắt đầu, #11 Đảo hoang, #21 Sự kiện, #31 Du lịch).
  */

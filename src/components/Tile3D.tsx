@@ -25,6 +25,8 @@ interface Tile3DProps {
   isSelected: boolean;
   isActivePlayerHere: boolean;
   isSelectableTarget?: boolean;
+  spotlightCue?: string | null;
+  isStartBurst?: boolean;
   onSelect: (tile: TileDefinition) => void;
 }
 
@@ -35,6 +37,8 @@ export const Tile3D: React.FC<Tile3DProps> = ({
   isSelected,
   isActivePlayerHere,
   isSelectableTarget,
+  spotlightCue,
+  isStartBurst,
   onSelect,
 }) => {
   const colorMeta = tile.colorGroup ? COLOR_GROUP_META[tile.colorGroup] : null;
@@ -44,6 +48,7 @@ export const Tile3D: React.FC<Tile3DProps> = ({
     tile.isSpecialTile || tile.type === 'island' || tile.grid.isPhysicalCorner;
 
   const accentColor =
+    owner?.color ??
     colorMeta?.hex ??
     islandMeta?.accent ??
     (tile.type === 'festival'
@@ -69,11 +74,9 @@ export const Tile3D: React.FC<Tile3DProps> = ({
     ? LANDMARK_ASSET_SLOTS[tile.landmarkId]?.imageUrl
     : null;
 
-  // Every Vietnamese city & special tile displays its illustrated artwork inside a real collector frame
   const tileArtUrl = getTileAssetUrl(tile);
-  const isRasterDiorama = tileArtUrl.endsWith('.jpg') || tileArtUrl.endsWith('.png');
 
-  // Rising 3D model artwork for Lv 1, Lv 2, Lv 3 houses AND Lv 4 Vietnamese Landmark
+  // Rising transparent 3D diorama artwork for Lv 1, Lv 2, Lv 3 houses AND Lv 4 Vietnamese Landmark
   const risingCityArt =
     houseLevel >= MAX_HOUSE_LEVEL
       ? landmarkImg ?? tileArtUrl
@@ -83,6 +86,14 @@ export const Tile3D: React.FC<Tile3DProps> = ({
     houseLevel >= MAX_HOUSE_LEVEL
       ? landmark?.name ?? tile.groupLabel
       : `Cấp ${houseLevel}`;
+
+  // 4 Corners, 4 Islands & #30 always display their floating 3D transparent miniature diorama directly on the tile!
+  const hasAlways3DDiorama =
+    tile.grid.isPhysicalCorner ||
+    tile.type === 'island' ||
+    tile.type === 'go_to_deserted';
+
+  const hasOwnedCity3D = tile.type === 'city' && houseLevel >= 1;
 
   return (
     <div
@@ -99,6 +110,7 @@ export const Tile3D: React.FC<Tile3DProps> = ({
         isSelected ? 'is-selected' : '',
         isActivePlayerHere ? 'is-active-here' : '',
         isSelectableTarget ? 'is-targetable' : '',
+        isStartBurst ? 'is-start-burst' : '',
         owner ? 'is-owned' : '',
         houseLevel > 0 ? `has-building-lv-${houseLevel}` : '',
         eventMult > 1 ? 'has-festival' : '',
@@ -124,13 +136,13 @@ export const Tile3D: React.FC<Tile3DProps> = ({
         }
       }}
     >
-      {/* 3D Extruded carved stone/wood tile side walls */}
+      {/* 3D Extruded carved stone/wood tile base edges */}
       <span className="tile3d-side tile3d-side-south" aria-hidden="true" />
       <span className="tile3d-side tile3d-side-east" aria-hidden="true" />
       <span className="tile3d-side tile3d-side-west" aria-hidden="true" />
       <span className="tile3d-side tile3d-side-north" aria-hidden="true" />
 
-      {/* Embossed warm parchment / handcrafted Vietnamese board tile face */}
+      {/* Warm Tactile Ivory-Parchment Tile Surface (NO boxy dark cards!) */}
       <div className="tile3d-top has-heritage-craft">
         {/* Header Band for Cities & Islands */}
         {colorMeta || islandMeta ? (
@@ -147,15 +159,19 @@ export const Tile3D: React.FC<Tile3DProps> = ({
           </div>
         )}
 
-        {/* Inset Wooden/Gold Framed Artwork Window */}
+        {/* Open Transparent Miniature Preview (for unowned cities & chance/community/tax) */}
         <div
-          className={`tile3d-art-frame ${isRasterDiorama ? 'is-enamel-medallion' : ''}`}
+          className={`tile3d-art-stage ${
+            hasAlways3DDiorama || hasOwnedCity3D ? 'is-replaced-by-3d' : ''
+          }`}
           aria-hidden="true"
         >
-          <img src={tileArtUrl} alt="" loading="lazy" decoding="async" />
+          {!hasAlways3DDiorama && !hasOwnedCity3D && (
+            <img src={tileArtUrl} alt="" loading="lazy" decoding="async" />
+          )}
         </div>
 
-        {/* Printed Name & Price Stamp on Warm Ivory Parchment */}
+        {/* Crisp High-Contrast Name & Price Plate */}
         <div className="tile3d-body">
           <span className="tile3d-name">{tile.shortName}</span>
           {tile.price && (
@@ -192,63 +208,70 @@ export const Tile3D: React.FC<Tile3DProps> = ({
         )}
 
         {/* =======================================================
-            TRUE 3D RISING BUILDING / LANDMARK MONUMENT (Lv 1..4!)
-            Rises right out of the tile in 3D on 1st purchase & every upgrade!
+            PURE TRANSPARENT 3D MINIATURE DIORAMA CUTOUTS — ZERO CSS BOXES/CUBES!
+            1) Owned Cities: Lv1 Cottage -> Lv2 Blender House -> Lv3 Blender Royal Hotel -> Lv4 VN Landmark!
         ======================================================= */}
-        {tile.type === 'city' && houseLevel >= 1 && (
+        {hasOwnedCity3D && (
           <div className="tile3d-monument-anchor" aria-hidden="true">
             <div
               key={`city-lv-${houseLevel}`}
-              className={`building3d-rise-wrap bld-lv-${houseLevel}`}
+              className={`diorama3d-rise-wrap dio-lv-${houseLevel}`}
             >
-              <div className="building3d-aura" />
-
-              {/* True CSS 3D Extruded Architectural Building Base (5 real 3D faces) */}
-              <div className="building3d-prism">
-                <span className="prism-top" />
-                <span className="prism-wall prism-south" />
-                <span className="prism-wall prism-north" />
-                <span className="prism-wall prism-west" />
-                <span className="prism-wall prism-east" />
-              </div>
-
-              {/* Upright Counter-Rotated 3D Model Rising Above the Extruded Base */}
-              <div className="building3d-standee">
-                <div className="building3d-model-frame">
-                  <img src={risingCityArt} alt={risingCityLabel} />
-                  {houseLevel === MAX_HOUSE_LEVEL && (
-                    <span className="building3d-crown-gem">🏛️</span>
-                  )}
-                </div>
-                <span className="building3d-badge">{risingCityLabel}</span>
+              <div className="diorama3d-ground-shadow" />
+              <div className="diorama3d-standee">
+                <img
+                  src={risingCityArt}
+                  alt={risingCityLabel}
+                  className="diorama3d-sprite"
+                />
+                <span className="diorama3d-badge">
+                  {houseLevel === MAX_HOUSE_LEVEL ? `🏛️ ${risingCityLabel}` : risingCityLabel}
+                </span>
               </div>
             </div>
           </div>
         )}
 
-        {/* TRUE 3D RISING ISLAND CREST WHEN AN ISLAND IS PURCHASED */}
-        {tile.type === 'island' && owner && (
-          <div className="tile3d-monument-anchor" aria-hidden="true">
+        {/* 2) 4 Corners (#1, #11, #21, #31), 4 Islands (#6, #16, #26, #36) & #30: Pure Floating 3D Diorama Models! */}
+        {hasAlways3DDiorama && (
+          <div className="tile3d-monument-anchor is-corner-or-island" aria-hidden="true">
             <div
-              key={`island-owner-${owner.id}`}
-              className="building3d-rise-wrap bld-island"
+              key={`special-${tile.stt}-${owner?.id ?? 'free'}`}
+              className={`diorama3d-rise-wrap ${
+                tile.grid.isPhysicalCorner
+                  ? 'dio-corner'
+                  : owner
+                    ? 'dio-island-owned'
+                    : 'dio-island'
+              }`}
             >
-              <div className="building3d-aura" />
-              <div className="building3d-prism">
-                <span className="prism-top" />
-                <span className="prism-wall prism-south" />
-                <span className="prism-wall prism-north" />
-                <span className="prism-wall prism-west" />
-                <span className="prism-wall prism-east" />
-              </div>
-              <div className="building3d-standee">
-                <div className="building3d-model-frame">
-                  <img src={tileArtUrl} alt={tile.name} />
-                </div>
-                <span className="building3d-badge">🏝️ {owner.name}</span>
+              <div className="diorama3d-ground-shadow" />
+              <div className="diorama3d-standee">
+                <img
+                  src={tileArtUrl}
+                  alt={tile.name}
+                  className="diorama3d-sprite"
+                />
+                {tile.type === 'island' && owner && (
+                  <span className="diorama3d-badge is-owner-pill">
+                    🏝️ {owner.name}
+                  </span>
+                )}
               </div>
             </div>
           </div>
+        )}
+
+        {/* Floating Spotlight Selection Pill on glowing eligible tiles (#21 Sự kiện / #31 Du lịch) */}
+        {isSelectableTarget && spotlightCue && (
+          <div className="tile3d-spotlight-anchor" aria-hidden="true">
+            <span className="tile3d-spotlight-cue">{spotlightCue}</span>
+          </div>
+        )}
+
+        {/* Start Tile (#1) Golden Pass/Land Shockwave Ring */}
+        {isStartBurst && (
+          <span className="tile3d-start-shockwave" aria-hidden="true" />
         )}
 
         {/* Festival Event Multiplier Floating Badge (x2 / x4) */}

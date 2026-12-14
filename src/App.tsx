@@ -32,6 +32,7 @@ export const App: React.FC = () => {
     startGame,
     rollDice,
     submitAction,
+    useHeldCard,
     endTurn,
     sendChat,
     rematchLobby,
@@ -64,6 +65,7 @@ export const App: React.FC = () => {
           connected={connected}
           onRollDice={rollDice}
           onSubmitAction={submitAction}
+          onUseHeldCard={useHeldCard}
           onEndTurn={endTurn}
           onSendChat={sendChat}
           onLeaveRoom={leaveRoom}
