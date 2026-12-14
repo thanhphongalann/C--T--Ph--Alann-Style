@@ -12,6 +12,7 @@ export function getGameSocket(): GameSocket {
   if (!socketInstance) {
     socketInstance = io({
       autoConnect: true,
+      addTrailingSlash: false,
       transports: ['websocket'],
       reconnection: true,
       reconnectionAttempts: Infinity,

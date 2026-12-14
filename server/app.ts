@@ -32,6 +32,7 @@ const hasDatabase = supabaseAdapter.isConfigured() || mongoAdapter.isConfigured(
 
 const httpServer = createServer(app);
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
+  addTrailingSlash: false,
   cors: {
     origin: '*',
     methods: ['GET', 'POST'],
