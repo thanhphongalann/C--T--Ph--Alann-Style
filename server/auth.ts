@@ -7,8 +7,20 @@ import {
 import type { AccountPublicProfile } from '../shared/types.js';
 import type { AccountRecord } from './db/types.js';
 
-// Never sign deployed sessions with a shared, hard-coded development key.
-const AUTH_SECRET = process.env.AUTH_SECRET?.trim() || randomBytes(32);
+function sessionSecret(): string | Buffer {
+  if (process.env.AUTH_SECRET?.trim()) return process.env.AUTH_SECRET.trim();
+
+  // Keep sessions valid across server instances without using a public dev key.
+  // Only derive from a private server credential, never from the anon key.
+  const privateKey = process.env.SUPABASE_SECRET_KEY?.trim()
+    || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (privateKey) {
+    return createHmac('sha256', privateKey).update('co-phong-phu/session/v1').digest();
+  }
+  return randomBytes(32);
+}
+
+const AUTH_SECRET = sessionSecret();
 
 export function normalizeUsername(raw: string): string {
   return raw
