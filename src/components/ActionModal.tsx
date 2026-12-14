@@ -27,7 +27,11 @@ import type {
   PlayerState,
   RoomState,
 } from '@shared/types';
-import { HOUSE_ASSET_SLOTS, getTileAssetUrl } from '../assets/assetRegistry';
+import {
+  HOUSE_ASSET_SLOTS,
+  getOwnedHouseAssetUrl,
+  getTileAssetUrl,
+} from '../assets/assetRegistry';
 import { CardRevealOverlay } from './CardRevealOverlay';
 
 interface ActionModalProps {
@@ -157,7 +161,14 @@ export const ActionModal: React.FC<ActionModalProps> = ({
     );
   }
 
-  if (!prompt || !me || prompt.playerId !== me.id || minimized) {
+  if (
+    !prompt ||
+    !me ||
+    prompt.playerId !== me.id ||
+    minimized ||
+    prompt.type === 'travel_select' ||
+    (prompt.type === 'festival_select' && prompt.eligibleTileStts.length > 0)
+  ) {
     return null;
   }
 
@@ -185,8 +196,7 @@ export const ActionModal: React.FC<ActionModalProps> = ({
               src={
                 prompt.type === 'upgrade_city' &&
                 prompt.currentLevel + 1 < MAX_HOUSE_LEVEL
-                  ? HOUSE_ASSET_SLOTS[prompt.currentLevel + 1]?.imageUrl ??
-                    getTileAssetUrl(tile)
+                  ? getOwnedHouseAssetUrl(prompt.currentLevel + 1, me.color)
                   : getTileAssetUrl(tile)
               }
               alt={tile.name}

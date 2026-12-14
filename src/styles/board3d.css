@@ -340,11 +340,22 @@
   background: linear-gradient(150deg, #fff7ed 0%, #fdba74 100%);
 }
 
-/* Ownership, Festival & Selection Glows */
+/* Keep owned tiles crisp cream-marble (roof color & owner wax seal identify owner instead of painting the whole tile!) */
 .tile3d.is-owned .tile3d-top {
   box-shadow:
-    inset 0 0 0 2.5px var(--owner-color),
-    0 4px 14px color-mix(in srgb, var(--owner-color) 42%, transparent);
+    inset 0 2px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -2px 4px rgba(102, 152, 184, 0.24),
+    0 4px 10px rgba(15, 38, 64, 0.22);
+}
+
+.owner-flag-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 4px;
+  border: 1px solid #ffffff;
+  vertical-align: middle;
 }
 
 .tile3d.has-festival .tile3d-top {

@@ -27,7 +27,7 @@ export const PLAYER_COLORS = [
   '#f59e0b', // Amber
   '#a855f7', // Purple
   '#10b981', // Emerald
-  '#fb7185', // Coral
+  '#f97316', // Orange
 ];
 
 export const PLAYER_AVATARS = ['🧭', '⛵', '🐉', '🏯', '👑', '🦊', '🐯', '🦩'];

@@ -15,7 +15,7 @@ export const HOUSE_ASSET_SLOTS: Record<number, AssetSlotConfig> = {
     slotId: 'house-lv1',
     category: 'house',
     label: 'Nhà Cấp 1',
-    imageUrl: '/assets/houses/house-lv1.svg',
+    imageUrl: '/assets/houses/house-lv1.png',
   },
   2: {
     slotId: 'house-lv2',
@@ -27,7 +27,7 @@ export const HOUSE_ASSET_SLOTS: Record<number, AssetSlotConfig> = {
     slotId: 'house-lv3',
     category: 'house',
     label: 'Khách sạn Cấp 3',
-    imageUrl: '/assets/houses/house-villa.png',
+    imageUrl: '/assets/houses/house-lv3-f43f5e.png',
   },
   4: {
     slotId: 'house-villa',
@@ -37,6 +37,37 @@ export const HOUSE_ASSET_SLOTS: Record<number, AssetSlotConfig> = {
   },
 };
 
+const SUPPORTED_ROOF_KEYS = new Set([
+  'f43f5e',
+  '38bdf8',
+  'f59e0b',
+  'a855f7',
+  '10b981',
+  'f97316',
+  'fb7185',
+]);
+
+export function getOwnedHouseAssetUrl(
+  level: number,
+  ownerColor?: string | null,
+): string {
+  const cleanHex = ownerColor?.replace('#', '').trim().toLowerCase() ?? '';
+  const colorKey = SUPPORTED_ROOF_KEYS.has(cleanHex) ? cleanHex : null;
+  if (level === 1) {
+    return colorKey
+      ? `/assets/houses/house-lv1-${colorKey}.png`
+      : '/assets/houses/house-lv1.png';
+  }
+  if (level === 2) {
+    return colorKey
+      ? `/assets/houses/house-lv2-${colorKey}.png`
+      : '/assets/houses/house-lv2.png';
+  }
+  return colorKey
+    ? `/assets/houses/house-lv3-${colorKey}.png`
+    : '/assets/houses/house-villa.png';
+}
+
 export const LANDMARK_ASSET_SLOTS: Record<string, AssetSlotConfig> =
   Object.fromEntries(
     VIETNAMESE_LANDMARKS.map((lm) => [
@@ -45,7 +76,7 @@ export const LANDMARK_ASSET_SLOTS: Record<string, AssetSlotConfig> =
         slotId: lm.assetSlotId,
         category: 'landmark',
         label: `${lm.name} (${lm.province})`,
-        imageUrl: `/assets/landmarks/landmark-${String(lm.stt).padStart(2, '0')}.svg`,
+        imageUrl: `/assets/landmarks/landmark-${String(lm.stt).padStart(2, '0')}.png`,
       },
     ]),
   );
@@ -67,7 +98,7 @@ export const SPECIAL_TILE_ASSET_SLOTS: Record<string, AssetSlotConfig> = {
     slotId: 'tile-festival',
     category: 'special_tile',
     label: 'Góc 3 — Sự kiện ×2 & Xây biểu tượng (#21)',
-    imageUrl: '/assets/tiles/tile-festival.svg',
+    imageUrl: '/assets/tiles/tile-festival.png',
   },
   'tile-trade-port': {
     slotId: 'tile-trade-port',
@@ -118,11 +149,11 @@ export function getTileAssetUrl(tile: TileDefinition): string {
 
   switch (tile.type) {
     case 'chance':
-      return '/assets/tiles/tile-chance.svg';
+      return '/assets/tiles/tile-chance.png';
     case 'community':
-      return '/assets/tiles/tile-community.svg';
+      return '/assets/tiles/tile-community.png';
     case 'tax':
-      return '/assets/tiles/tile-tax.svg';
+      return '/assets/tiles/tile-tax.png';
     default:
       return '/assets/tiles/tile-start.png';
   }

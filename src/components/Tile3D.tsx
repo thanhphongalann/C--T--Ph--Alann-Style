@@ -14,6 +14,7 @@ import type {
 import {
   HOUSE_ASSET_SLOTS,
   LANDMARK_ASSET_SLOTS,
+  getOwnedHouseAssetUrl,
   getTileAssetUrl,
 } from '../assets/assetRegistry';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -47,8 +48,8 @@ export const Tile3D: React.FC<Tile3DProps> = ({
   const isElevated =
     tile.isSpecialTile || tile.type === 'island' || tile.grid.isPhysicalCorner;
 
+  // Keep each tile's original board region/group color (NEVER tint the whole tile square by owner!)
   const accentColor =
-    owner?.color ??
     colorMeta?.hex ??
     islandMeta?.accent ??
     (tile.type === 'festival'
@@ -76,11 +77,11 @@ export const Tile3D: React.FC<Tile3DProps> = ({
 
   const tileArtUrl = getTileAssetUrl(tile);
 
-  // Rising transparent 3D diorama artwork for Lv 1, Lv 2, Lv 3 houses AND Lv 4 Vietnamese Landmark
+  // Lv 1..3 houses use owner-colored roofs; Lv 4 uses the city's unique 3D Landmark miniature
   const risingCityArt =
     houseLevel >= MAX_HOUSE_LEVEL
       ? landmarkImg ?? tileArtUrl
-      : HOUSE_ASSET_SLOTS[houseLevel]?.imageUrl ?? tileArtUrl;
+      : getOwnedHouseAssetUrl(houseLevel, owner?.color);
 
   const risingCityLabel =
     houseLevel >= MAX_HOUSE_LEVEL
@@ -224,8 +225,26 @@ export const Tile3D: React.FC<Tile3DProps> = ({
                   alt={risingCityLabel}
                   className="diorama3d-sprite"
                 />
-                <span className="diorama3d-badge">
-                  {houseLevel === MAX_HOUSE_LEVEL ? `🏛️ ${risingCityLabel}` : risingCityLabel}
+                <span
+                  className="diorama3d-badge is-house-owner-badge"
+                  style={
+                    owner
+                      ? {
+                          borderColor: owner.color,
+                          boxShadow: `0 2px 10px ${owner.color}66`,
+                        }
+                      : undefined
+                  }
+                >
+                  {owner && (
+                    <i
+                      className="owner-flag-dot"
+                      style={{ backgroundColor: owner.color }}
+                    />
+                  )}
+                  {houseLevel === MAX_HOUSE_LEVEL
+                    ? `🏛️ ${risingCityLabel}`
+                    : risingCityLabel}
                 </span>
               </div>
             </div>
