@@ -146,22 +146,60 @@ export const Tile3D: React.FC<Tile3DProps> = ({
 
       {/* Warm Tactile Ivory-Parchment Tile Surface (NO boxy dark cards!) */}
       <div className="tile3d-top has-heritage-craft">
-        {/* Header Band for Cities & Islands */}
-        {colorMeta || islandMeta ? (
-          <div className="tile3d-band">
-            <span className="tile3d-stt">{tile.stt}</span>
-            <span className="tile3d-group-tag">{tile.groupLabel}</span>
-          </div>
-        ) : (
-          <div className="tile3d-top-meta">
-            <span className="tile3d-stt-pill">#{tile.stt}</span>
-            {tile.grid.isPhysicalCorner && (
-              <span className="tile3d-corner-crest" aria-hidden="true">❖</span>
+        <div className="tile3d-face-flow">
+          {/* Header Band for Cities & Islands */}
+          {colorMeta || islandMeta ? (
+            <div className="tile3d-band">
+              <span className="tile3d-stt">{tile.stt}</span>
+              <span className="tile3d-group-tag">{tile.groupLabel}</span>
+            </div>
+          ) : (
+            <div className="tile3d-top-meta">
+              <span className="tile3d-stt-pill">#{tile.stt}</span>
+              {tile.grid.isPhysicalCorner && (
+                <span className="tile3d-corner-crest" aria-hidden="true">❖</span>
+              )}
+            </div>
+          )}
+
+          {/* Crisp High-Contrast Name & Price Plate */}
+          <div className="tile3d-body">
+            <span className="tile3d-name">{tile.shortName}</span>
+            {tile.price && (
+              <span className="tile3d-price">{formatMoney(tile.price)}</span>
+            )}
+            {tile.taxAmount && (
+              <span className="tile3d-price is-tax">
+                -{formatMoney(tile.taxAmount)}
+              </span>
             )}
           </div>
-        )}
 
-        {/* Open Transparent Miniature Preview (for unowned cities & chance/community/tax) */}
+          {/* Compact 4-Tier Heritage Level Bar (Lv 1 -> Lv 2 -> Lv 3 -> Landmark Lv 4) */}
+          {tile.type === 'city' && (
+            <div
+              className="tile3d-level-pips"
+              title={
+                houseLevel === MAX_HOUSE_LEVEL
+                  ? `Biểu tượng ${landmark?.name ?? tile.groupLabel} (Cấp 4 — Không thể mua lại)`
+                  : houseLevel > 0
+                    ? `${HOUSE_ASSET_SLOTS[houseLevel]?.label ?? `Cấp ${houseLevel}`} nổi 3D`
+                    : `${tile.name} — Chưa có chủ`
+              }
+            >
+              {[1, 2, 3, 4].map((lv) => (
+                <span
+                  key={lv}
+                  className={`lv-pip ${houseLevel >= lv ? 'is-lit' : ''} ${
+                    lv === 4 ? 'is-crown' : ''
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Open Transparent Miniature Preview (kept unrotated in 3D space outside tile3d-face-flow) */}
         <div
           className={`tile3d-art-stage ${
             hasAlways3DDiorama || hasOwnedCity3D ? 'is-replaced-by-3d' : ''
@@ -172,42 +210,6 @@ export const Tile3D: React.FC<Tile3DProps> = ({
             <img src={tileArtUrl} alt="" loading="lazy" decoding="async" />
           )}
         </div>
-
-        {/* Crisp High-Contrast Name & Price Plate */}
-        <div className="tile3d-body">
-          <span className="tile3d-name">{tile.shortName}</span>
-          {tile.price && (
-            <span className="tile3d-price">{formatMoney(tile.price)}</span>
-          )}
-          {tile.taxAmount && (
-            <span className="tile3d-price is-tax">
-              -{formatMoney(tile.taxAmount)}
-            </span>
-          )}
-        </div>
-
-        {/* Compact 4-Tier Heritage Level Bar (Lv 1 -> Lv 2 -> Lv 3 -> Landmark Lv 4) */}
-        {tile.type === 'city' && (
-          <div
-            className="tile3d-level-pips"
-            title={
-              houseLevel === MAX_HOUSE_LEVEL
-                ? `Biểu tượng ${landmark?.name ?? tile.groupLabel} (Cấp 4 — Không thể mua lại)`
-                : houseLevel > 0
-                  ? `${HOUSE_ASSET_SLOTS[houseLevel]?.label ?? `Cấp ${houseLevel}`} nổi 3D`
-                  : `${tile.name} — Chưa có chủ`
-            }
-          >
-            {[1, 2, 3, 4].map((lv) => (
-              <span
-                key={lv}
-                className={`lv-pip ${houseLevel >= lv ? 'is-lit' : ''} ${
-                  lv === 4 ? 'is-crown' : ''
-                }`}
-              />
-            ))}
-          </div>
-        )}
 
         {/* =======================================================
             PURE TRANSPARENT 3D MINIATURE DIORAMA CUTOUTS — ZERO CSS BOXES/CUBES!

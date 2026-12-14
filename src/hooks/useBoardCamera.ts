@@ -44,10 +44,10 @@ interface Gesture extends Point {
   camera: CameraState;
 }
 
-// Test the complete board area, before the compact directory takes any space.
+// Desktop and tablets keep side callout labels; narrow portraits and short landscape phones render labels on the 3D tiles.
 function hasRoomForLabels(viewport: HTMLElement | null) {
   const area = viewport?.parentElement;
-  return !!area && area.clientWidth >= 630 && area.clientHeight >= 306;
+  return !!area && area.clientWidth >= 720 && area.clientHeight >= 460;
 }
 
 export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | null>) {
@@ -66,24 +66,25 @@ export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | nu
   const manual = useRef(false);
   const minZoom = useRef(MIN_ZOOM);
 
-  // Quarter turns keep the same footprint. PC & landscape reserve side margins
-  // for callout labels; portrait phones use PC's full 3D isometric tilt directly.
+  // Quarter turns keep the same footprint. PC/tablet reserve side margins for
+  // callout labels; portrait and short landscape phones render the clean 3D view directly.
   const overview = useCallback((yaw: number): CameraState => {
     const el = containerRef.current;
     const width = el?.clientWidth ?? 0;
     const height = el?.clientHeight ?? 0;
     const full = hasRoomForLabels(el);
-    const margin = full ? clamp(width * 0.16, 130, 175) : 2;
+    const margin = full ? clamp(width * 0.16, 130, 175) : 4;
     const available = Math.max(1, width - margin * 2);
     const diagonal = BOARD_PIXEL_SIZE * Math.SQRT2;
     const tilt = full
       ? Math.acos(clamp((height - 32) / available, 0.52, 0.73))
-      : (46 * Math.PI) / 180;
+      : ((width > height ? 57 : 46) * Math.PI) / 180;
+    const headroom = full ? 88 : 144;
     const zoom = clamp(Math.min(available / diagonal,
-      (height - 8) / (diagonal * Math.cos(tilt) + 78 * Math.sin(tilt))), MIN_ZOOM, 1.25);
-    // Shift the projected near and far corners equally around the screen centre.
+      (height - 8) / (diagonal * Math.cos(tilt) + headroom * Math.sin(tilt))), MIN_ZOOM, 1.25);
+    // Shift the projected near and far corners plus taller standing pawns inside the viewport.
     const half = zoom * diagonal / 2;
-    const panY = zoom * 14 - half * Math.cos(tilt) * half * Math.sin(tilt) / PERSPECTIVE;
+    const panY = zoom * (full ? 20 : 42) * Math.sin(tilt) - half * Math.cos(tilt) * half * Math.sin(tilt) / PERSPECTIVE;
     return { panX: 0, panY, zoom, yaw, tilt: tilt * 180 / Math.PI };
   }, [containerRef]);
 
