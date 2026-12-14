@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "outputDirectory": "dist/client"
+  "framework": "vite",
+  "outputDirectory": "dist/client",
+  "fluid": true,
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/server" },
+    { "source": "/socket.io/:path*", "destination": "/api/server" }
+  ]
 }

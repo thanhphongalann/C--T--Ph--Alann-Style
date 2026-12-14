@@ -7,8 +7,8 @@ import {
 import type { AccountPublicProfile } from '../shared/types.js';
 import type { AccountRecord } from './db/types.js';
 
-const AUTH_SECRET =
-  process.env.AUTH_SECRET?.trim() || 'alann-style-monopoly-dev-secret-2026';
+// Never sign deployed sessions with a shared, hard-coded development key.
+const AUTH_SECRET = process.env.AUTH_SECRET?.trim() || randomBytes(32);
 
 export function normalizeUsername(raw: string): string {
   return raw

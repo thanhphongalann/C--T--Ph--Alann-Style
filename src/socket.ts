@@ -12,7 +12,7 @@ export function getGameSocket(): GameSocket {
   if (!socketInstance) {
     socketInstance = io({
       autoConnect: true,
-      transports: ['websocket', 'polling'],
+      transports: ['websocket'],
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 800,

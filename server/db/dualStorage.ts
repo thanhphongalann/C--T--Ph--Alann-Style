@@ -429,12 +429,16 @@ export class DualStorage implements IDualStorage {
       ...account,
       username: account.username.toLowerCase(),
     };
-    this.memoryAccounts.set(normalized.username, structuredClone(normalized));
-    return this.runParallelWrite(
+    const result = await this.runParallelWrite(
       `saveAccount:${normalized.username}`,
       () => this.supabase.upsertAccount(normalized),
       () => this.mongodb.upsertAccount(normalized),
     );
+    const memoryOnly = !this.supabase.isConfigured() && !this.mongodb.isConfigured();
+    if (memoryOnly || result.supabaseOk || result.mongoOk) {
+      this.memoryAccounts.set(normalized.username, structuredClone(normalized));
+    }
+    return result;
   }
 
   public async getAccount(

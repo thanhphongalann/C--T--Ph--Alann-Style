@@ -15,6 +15,14 @@ import type {
 } from '@shared/types';
 import { CharacterAvatar } from './CharacterAvatar';
 
+async function fetchData<T>(path: string): Promise<T> {
+  const response = await fetch(path);
+  if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('API unavailable');
+  }
+  return response.json();
+}
+
 function formatSourceLabel(source: DbReadSource, fallbackUsed: boolean): string {
   if (source === 'supabase') return 'Supabase (Ưu tiên)';
   if (source === 'mongodb') {
@@ -39,16 +47,14 @@ export const DatabaseHistoryPanel: React.FC = () => {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [statusR, matchesR, leaderR] = await Promise.all([
-        fetch('/api/db/status').then((r) => r.json()),
-        fetch('/api/matches?limit=10').then((r) => r.json()),
-        fetch('/api/leaderboard?limit=10').then((r) => r.json()),
+      const [status, matches, leaderboard] = await Promise.allSettled([
+        fetchData<StorageStatusSummary>('/api/db/status'),
+        fetchData<DbQueryEnvelope<MatchHistoryRecord[]>>('/api/matches?limit=10'),
+        fetchData<DbQueryEnvelope<PlayerStatsRecord[]>>('/api/leaderboard?limit=10'),
       ]);
-      setDbStatus(statusR);
-      setMatchesRes(matchesR);
-      setLeaderRes(leaderR);
-    } catch {
-      // ignore offline fetch errors cleanly
+      setDbStatus(status.status === 'fulfilled' ? status.value : null);
+      setMatchesRes(matches.status === 'fulfilled' ? matches.value : null);
+      setLeaderRes(leaderboard.status === 'fulfilled' ? leaderboard.value : null);
     } finally {
       setLoading(false);
     }
@@ -59,6 +65,10 @@ export const DatabaseHistoryPanel: React.FC = () => {
       loadData();
     }
   }, [open, loadData]);
+
+  const emptyMessage = loading
+    ? 'Đang tải dữ liệu...'
+    : 'Không tải được dữ liệu từ máy chủ. Hãy kiểm tra kết nối rồi bấm làm mới.';
 
   return (
     <section className="lobby-spec-strip db-panel-strip">
@@ -182,7 +192,7 @@ export const DatabaseHistoryPanel: React.FC = () => {
                   </div>
                 </>
               ) : (
-                <p className="muted-empty">Đang kiểm tra kết nối cơ sở dữ liệu...</p>
+                <p className="muted-empty">{emptyMessage}</p>
               )}
             </div>
           )}
@@ -205,7 +215,9 @@ export const DatabaseHistoryPanel: React.FC = () => {
                 </div>
               )}
 
-              {!matchesRes || matchesRes.data.length === 0 ? (
+              {!matchesRes ? (
+                <p className="muted-empty">{emptyMessage}</p>
+              ) : matchesRes.data.length === 0 ? (
                 <p className="muted-empty">
                   Chưa có trận đấu nào được lưu. Kết thúc 1 ván để dữ liệu lưu song song vào Supabase &amp; MongoDB!
                 </p>
@@ -247,7 +259,9 @@ export const DatabaseHistoryPanel: React.FC = () => {
                 </div>
               )}
 
-              {!leaderRes || leaderRes.data.length === 0 ? (
+              {!leaderRes ? (
+                <p className="muted-empty">{emptyMessage}</p>
+              ) : leaderRes.data.length === 0 ? (
                 <p className="muted-empty">
                   Chưa có dữ liệu bảng xếp hạng người chơi.
                 </p>

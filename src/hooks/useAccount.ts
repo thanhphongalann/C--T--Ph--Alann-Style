@@ -38,7 +38,7 @@ export function useAccount() {
     })
       .then(async (res) => {
         if (!res.ok) {
-          localStorage.removeItem(AUTH_TOKEN_KEY);
+          if (res.status === 401) localStorage.removeItem(AUTH_TOKEN_KEY);
           return;
         }
         const data = (await res.json()) as {
