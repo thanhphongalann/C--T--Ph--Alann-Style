@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { BOARD_TILES } from '@shared/boardData';
 import { TRAVEL_TILE_STT } from '@shared/constants';
 import type { TileDefinition } from '@shared/types';
@@ -10,7 +10,6 @@ interface Props {
   size: { width: number; height: number; full: boolean };
   dragging: boolean;
   position: number;
-  animating: boolean;
   travel: boolean;
   eligible: number[] | null;
   pickLabels: Record<number, string>;
@@ -74,17 +73,15 @@ function projectLabels(camera: CameraState, size: Props['size']) {
 }
 
 export const BoardLabels = React.memo(function BoardLabels({
-  camera, size, dragging, position, animating, travel, eligible, pickLabels, onSelect,
+  camera, size, dragging, position, travel, eligible, pickLabels, onSelect,
 }: Props) {
   const { full } = size;
   const { anchors, lines, labelHeight, fontSize } = useMemo(
-    () => projectLabels(camera, size), [camera, size],
+    () => (full ? projectLabels(camera, size) : { anchors: [], lines: '', labelHeight: 0, fontSize: 12 }),
+    [camera, size, full],
   );
-  const focus = Math.floor((eligible?.length ? eligible[0] - 1 : position) / 10);
-  const [page, setPage] = useState(focus);
-  useEffect(() => {
-    if (!animating) setPage(focus);
-  }, [animating, focus, eligible]);
+
+  if (!full) return null;
 
   function label({ tile, amount: price }: typeof tiles[number]) {
     const amount = pickLabels[tile.stt] ?? price;
@@ -95,8 +92,7 @@ export const BoardLabels = React.memo(function BoardLabels({
         data-stt={tile.stt} aria-label={`Ô ${tile.stt}, ${tile.name} ${amount}`}
         aria-current={tile.index === position ? 'step' : undefined}
         disabled={target === false} onClick={() => onSelect(tile)}
-        style={full ? anchors[tile.index] : undefined}>
-        {!full && <small>{tile.stt}</small>}
+        style={anchors[tile.index]}>
         <span>{name}</span>
         {amount && <b className={tile.taxAmount ? 'tax' : undefined}>{amount}</b>}
       </button>
@@ -104,36 +100,13 @@ export const BoardLabels = React.memo(function BoardLabels({
   }
 
   return (
-    <>
-      <div className={`scene-labels${dragging ? ' is-moving' : ''}`}
-        style={{ '--row-height': labelHeight + 'px', fontSize } as React.CSSProperties}>
-        {full && (
-          <svg width="100%" height="100%" aria-hidden="true" fill="none" strokeLinecap="round">
-            <path d={lines} stroke="#16465c" strokeOpacity=".56" strokeWidth="3" />
-            <path d={lines} stroke="#fffdf3" strokeWidth="1.5" />
-          </svg>
-        )}
-        {full ? tiles.map(label) : tiles.map(({ tile, amount }) => (
-          <button key={tile.stt} type="button" className="scene-index"
-            aria-label={`Ô ${tile.stt}, ${tile.name} ${pickLabels[tile.stt] ?? amount}`}
-            disabled={travel ? tile.stt === TRAVEL_TILE_STT : !!eligible && !eligible.includes(tile.stt)}
-            data-highlight={tile.index === position || eligible?.includes(tile.stt)}
-            onClick={() => onSelect(tile)}
-            style={anchors[tile.index]}>{tile.stt}</button>
-        ))}
-      </div>
-      {!full && (
-        <section className="tile-directory" aria-label="Tên và giá các ô">
-          <div className="directory-nav">
-            {[0, 1, 2, 3].map(n => (
-              <button key={n} type="button" aria-pressed={page === n}
-                data-eligible={eligible?.some(stt => Math.floor((stt - 1) / 10) === n)}
-                onClick={() => setPage(n)}> {n * 10 + 1}–{n * 10 + 10} </button>
-            ))}
-          </div>
-          <div className="directory-rows">{tiles.slice(page * 10, page * 10 + 10).map(label)}</div>
-        </section>
-      )}
-    </>
+    <div className={`scene-labels${dragging ? ' is-moving' : ''}`}
+      style={{ '--row-height': labelHeight + 'px', fontSize } as React.CSSProperties}>
+      <svg width="100%" height="100%" aria-hidden="true" fill="none" strokeLinecap="round">
+        <path d={lines} stroke="#16465c" strokeOpacity=".56" strokeWidth="3" />
+        <path d={lines} stroke="#fffdf3" strokeWidth="1.5" />
+      </svg>
+      {tiles.map(label)}
+    </div>
   );
 });

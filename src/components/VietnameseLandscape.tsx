@@ -154,21 +154,21 @@ export const ViewportLandscapeBackdrop: React.FC<ViewportLandscapeBackdropProps>
 
         {/* Layer 4: Smooth Organic Rolling Golden Rice Hills on Left & Right */}
         <path
-          d="M-40 572 C115 538 245 590 368 666 C455 720 535 796 600 900 L-40 900 Z"
+          d="M-40 572 C105 538 220 590 332 666 C410 720 472 796 520 900 L-40 900 Z"
           fill="url(#riceSwellL)"
         />
         <path
-          d="M1640 562 C1485 534 1355 588 1232 666 C1145 720 1065 796 1000 900 L1640 900 Z"
+          d="M1640 562 C1495 534 1380 588 1268 666 C1190 720 1128 796 1080 900 L1640 900 Z"
           fill="url(#riceSwellR)"
         />
         {/* Soft Sunlit Golden Terrace Ribbons */}
         <g stroke="#fff8c9" strokeOpacity="0.55" strokeWidth="3.5" strokeLinecap="round" fill="none">
-          <path d="M-10 636 C115 612 238 648 345 712" />
-          <path d="M-10 704 C135 684 275 724 405 798" />
-          <path d="M-10 778 C155 764 315 804 475 884" />
-          <path d="M1610 630 C1485 608 1362 644 1255 708" />
-          <path d="M1610 700 C1465 680 1325 720 1195 794" />
-          <path d="M1610 776 C1445 760 1285 800 1125 882" />
+          <path d="M-10 636 C105 612 215 648 312 712" />
+          <path d="M-10 704 C122 684 248 724 365 798" />
+          <path d="M-10 778 C140 764 285 804 435 884" />
+          <path d="M1610 630 C1495 608 1385 644 1288 708" />
+          <path d="M1610 700 C1478 680 1352 720 1235 794" />
+          <path d="M1610 776 C1460 760 1315 800 1165 882" />
         </g>
 
         {/* Cute Puffy Cartoon Trees Dot the Hillside */}
@@ -359,13 +359,26 @@ export const BoardTerrainSkirt3D: React.FC = () => {
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Crystal turquoise ocean / lake surrounding the lush emerald island */}
-          <radialGradient id="cartoonOcean" cx="50%" cy="50%" r="58%">
-            <stop offset="0%" stopColor="#6be8f5" />
-            <stop offset="52%" stopColor="#2ec4df" />
-            <stop offset="86%" stopColor="#199ac2" />
-            <stop offset="100%" stopColor="#127ba6" />
+          {/* Crystal turquoise ocean / lake feathering seamlessly into horizon */}
+          <radialGradient id="cartoonOcean" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#6be8f5" stopOpacity="0.96" />
+            <stop offset="56%" stopColor="#2ec4df" stopOpacity="0.9" />
+            <stop offset="80%" stopColor="#1ca8cf" stopOpacity="0.52" />
+            <stop offset="93%" stopColor="#28b8d6" stopOpacity="0.14" />
+            <stop offset="100%" stopColor="#28b8d6" stopOpacity="0" />
           </radialGradient>
+
+          <clipPath id="islandShoreClip">
+            <path
+              d="M 380 280
+                 C 620 190, 1280 180, 1570 285
+                 C 1820 380, 1860 720, 1815 1040
+                 C 1780 1320, 1815 1600, 1550 1735
+                 C 1260 1885, 710 1865, 425 1720
+                 C 190 1600, 155 1290, 185 980
+                 C 210 700, 170 365, 380 280 Z"
+            />
+          </clipPath>
 
           {/* Soft sunny warm sand beach halo */}
           <radialGradient id="sandyShoal" cx="50%" cy="50%" r="50%">
@@ -396,11 +409,11 @@ export const BoardTerrainSkirt3D: React.FC = () => {
           </linearGradient>
         </defs>
 
-        {/* Full expanse crystal-clear cartoon turquoise sea/lake */}
-        <rect x="0" y="0" width="2000" height="2000" fill="url(#cartoonOcean)" />
+        {/* Soft circular lagoon halo — no square diamond edges */}
+        <circle cx="1000" cy="1000" r="990" fill="url(#cartoonOcean)" />
 
         {/* Soft animated water shimmer rings around the island */}
-        <ellipse cx="1000" cy="1000" rx="910" ry="880" stroke="#b8f8ff" strokeOpacity="0.45" strokeWidth="14" strokeDasharray="70 50" />
+        <ellipse cx="1000" cy="1000" rx="875" ry="845" stroke="#b8f8ff" strokeOpacity="0.32" strokeWidth="14" strokeDasharray="70 50" />
 
         {/* === ORGANIC SCULPTED EMERALD MAINLAND ISLAND (NO SQUARE FRAME!) === */}
         {/* Soft white-sand beach shoreline */}
@@ -468,6 +481,7 @@ export const BoardTerrainSkirt3D: React.FC = () => {
         />
 
         {/* === CRYSTAL WINDING CARTOON RIVER & SPARKLING LOTUS LAKES === */}
+        <g clipPath="url(#islandShoreClip)">
         <path
           d="M 140 240
              C 295 320, 355 430, 305 620
@@ -522,6 +536,7 @@ export const BoardTerrainSkirt3D: React.FC = () => {
         <g className="river-flow-lines" stroke="#ffffff" strokeOpacity="0.72" strokeWidth="5" strokeLinecap="round" strokeDasharray="36 48">
           <path d="M 165 255 C 305 330, 355 440, 305 620 C 245 840, 225 1120, 290 1355 C 360 1590, 560 1685, 840 1695 C 1120 1705, 1425 1660, 1620 1515" />
           <path d="M 800 325 C 950 358, 1145 365, 1345 345 C 1535 325, 1680 440, 1715 660" />
+        </g>
         </g>
 
         {/* Cute Wooden Bridges Spanning the Streams */}

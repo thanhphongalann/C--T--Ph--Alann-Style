@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Compass,
+  Layers,
   SlidersHorizontal,
   Focus,
   Minus,
@@ -183,6 +184,7 @@ export const Board3D: React.FC<Board3DProps> = ({
     setAutoFollow,
     wasDragRef,
     resetView,
+    toggle2D3D,
     rotateBy,
     zoomBy,
     focusTile,
@@ -269,6 +271,7 @@ export const Board3D: React.FC<Board3DProps> = ({
     <div
       className={[
         'board3d-wrapper',
+        size.full ? 'has-side-labels' : '',
         isSpotlightPick ? 'is-spotlight-pick' : '',
         travelTargetMode
           ? 'spotlight-travel'
@@ -555,7 +558,6 @@ export const Board3D: React.FC<Board3DProps> = ({
         size={size}
         dragging={isDragging}
         position={activeVisualPos ?? 0}
-        animating={anim.isAnimating}
         travel={travelTargetMode}
         eligible={festivalEligibleStts}
         pickLabels={pickLabels}
@@ -603,6 +605,15 @@ export const Board3D: React.FC<Board3DProps> = ({
           aria-label="Xoay phải 90 độ"
         >
           <RotateCw size={17} />
+        </button>
+        <button
+          type="button"
+          className={`cam-btn ${camera.tilt < 15 ? 'is-active' : ''}`}
+          onClick={toggle2D3D}
+          title={camera.tilt < 15 ? 'Chuyển góc 3D nghiêng' : 'Chuyển góc 2D phẳng'}
+          aria-label="Chuyển đổi 3D và 2D"
+        >
+          <Layers size={17} />
         </button>
         <button
           type="button"

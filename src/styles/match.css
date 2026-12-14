@@ -671,22 +671,24 @@
 .match-stage .tile3d { --tile-z: 14px; }
 .match-stage .tile3d.is-elevated { --tile-z: 18px; }
 .match-stage .tile3d.is-physical-corner { --tile-z: 22px; }
-.match-stage .tile3d-body, .match-stage .tile3d-top-meta,
-.match-stage .tile3d-band span, .match-stage .tile3d:not(.is-owned) .tile3d-level-pips { display: none; }
-.match-stage .tile3d-band { height: 12px; }
-.match-stage .tile3d-art-stage {
+.match-stage .has-side-labels .tile3d-body,
+.match-stage .has-side-labels .tile3d-top-meta,
+.match-stage .has-side-labels .tile3d-band span,
+.match-stage .has-side-labels .tile3d:not(.is-owned) .tile3d-level-pips { display: none; }
+.match-stage .has-side-labels .tile3d-band { height: 12px; }
+.match-stage .has-side-labels .tile3d-art-stage {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
 }
-.match-stage .tile3d-art-stage:not(.is-replaced-by-3d)::before {
+.match-stage .has-side-labels .tile3d-art-stage:not(.is-replaced-by-3d)::before {
   content: "";
   position: absolute;
   width: 72%;
   height: 54%;
   background: radial-gradient(ellipse, #19496769, transparent 70%);
 }
-.match-stage .tile3d-art-stage img {
+.match-stage .has-side-labels .tile3d-art-stage img {
   position: absolute;
   left: 50%;
   bottom: 36%;

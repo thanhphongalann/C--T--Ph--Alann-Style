@@ -66,16 +66,19 @@ export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | nu
   const manual = useRef(false);
   const minZoom = useRef(MIN_ZOOM);
 
-  // Quarter turns keep the same footprint. The side margins are reserved for
-  // screen-space labels. Narrow screens put the labels below the scene instead.
+  // Quarter turns keep the same footprint. PC & landscape reserve side margins
+  // for callout labels; portrait phones use PC's full 3D isometric tilt directly.
   const overview = useCallback((yaw: number): CameraState => {
     const el = containerRef.current;
     const width = el?.clientWidth ?? 0;
     const height = el?.clientHeight ?? 0;
-    const margin = hasRoomForLabels(el) ? clamp(width * 0.16, 130, 175) : 12;
+    const full = hasRoomForLabels(el);
+    const margin = full ? clamp(width * 0.16, 130, 175) : 2;
     const available = Math.max(1, width - margin * 2);
     const diagonal = BOARD_PIXEL_SIZE * Math.SQRT2;
-    const tilt = Math.acos(clamp((height - 32) / available, 0.52, 0.73));
+    const tilt = full
+      ? Math.acos(clamp((height - 32) / available, 0.52, 0.73))
+      : (46 * Math.PI) / 180;
     const zoom = clamp(Math.min(available / diagonal,
       (height - 8) / (diagonal * Math.cos(tilt) + 78 * Math.sin(tilt))), MIN_ZOOM, 1.25);
     // Shift the projected near and far corners equally around the screen centre.
@@ -133,6 +136,11 @@ export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | nu
     manual.current = false;
     commit(overview(latest.current.yaw + delta));
   };
+  const toggle2D3D = useCallback(() => {
+    const prev = latest.current;
+    const nextTilt = prev.tilt < 15 ? overview(prev.yaw).tilt : 0;
+    commit({ ...prev, tilt: nextTilt });
+  }, [commit, overview]);
   const zoomBy = useCallback((factor: number) => {
     setAutoFollow(false);
     const prev = latest.current;
@@ -233,7 +241,7 @@ export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | nu
 
   return {
     camera, size, isDragging, autoFollow, setAutoFollow, wasDragRef,
-    resetView, rotateBy, zoomBy, focusTile,
+    resetView, toggle2D3D, rotateBy, zoomBy, focusTile,
     handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp,
       onPointerLeave: onPointerUp },
   };
