@@ -6,7 +6,13 @@
   "regions": ["sin1"],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/",
+      "has": [{ "type": "host", "value": "cophongphualann.vercel.app" }],
+      "destination": "https://cophongphu.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/:path+",
       "has": [{ "type": "host", "value": "cophongphualann.vercel.app" }],
       "destination": "https://cophongphu.vercel.app/:path*",
       "permanent": false
