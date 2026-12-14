@@ -1,27 +1,24 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BOARD_TILES } from '@shared/boardData';
 
 export interface CameraState {
   panX: number;
   panY: number;
   zoom: number;
-  tilt: number; // rotateX degrees (0 = top-down 2D, 50 = isometric 3D)
-  yaw: number; // rotateZ degrees (38 = diamond isometric facing STT #1)
-}
-
-export interface UseBoardCameraOptions {
-  virtualLandscape?: boolean;
+  tilt: number;
+  yaw: number;
 }
 
 const BOARD_PIXEL_SIZE = 912; // 96 + 9*80 + 96
-const MIN_ZOOM = 0.34;
+export const PERSPECTIVE = 4500;
+const MIN_ZOOM = 0.12;
 const MAX_ZOOM = 1.85;
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
 }
 
-function getTileLocalCenter(tileIndex: number): { x: number; y: number } {
+export function getTileLocalCenter(tileIndex: number): { x: number; y: number } {
   const tile = BOARD_TILES[tileIndex];
   if (!tile) return { x: 0, y: 0 };
   const cellCenter = (idx: number) => {
@@ -34,328 +31,210 @@ function getTileLocalCenter(tileIndex: number): { x: number; y: number } {
   return { x: cx, y: cy };
 }
 
-export function useBoardCamera(
-  containerRef: React.RefObject<HTMLDivElement | null>,
-  options?: UseBoardCameraOptions,
-) {
-  const virtualLandscape = Boolean(options?.virtualLandscape);
-  const virtualLandscapeRef = useRef(virtualLandscape);
-  virtualLandscapeRef.current = virtualLandscape;
+function paintCamera(el: HTMLElement | null, camera: CameraState) {
+  const style = el?.style;
+  style?.setProperty('--cam-x', camera.panX + 'px');
+  style?.setProperty('--cam-y', camera.panY + 'px');
+  style?.setProperty('--cam-zoom', String(camera.zoom));
+}
 
+interface Point { x: number; y: number }
+interface Gesture extends Point {
+  distance: number;
+  camera: CameraState;
+}
+
+// Test the complete board area, before the compact directory takes any space.
+function hasRoomForLabels(viewport: HTMLElement | null) {
+  const area = viewport?.parentElement;
+  return !!area && area.clientWidth >= 630 && area.clientHeight >= 306;
+}
+
+export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | null>) {
   const [camera, setCamera] = useState<CameraState>({
-    panX: 0,
-    panY: 0,
-    zoom: 0.65,
-    tilt: 50,
-    yaw: 38,
+    panX: 0, panY: 0, zoom: 0.65, tilt: 50, yaw: 45,
   });
+  const [size, setSize] = useState({ width: 0, height: 0, full: false });
   const [isDragging, setIsDragging] = useState(false);
-  const [autoFollow, setAutoFollow] = useState(true);
-
-  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
-  const gestureRef = useRef<{
-    startPanX: number;
-    startPanY: number;
-    startZoom: number;
-    startX: number;
-    startY: number;
-    startDist: number;
-    moved: boolean;
-  } | null>(null);
+  const [autoFollow, setAutoFollow] = useState(false);
   const wasDragRef = useRef(false);
+  const pointers = useRef(new Map<number, Point>());
+  const origin = useRef({ x: 0, y: 0 });
+  const gesture = useRef<Gesture | null>(null);
+  const frame = useRef(0);
+  const latest = useRef(camera);
+  const manual = useRef(false);
+  const minZoom = useRef(MIN_ZOOM);
 
-  const computeFitZoom = useCallback(
-    (tiltDeg: number, yawDeg: number) => {
-      const el = containerRef.current;
-      if (!el) return 0.62;
-      // clientWidth/clientHeight remain accurate even inside a 90deg CSS-rotated virtual landscape container!
-      const w = el.clientWidth || window.innerWidth;
-      const h = el.clientHeight || window.innerHeight;
-      const isMobileLandscape = w > h && h <= 540;
-      const isPortraitPhone = w < 768 && h >= w;
-
-      const radYaw = (yawDeg * Math.PI) / 180;
-      const radTilt = (tiltDeg * Math.PI) / 180;
-      const projectedW =
-        BOARD_PIXEL_SIZE * (Math.abs(Math.cos(radYaw)) + Math.abs(Math.sin(radYaw)));
-      const projectedH =
-        BOARD_PIXEL_SIZE *
-        (Math.abs(Math.sin(radYaw)) + Math.abs(Math.cos(radYaw))) *
-        Math.max(0.45, Math.cos(radTilt));
-
-      const padX = isMobileLandscape ? 22 : isPortraitPhone ? 12 : 56;
-      const padY = isMobileLandscape ? 14 : isPortraitPhone ? 24 : 64;
-      const scaleX = Math.max(0.2, (w - padX) / projectedW);
-      const scaleY = Math.max(0.2, (h - padY) / projectedH);
-      const base = Math.min(scaleX, scaleY);
-
-      if (isMobileLandscape) {
-        // Fill widescreen mobile cleanly so every province name & price is large & readable!
-        return clamp(base * 1.18, 0.48, 1.25);
-      }
-      if (isPortraitPhone) {
-        // Never shrink tiles into unreadable dust on portrait phones — allow crisp zoomed framing + 1-finger pan
-        return clamp(Math.max(base * 1.24, 0.45), 0.44, 1.2);
-      }
-      return clamp(base * 0.96, MIN_ZOOM, 1.2);
-    },
-    [containerRef],
-  );
-
-  // Fit board automatically on mount, resize, orientation change, or virtual-landscape toggle
-  useEffect(() => {
+  // Quarter turns keep the same footprint. The side margins are reserved for
+  // screen-space labels. Narrow screens put the labels below the scene instead.
+  const overview = useCallback((yaw: number): CameraState => {
     const el = containerRef.current;
+    const width = el?.clientWidth ?? 0;
+    const height = el?.clientHeight ?? 0;
+    const margin = hasRoomForLabels(el) ? clamp(width * 0.16, 130, 175) : 12;
+    const available = Math.max(1, width - margin * 2);
+    const diagonal = BOARD_PIXEL_SIZE * Math.SQRT2;
+    const tilt = Math.acos(clamp((height - 32) / available, 0.52, 0.73));
+    const zoom = clamp(Math.min(available / diagonal,
+      (height - 8) / (diagonal * Math.cos(tilt) + 78 * Math.sin(tilt))), MIN_ZOOM, 1.25);
+    // Shift the projected near and far corners equally around the screen centre.
+    const half = zoom * diagonal / 2;
+    const panY = zoom * 14 - half * Math.cos(tilt) * half * Math.sin(tilt) / PERSPECTIVE;
+    return { panX: 0, panY, zoom, yaw, tilt: tilt * 180 / Math.PI };
+  }, [containerRef]);
+
+  const commit = useCallback((next: CameraState) => {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+    latest.current = next;
+    // A pinch can end at the original zoom. Restore imperatively changed CSS
+    // even if React sees no change from the previous committed values.
+    paintCamera(containerRef.current, next);
+    setCamera(next);
+  }, [containerRef]);
+
+  const resetView = useCallback((yaw = 45) => {
+    manual.current = false;
+    setAutoFollow(false);
+    commit(overview(yaw));
+  }, [overview, commit]);
+
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
     const fit = () => {
-      setCamera((prev) => ({
-        ...prev,
-        panX: 0,
-        panY: 0,
-        zoom: computeFitZoom(prev.tilt, prev.yaw),
-      }));
+      const width = el.clientWidth;
+      const height = el.clientHeight;
+      if (!width || !height) return;
+      setSize({ width, height, full: hasRoomForLabels(el) });
+      pointers.current.clear();
+      gesture.current = null;
+      setIsDragging(false);
+      manual.current = false;
+      setAutoFollow(false);
+      const home = overview(latest.current.yaw);
+      minZoom.current = home.zoom;
+      commit(home);
     };
-    const raf = requestAnimationFrame(fit);
-    window.addEventListener('resize', fit);
-    window.addEventListener('orientationchange', fit);
-
-    let ro: ResizeObserver | null = null;
-    if (el && typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(fit);
-      ro.observe(el);
-    }
-
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    if (el.parentElement) observer.observe(el.parentElement);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', fit);
-      window.removeEventListener('orientationchange', fit);
-      ro?.disconnect();
+      observer.disconnect();
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
     };
-  }, [computeFitZoom, containerRef, virtualLandscape]);
+  }, [commit, containerRef, overview]);
 
-  const resetView = useCallback(
-    (preset: 'iso' | 'top' = 'iso') => {
-      const tilt = preset === 'iso' ? 50 : 0;
-      const yaw = preset === 'iso' ? 38 : 0;
-      setCamera({
-        panX: 0,
-        panY: 0,
-        zoom: computeFitZoom(tilt, yaw),
-        tilt,
-        yaw,
-      });
-    },
-    [computeFitZoom],
-  );
-
-  const toggle2D3D = useCallback(() => {
-    setCamera((prev) => {
-      const toTop = prev.tilt > 15;
-      const tilt = toTop ? 0 : 50;
-      const yaw = toTop ? 0 : 38;
-      return {
-        ...prev,
-        panX: 0,
-        panY: 0,
-        tilt,
-        yaw,
-        zoom: computeFitZoom(tilt, yaw),
-      };
-    });
-  }, [computeFitZoom]);
-
-  const rotateBy = useCallback((deltaDeg: number) => {
-    setCamera((prev) => ({
-      ...prev,
-      yaw: prev.yaw + deltaDeg,
-    }));
-  }, []);
-
+  const rotateBy = (delta: 90 | -90) => {
+    setAutoFollow(false);
+    manual.current = false;
+    commit(overview(latest.current.yaw + delta));
+  };
   const zoomBy = useCallback((factor: number) => {
-    setCamera((prev) => ({
-      ...prev,
-      zoom: clamp(prev.zoom * factor, MIN_ZOOM, MAX_ZOOM),
-    }));
-  }, []);
+    setAutoFollow(false);
+    const prev = latest.current;
+    const home = overview(prev.yaw);
+    const zoom = Math.min(MAX_ZOOM, prev.zoom * factor);
+    manual.current = zoom > home.zoom;
+    commit(manual.current ? { ...prev, zoom } : home);
+  }, [commit, overview]);
 
-  const focusTile = useCallback(
-    (tileIndex: number) => {
-      const local = getTileLocalCenter(tileIndex);
-      const el = containerRef.current;
-      const w = el?.clientWidth ?? window.innerWidth;
-      const h = el?.clientHeight ?? window.innerHeight;
-      const isCompact = h <= 540 || w < 768;
+  const focusTile = useCallback((index: number) => {
+    if (pointers.current.size) return;
+    const local = getTileLocalCenter(index);
+    const prev = latest.current;
+    const yaw = prev.yaw * Math.PI / 180;
+    const x = local.x * Math.cos(yaw) - local.y * Math.sin(yaw);
+    const y = local.x * Math.sin(yaw) + local.y * Math.cos(yaw);
+    const zoom = Math.max(prev.zoom, 0.8);
+    manual.current = true;
+    commit({ ...prev, zoom, panX: -x * zoom, panY: -y * zoom * Math.cos(prev.tilt * Math.PI / 180) });
+  }, [commit]);
 
-      setCamera((prev) => {
-        const radYaw = (prev.yaw * Math.PI) / 180;
-        const radTilt = (prev.tilt * Math.PI) / 180;
-        const rx = local.x * Math.cos(radYaw) - local.y * Math.sin(radYaw);
-        const ry =
-          (local.x * Math.sin(radYaw) + local.y * Math.cos(radYaw)) *
-          Math.cos(radTilt);
-        const targetZoom = Math.max(prev.zoom, isCompact ? 0.76 : 0.74);
-        const maxPan = 440 * targetZoom;
-        return {
-          ...prev,
-          zoom: clamp(targetZoom, MIN_ZOOM, MAX_ZOOM),
-          panX: clamp(-rx * targetZoom * 0.65, -maxPan, maxPan),
-          panY: clamp(-ry * targetZoom * 0.65, -maxPan, maxPan),
-        };
-      });
-    },
-    [containerRef],
-  );
-
-  const mapDelta = (screenDx: number, screenDy: number) => {
-    // When container is CSS-rotated +90deg clockwise (virtual landscape), map screen drag axes -> local axes
-    if (virtualLandscapeRef.current) {
-      return { dx: screenDy, dy: -screenDx };
-    }
-    return { dx: screenDx, dy: screenDy };
+  const readGesture = (): Gesture => {
+    const [a, b = a] = pointers.current.values();
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+      distance: Math.hypot(a.x - b.x, a.y - b.y), camera: latest.current };
   };
 
-  const onPointerDown = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (e.button === 2) return;
-      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      wasDragRef.current = false;
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || pointers.current.size >= 2) return;
+    const bounds = e.currentTarget.getBoundingClientRect();
+    const center = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+    origin.current = center;
+    pointers.current.set(e.pointerId, { x: e.clientX - center.x, y: e.clientY - center.y });
+    gesture.current = readGesture();
+    wasDragRef.current = pointers.current.size === 2;
+    if (wasDragRef.current) {
+      setAutoFollow(false);
+      setIsDragging(true);
+    }
+  };
 
-      const pts = Array.from(pointersRef.current.values());
-      if (pts.length === 1) {
-        gestureRef.current = {
-          startPanX: camera.panX,
-          startPanY: camera.panY,
-          startZoom: camera.zoom,
-          startX: pts[0].x,
-          startY: pts[0].y,
-          startDist: 0,
-          moved: false,
-        };
-      } else if (pts.length === 2) {
-        try {
-          (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
-        } catch {
-          // ignore if pointer already ended
-        }
-        const dx = pts[0].x - pts[1].x;
-        const dy = pts[0].y - pts[1].y;
-        gestureRef.current = {
-          startPanX: camera.panX,
-          startPanY: camera.panY,
-          startZoom: camera.zoom,
-          startX: (pts[0].x + pts[1].x) / 2,
-          startY: (pts[0].y + pts[1].y) / 2,
-          startDist: Math.hypot(dx, dy) || 1,
-          moved: true,
-        };
-        setIsDragging(true);
-      }
-    },
-    [camera.panX, camera.panY, camera.zoom],
-  );
-
-  const onPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pointersRef.current.has(e.pointerId)) return;
-    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    const g = gestureRef.current;
-    if (!g) return;
-
-    const pts = Array.from(pointersRef.current.values());
-    if (pts.length === 1) {
-      const rawDx = pts[0].x - g.startX;
-      const rawDy = pts[0].y - g.startY;
-      if (!g.moved && Math.hypot(rawDx, rawDy) > 8) {
-        g.moved = true;
-        wasDragRef.current = true;
-        setIsDragging(true);
-        try {
-          (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
-        } catch {
-          // ignore
-        }
-      }
-      if (g.moved) {
-        const { dx, dy } = mapDelta(rawDx, rawDy);
-        const maxPan = 560 * g.startZoom + 140;
-        setCamera((prev) => ({
-          ...prev,
-          panX: clamp(g.startPanX + dx, -maxPan, maxPan),
-          panY: clamp(g.startPanY + dy, -maxPan, maxPan),
-        }));
-      }
-    } else if (pts.length >= 2) {
-      const cx = (pts[0].x + pts[1].x) / 2;
-      const cy = (pts[0].y + pts[1].y) / 2;
-      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      const nextZoom = clamp(
-        g.startZoom * (dist / (g.startDist || 1)),
-        MIN_ZOOM,
-        MAX_ZOOM,
-      );
-      const { dx, dy } = mapDelta(cx - g.startX, cy - g.startY);
-      const maxPan = 560 * nextZoom + 140;
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = gesture.current;
+    if (!start || !pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX - origin.current.x, y: e.clientY - origin.current.y });
+    const point = readGesture();
+    if (!wasDragRef.current && Math.hypot(point.x - start.x, point.y - start.y) < 8) return;
+    // A single swipe cannot move the whole board while it already fits.
+    if (!manual.current && !start.distance) {
       wasDragRef.current = true;
-      setCamera((prev) => ({
-        ...prev,
-        zoom: nextZoom,
-        panX: clamp(g.startPanX + dx, -maxPan, maxPan),
-        panY: clamp(g.startPanY + dy, -maxPan, maxPan),
-      }));
+      return;
     }
-  }, []);
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId);
+    if (!wasDragRef.current) {
+      wasDragRef.current = true;
+      setIsDragging(true);
+      setAutoFollow(false);
+    }
+    manual.current = true;
+    const prev = start.camera;
+    const zoom = start.distance ? clamp(prev.zoom * point.distance / start.distance, minZoom.current, MAX_ZOOM) : prev.zoom;
+    const limit = BOARD_PIXEL_SIZE * zoom * 0.64;
+    const vertical = limit * Math.cos(prev.tilt * Math.PI / 180);
+    latest.current = {
+      ...prev, zoom,
+      panX: clamp(point.x - (start.x - prev.panX) * zoom / prev.zoom, -limit, limit),
+      panY: clamp(point.y - (start.y - prev.panY) * zoom / prev.zoom, -vertical, vertical),
+    };
+    // Only update the transform during a drag, keeping the 40 tile trees intact.
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      paintCamera(containerRef.current, latest.current);
+    });
+  };
 
-  const onPointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    pointersRef.current.delete(e.pointerId);
-    if (pointersRef.current.size === 0) {
-      gestureRef.current = null;
+  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!pointers.current.delete(e.pointerId)) return;
+    gesture.current = pointers.current.size ? readGesture() : null;
+    if (!gesture.current && wasDragRef.current) {
+      const home = overview(latest.current.yaw);
+      manual.current = latest.current.zoom > home.zoom;
+      commit(manual.current ? latest.current : home);
       setIsDragging(false);
-    } else if (pointersRef.current.size === 1) {
-      const [remaining] = Array.from(pointersRef.current.values());
-      setCamera((prev) => {
-        gestureRef.current = {
-          startPanX: prev.panX,
-          startPanY: prev.panY,
-          startZoom: prev.zoom,
-          startX: remaining.x,
-          startY: remaining.y,
-          startDist: 0,
-          moved: true,
-        };
-        return prev;
-      });
     }
-  }, []);
+  };
 
-  // Attach non-passive wheel listener for smooth desktop zoom without page scroll warnings
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const handleWheel = (e: WheelEvent) => {
+    const wheel = (e: WheelEvent) => {
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.1 : 0.91;
-      setCamera((prev) => ({
-        ...prev,
-        zoom: clamp(prev.zoom * factor, MIN_ZOOM, MAX_ZOOM),
-      }));
+      zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1);
     };
-    el.addEventListener('wheel', handleWheel, { passive: false });
-    return () => el.removeEventListener('wheel', handleWheel);
-  }, [containerRef]);
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
+  }, [containerRef, zoomBy]);
 
   return {
-    camera,
-    isDragging,
-    autoFollow,
-    setAutoFollow,
-    wasDragRef,
-    resetView,
-    toggle2D3D,
-    rotateBy,
-    zoomBy,
-    focusTile,
-    handlers: {
-      onPointerDown,
-      onPointerMove,
-      onPointerUp,
-      onPointerCancel: onPointerUp,
-    },
+    camera, size, isDragging, autoFollow, setAutoFollow, wasDragRef,
+    resetView, rotateBy, zoomBy, focusTile,
+    handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp,
+      onPointerLeave: onPointerUp },
   };
 }

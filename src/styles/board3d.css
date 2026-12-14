@@ -340,12 +340,12 @@
   background: linear-gradient(150deg, #fff7ed 0%, #fdba74 100%);
 }
 
-/* Keep owned tiles crisp cream-marble (roof color & owner wax seal identify owner instead of painting the whole tile!) */
+/* Subtle owner-colored rim framing owned lots while keeping crisp center contrast */
 .tile3d.is-owned .tile3d-top {
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -2px 4px rgba(102, 152, 184, 0.24),
-    0 4px 10px rgba(15, 38, 64, 0.22);
+    inset 0 0 0 2px color-mix(in srgb, var(--owner-color) 72%, #ffffff),
+    0 4px 12px color-mix(in srgb, var(--owner-color) 32%, rgba(15, 38, 64, 0.25));
 }
 
 .owner-flag-dot {
@@ -588,7 +588,7 @@
 .tile3d-monument-anchor {
   position: absolute;
   left: 50%;
-  top: 46%;
+  top: 50%;
   width: 0;
   height: 0;
   z-index: 5;
@@ -597,12 +597,12 @@
 }
 
 .tile3d-monument-anchor.is-corner-or-island {
-  top: 48%;
+  top: 50%;
 }
 
 .diorama3d-rise-wrap {
   --dio-size: 62px;
-  --dio-lift: 2px;
+  --dio-lift: 7px;
   position: relative;
   width: 0;
   height: 0;
@@ -615,7 +615,7 @@
     transform: translateZ(-4px) scale3d(0.22, 0.22, 0.1);
   }
   62% {
-    transform: translateZ(7px) scale3d(1.12, 1.12, 1.15);
+    transform: translateZ(9px) scale3d(1.12, 1.12, 1.15);
   }
   100% {
     transform: translateZ(0px) scale3d(1, 1, 1);
@@ -623,23 +623,23 @@
 }
 
 .diorama3d-rise-wrap.dio-lv-1 {
-  --dio-size: 62px;
-  --dio-lift: 2px;
+  --dio-size: 60px;
+  --dio-lift: 9px;
 }
 
 .diorama3d-rise-wrap.dio-lv-2 {
-  --dio-size: 72px;
-  --dio-lift: 3px;
+  --dio-size: 70px;
+  --dio-lift: 10px;
 }
 
 .diorama3d-rise-wrap.dio-lv-3 {
-  --dio-size: 82px;
-  --dio-lift: 4px;
+  --dio-size: 78px;
+  --dio-lift: 11px;
 }
 
 .diorama3d-rise-wrap.dio-lv-4 {
-  --dio-size: 90px;
-  --dio-lift: 6px;
+  --dio-size: 86px;
+  --dio-lift: 13px;
 }
 
 .diorama3d-rise-wrap.dio-corner {
@@ -655,55 +655,109 @@
 }
 
 .diorama3d-rise-wrap.dio-island-owned {
-  --dio-size: 76px;
-  --dio-lift: 5px;
+  --dio-size: 74px;
+  --dio-lift: 10px;
 }
 
 .diorama3d-ground-shadow {
   position: absolute;
-  left: -28px;
-  top: -15px;
-  width: 56px;
-  height: 30px;
+  left: -30px;
+  top: -16px;
+  width: 60px;
+  height: 32px;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(16, 48, 72, 0.34) 25%,
-    rgba(16, 48, 72, 0.1) 62%,
+    color-mix(in srgb, var(--owner-color) 42%, rgba(16, 48, 72, 0.32)) 25%,
+    color-mix(in srgb, var(--owner-color) 18%, transparent) 62%,
     transparent 82%
   );
   transform: translateZ(1px);
 }
 
 .dio-lv-4 .diorama3d-ground-shadow {
-  left: -36px;
-  top: -20px;
-  width: 72px;
-  height: 40px;
+  left: -38px;
+  top: -21px;
+  width: 76px;
+  height: 42px;
   background: radial-gradient(
     ellipse at center,
-    rgba(250, 204, 21, 0.72) 22%,
-    rgba(245, 158, 11, 0.34) 56%,
-    transparent 78%
+    color-mix(in srgb, var(--owner-color) 76%, #fde047) 24%,
+    color-mix(in srgb, var(--owner-color) 42%, transparent) 58%,
+    transparent 80%
   );
-  box-shadow: 0 0 22px rgba(250, 204, 21, 0.65);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--owner-color) 72%, transparent);
 }
 
 .dio-island-owned .diorama3d-ground-shadow {
-  left: -32px;
+  left: -34px;
   top: -18px;
-  width: 64px;
+  width: 68px;
   height: 36px;
   background: radial-gradient(
     ellipse at center,
-    color-mix(in srgb, var(--owner-color) 55%, rgba(16, 48, 72, 0.25)) 25%,
+    color-mix(in srgb, var(--owner-color) 62%, rgba(16, 48, 72, 0.28)) 25%,
     transparent 78%
   );
+}
+
+/* Real 3D Extruded Owner-Colored Pedestal Stage Under Built Houses, Landmarks & Islands */
+.diorama3d-plinth-3d {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.plinth3d-wall,
+.plinth3d-cap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 54px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.plinth3d-wall {
+  transform: translate(-50%, -50%) translateZ(2px);
+  background: color-mix(in srgb, var(--owner-color) 54%, #091829);
+  border: 2px solid color-mix(in srgb, var(--owner-color) 84%, #ffffff);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--owner-color) 68%, transparent);
+}
+
+.plinth3d-cap {
+  width: 50px;
+  height: 31px;
+  transform: translate(-50%, -50%) translateZ(7px);
+  background: radial-gradient(
+    circle at 38% 34%,
+    color-mix(in srgb, var(--owner-color) 36%, #ffffff) 0%,
+    var(--owner-color) 70%,
+    color-mix(in srgb, var(--owner-color) 65%, #091829) 100%
+  );
+  border: 2px solid #ffffff;
+}
+
+.dio-lv-4 .plinth3d-wall {
+  width: 66px;
+  height: 42px;
+  transform: translate(-50%, -50%) translateZ(3px);
+  border-color: #fde047;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--owner-color) 85%, #fde047);
+}
+
+.dio-lv-4 .plinth3d-cap {
+  width: 62px;
+  height: 39px;
+  transform: translate(-50%, -50%) translateZ(10px);
+  border: 2.5px solid #fef08a;
 }
 
 .diorama3d-standee {
   position: absolute;
-  bottom: -4px;
+  bottom: 0;
   left: 0;
   transform-origin: bottom center;
   transform:
@@ -717,11 +771,40 @@
   pointer-events: none;
 }
 
+.diorama3d-owner-flag {
+  position: absolute;
+  top: -4px;
+  right: 6px;
+  width: 2.5px;
+  height: 18px;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(8, 22, 38, 0.55);
+  z-index: 4;
+}
+
+.diorama3d-owner-flag::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 2.5px;
+  width: 13px;
+  height: 9px;
+  background: var(--owner-color);
+  border: 1px solid #ffffff;
+  border-left: 0;
+  clip-path: polygon(0 0, 100% 35%, 0 100%);
+}
+
 .diorama3d-sprite {
   width: var(--dio-size);
   height: var(--dio-size);
   object-fit: contain;
   display: block;
+}
+
+.tile3d.is-owned .diorama3d-sprite {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--owner-color) 75%, transparent));
 }
 
 .dio-lv-4 .diorama3d-sprite {
@@ -739,7 +822,8 @@
 }
 
 .diorama3d-badge {
-  margin-top: -6px;
+  margin-top: -3px;
+  transform: translateY(3px);
   padding: 1.5px 7px;
   border-radius: 99px;
   background: rgba(15, 38, 64, 0.92);
@@ -754,16 +838,26 @@
   box-shadow: 0 3px 8px rgba(14, 34, 58, 0.35);
 }
 
+.diorama3d-badge.is-house-owner-badge,
+.diorama3d-badge.is-owner-pill {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--owner-color) 88%, #ffffff) 0%,
+    color-mix(in srgb, var(--owner-color) 72%, #091525) 100%
+  );
+  border-color: #ffffff;
+}
+
 .dio-lv-4 .diorama3d-badge {
-  background: linear-gradient(180deg, #f59e0b 0%, #c2410c 100%);
-  border-color: #fef08a;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--owner-color) 90%, #fde047) 0%,
+    color-mix(in srgb, var(--owner-color) 75%, #091525) 100%
+  );
+  border-color: #fde047;
   color: #ffffff;
   font-size: 8.5px;
   max-width: 94px;
-}
-
-.diorama3d-badge.is-owner-pill {
-  border-color: var(--owner-color);
 }
 
 /* =====================================================
@@ -995,26 +1089,36 @@
 }
 
 .die3d-shadow.bounce-odd {
-  animation: dieShadowArcOdd 0.92s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+  animation: dieShadowArcOdd 4.92s linear forwards;
 }
 
 .die3d-shadow.bounce-even {
-  animation: dieShadowArcEven 0.92s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+  animation: dieShadowArcEven 4.92s linear forwards;
 }
 
 @keyframes dieShadowArcOdd {
-  0% { transform: translateZ(1px) scale(1); opacity: 0.7; }
-  32% { transform: translateZ(1px) scale(0.42); opacity: 0.22; }
-  66% { transform: translateZ(1px) scale(0.95); opacity: 0.65; }
-  82% { transform: translateZ(1px) scale(0.7); opacity: 0.4; }
+  0% { transform: translateZ(1px) scale(1); opacity: 0.7; animation-timing-function: ease-out; }
+  14% { transform: translateZ(1px) scale(0.38); opacity: 0.2; animation-timing-function: ease-in; }
+  28% { transform: translateZ(1px) scale(0.96); opacity: 0.68; animation-timing-function: ease-out; }
+  42% { transform: translateZ(1px) scale(0.54); opacity: 0.32; animation-timing-function: ease-in; }
+  56% { transform: translateZ(1px) scale(0.96); opacity: 0.68; animation-timing-function: ease-out; }
+  68% { transform: translateZ(1px) scale(0.68); opacity: 0.42; animation-timing-function: ease-in; }
+  80% { transform: translateZ(1px) scale(0.98); opacity: 0.7; animation-timing-function: ease-out; }
+  88% { transform: translateZ(1px) scale(0.82); opacity: 0.52; animation-timing-function: ease-in; }
+  95% { transform: translateZ(1px) scale(1); opacity: 0.7; }
   100% { transform: translateZ(1px) scale(1); opacity: 0.7; }
 }
 
 @keyframes dieShadowArcEven {
-  0% { transform: translateZ(1px) scale(1); opacity: 0.7; }
-  32% { transform: translateZ(1px) scale(0.42); opacity: 0.22; }
-  66% { transform: translateZ(1px) scale(0.95); opacity: 0.65; }
-  82% { transform: translateZ(1px) scale(0.7); opacity: 0.4; }
+  0% { transform: translateZ(1px) scale(1); opacity: 0.7; animation-timing-function: ease-out; }
+  14% { transform: translateZ(1px) scale(0.38); opacity: 0.2; animation-timing-function: ease-in; }
+  28% { transform: translateZ(1px) scale(0.96); opacity: 0.68; animation-timing-function: ease-out; }
+  42% { transform: translateZ(1px) scale(0.54); opacity: 0.32; animation-timing-function: ease-in; }
+  56% { transform: translateZ(1px) scale(0.96); opacity: 0.68; animation-timing-function: ease-out; }
+  68% { transform: translateZ(1px) scale(0.68); opacity: 0.42; animation-timing-function: ease-in; }
+  80% { transform: translateZ(1px) scale(0.98); opacity: 0.7; animation-timing-function: ease-out; }
+  88% { transform: translateZ(1px) scale(0.82); opacity: 0.52; animation-timing-function: ease-in; }
+  95% { transform: translateZ(1px) scale(1); opacity: 0.7; }
   100% { transform: translateZ(1px) scale(1); opacity: 0.7; }
 }
 
@@ -1026,11 +1130,11 @@
 }
 
 .die3d-arc.bounce-odd {
-  animation: dieAerialArcOdd 0.92s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+  animation: dieAerialArcOdd 4.92s linear forwards;
 }
 
 .die3d-arc.bounce-even {
-  animation: dieAerialArcEven 0.92s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+  animation: dieAerialArcEven 4.92s linear forwards;
 }
 
 .die-idx-1 .die3d-arc.bounce-odd {
@@ -1042,34 +1146,54 @@
 }
 
 @keyframes dieAerialArcOdd {
-  0% { transform: translate3d(0, 0, 0); }
-  30% { transform: translate3d(-12px, -14px, 124px); }
-  65% { transform: translate3d(6px, 6px, 0px); }
-  80% { transform: translate3d(-3px, -4px, 36px); }
+  0% { transform: translate3d(0, 0, 0); animation-timing-function: ease-out; }
+  14% { transform: translate3d(-16px, -16px, 142px); animation-timing-function: ease-in; }
+  28% { transform: translate3d(9px, 8px, 0px); animation-timing-function: ease-out; }
+  42% { transform: translate3d(-11px, -10px, 96px); animation-timing-function: ease-in; }
+  56% { transform: translate3d(7px, 6px, 0px); animation-timing-function: ease-out; }
+  68% { transform: translate3d(-6px, -5px, 56px); animation-timing-function: ease-in; }
+  80% { transform: translate3d(4px, 3px, 0px); animation-timing-function: ease-out; }
+  88% { transform: translate3d(-2px, -2px, 24px); animation-timing-function: ease-in; }
+  95% { transform: translate3d(1px, 1px, 0px); animation-timing-function: ease-out; }
   100% { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes dieAerialArcEven {
-  0% { transform: translate3d(0, 0, 0); }
-  30% { transform: translate3d(-12px, -14px, 124px); }
-  65% { transform: translate3d(6px, 6px, 0px); }
-  80% { transform: translate3d(-3px, -4px, 36px); }
+  0% { transform: translate3d(0, 0, 0); animation-timing-function: ease-out; }
+  14% { transform: translate3d(-16px, -16px, 142px); animation-timing-function: ease-in; }
+  28% { transform: translate3d(9px, 8px, 0px); animation-timing-function: ease-out; }
+  42% { transform: translate3d(-11px, -10px, 96px); animation-timing-function: ease-in; }
+  56% { transform: translate3d(7px, 6px, 0px); animation-timing-function: ease-out; }
+  68% { transform: translate3d(-6px, -5px, 56px); animation-timing-function: ease-in; }
+  80% { transform: translate3d(4px, 3px, 0px); animation-timing-function: ease-out; }
+  88% { transform: translate3d(-2px, -2px, 24px); animation-timing-function: ease-in; }
+  95% { transform: translate3d(1px, 1px, 0px); animation-timing-function: ease-out; }
   100% { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes dieAerialArcAltOdd {
-  0% { transform: translate3d(0, 0, 0); }
-  34% { transform: translate3d(14px, -10px, 136px); }
-  68% { transform: translate3d(-6px, 6px, 0px); }
-  83% { transform: translate3d(4px, -3px, 40px); }
+  0% { transform: translate3d(0, 0, 0); animation-timing-function: ease-out; }
+  14% { transform: translate3d(16px, -12px, 152px); animation-timing-function: ease-in; }
+  28% { transform: translate3d(-9px, 8px, 0px); animation-timing-function: ease-out; }
+  42% { transform: translate3d(12px, -8px, 104px); animation-timing-function: ease-in; }
+  56% { transform: translate3d(-7px, 5px, 0px); animation-timing-function: ease-out; }
+  68% { transform: translate3d(6px, -4px, 60px); animation-timing-function: ease-in; }
+  80% { transform: translate3d(-3px, 3px, 0px); animation-timing-function: ease-out; }
+  88% { transform: translate3d(2px, -2px, 26px); animation-timing-function: ease-in; }
+  95% { transform: translate3d(-1px, 1px, 0px); animation-timing-function: ease-out; }
   100% { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes dieAerialArcAltEven {
-  0% { transform: translate3d(0, 0, 0); }
-  34% { transform: translate3d(14px, -10px, 136px); }
-  68% { transform: translate3d(-6px, 6px, 0px); }
-  83% { transform: translate3d(4px, -3px, 40px); }
+  0% { transform: translate3d(0, 0, 0); animation-timing-function: ease-out; }
+  14% { transform: translate3d(16px, -12px, 152px); animation-timing-function: ease-in; }
+  28% { transform: translate3d(-9px, 8px, 0px); animation-timing-function: ease-out; }
+  42% { transform: translate3d(12px, -8px, 104px); animation-timing-function: ease-in; }
+  56% { transform: translate3d(-7px, 5px, 0px); animation-timing-function: ease-out; }
+  68% { transform: translate3d(6px, -4px, 60px); animation-timing-function: ease-in; }
+  80% { transform: translate3d(-3px, 3px, 0px); animation-timing-function: ease-out; }
+  88% { transform: translate3d(2px, -2px, 26px); animation-timing-function: ease-in; }
+  95% { transform: translate3d(-1px, 1px, 0px); animation-timing-function: ease-out; }
   100% { transform: translate3d(0, 0, 0); }
 }
 
@@ -1078,7 +1202,7 @@
   width: 52px;
   height: 52px;
   transform-style: preserve-3d;
-  transition: transform 0.92s cubic-bezier(0.18, 0.92, 0.24, 1);
+  transition: transform 4.92s cubic-bezier(0.16, 0.62, 0.28, 1);
 }
 
 /* Crisp Glossy Toy-White 3D Dice Faces */
@@ -1469,6 +1593,9 @@
 .board3d-wrapper .tile3d-level-pips,
 .board3d-wrapper .diorama3d-sprite,
 .board3d-wrapper .diorama3d-badge,
+.board3d-wrapper .diorama3d-owner-flag,
+.board3d-wrapper .plinth3d-wall,
+.board3d-wrapper .plinth3d-cap,
 .board3d-wrapper .tile3d-festival-badge,
 .board3d-wrapper .tile3d-owner-ribbon,
 .board3d-wrapper .pawn3d-character-standee,
@@ -1524,6 +1651,9 @@
 .board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-level-pips,
 .board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .diorama3d-sprite,
 .board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .diorama3d-badge,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .diorama3d-owner-flag,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .plinth3d-wall,
+.board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .plinth3d-cap,
 .board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-festival-badge,
 .board3d-wrapper.is-spotlight-pick .tile3d:not(.is-targetable) .tile3d-owner-ribbon {
   filter: brightness(0.28) saturate(0.42);

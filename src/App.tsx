@@ -1,11 +1,23 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AlertCircle, X } from 'lucide-react';
 import { GameScreen } from './components/GameScreen';
 import { LobbyScreen } from './components/LobbyScreen';
 import { useAccount } from './hooks/useAccount';
 import { useGameSocket } from './hooks/useGameSocket';
+import { soundEngine } from './utils/soundEngine';
 
 export const App: React.FC = () => {
+  useEffect(() => {
+    const unlockAudio = () => {
+      soundEngine.unlock();
+    };
+    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+    window.addEventListener('keydown', unlockAudio, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+  }, []);
   const {
     account,
     character,
@@ -41,6 +53,10 @@ export const App: React.FC = () => {
   const inActiveMatch = Boolean(
     room && (room.status === 'playing' || room.status === 'finished') && room.game,
   );
+
+  useEffect(() => {
+    soundEngine.setInMatch(inActiveMatch);
+  }, [inActiveMatch]);
 
   return (
     <>

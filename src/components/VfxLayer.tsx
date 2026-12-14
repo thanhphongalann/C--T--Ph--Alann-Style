@@ -6,8 +6,10 @@ import type { GameState, LogEntry, PlayerState, RoomState } from '@shared/types'
 import {
   HOUSE_ASSET_SLOTS,
   LANDMARK_ASSET_SLOTS,
+  getOwnedHouseAssetUrl,
   getTileAssetUrl,
 } from '../assets/assetRegistry';
+import { soundEngine } from '../utils/soundEngine';
 
 interface VfxLayerProps {
   room: RoomState;
@@ -85,6 +87,9 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
   const prevLogIdRef = useRef<string | null>(
     room.logs[room.logs.length - 1]?.id ?? null,
   );
+  const prevPositionsRef = useRef<Record<string, number>>(
+    Object.fromEntries(players.map((p) => [p.id, p.position])),
+  );
 
   const triggerBanner = (next: Omit<CenterBannerFx, 'id'>, durationMs = 2300) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -114,6 +119,8 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
     prevStartBonusSeqRef.current = bonus.seq;
     const beneficiary = players.find((p) => p.id === bonus.playerId);
     if (!beneficiary) return;
+
+    soundEngine.playStartBonus();
 
     creditedStartBonusRef.current[bonus.playerId] =
       (creditedStartBonusRef.current[bonus.playerId] ?? 0) + bonus.amount;
@@ -176,9 +183,12 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
     }
 
     // 2. Jail / Deserted Island Slam VFX
+    let playedSpecialSfx = false;
     for (const p of players) {
       const prevM = prevMaroonedRef.current[p.id] ?? 0;
       if (prevM === 0 && p.maroonedTurns > 0) {
+        soundEngine.playJailSlam();
+        playedSpecialSfx = true;
         triggerBanner(
           {
             kind: 'jail',
@@ -198,6 +208,8 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
       const latest = game.builtLandmarks[game.builtLandmarks.length - 1];
       const lm = latest ? LANDMARK_BY_ID[latest.landmarkId] : null;
       const city = latest ? TILE_BY_STT[latest.tileStt] : null;
+      soundEngine.playUpgradeHouse(4);
+      playedSpecialSfx = true;
       if (lm && city) {
         triggerBanner(
           {
@@ -219,6 +231,8 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
       const prevMult = prevEventMultRef.current[stt] ?? 1;
       const currMult = prop.eventMultiplier ?? 1;
       if (currMult > prevMult) {
+        soundEngine.playFestivalX2();
+        playedSpecialSfx = true;
         const city = TILE_BY_STT[stt];
         if (city) {
           triggerBanner(
@@ -236,11 +250,13 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
       prevEventMultRef.current[stt] = currMult;
     }
 
-    // 4. Island Takeover Clash VFX
+    // 4. Island Purchase & Takeover Clash VFX
     for (const meta of Object.values(ISLAND_META)) {
       const prevOwner = prevIslandOwnersRef.current[meta.tileStt];
       const currOwner = game.properties[meta.tileStt]?.ownerId ?? null;
       if (prevOwner && currOwner && prevOwner !== currOwner) {
+        soundEngine.playBuyProperty();
+        playedSpecialSfx = true;
         const newOwner = players.find((p) => p.id === currOwner);
         triggerBanner(
           {
@@ -252,6 +268,9 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
           },
           2400,
         );
+      } else if (!prevOwner && currOwner) {
+        soundEngine.playBuyProperty();
+        playedSpecialSfx = true;
       }
       prevIslandOwnersRef.current[meta.tileStt] = currOwner;
     }
@@ -261,8 +280,15 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
       const stt = Number(sttStr);
       const prevLv = prevHouseLevelsRef.current[stt] ?? 0;
       if (prop.houseLevel > prevLv && prop.houseLevel < 4) {
+        if (prop.houseLevel === 1) {
+          soundEngine.playBuyProperty();
+        } else {
+          soundEngine.playUpgradeHouse(prop.houseLevel);
+        }
+        playedSpecialSfx = true;
         const tile = TILE_BY_STT[stt];
         const slot = HOUSE_ASSET_SLOTS[prop.houseLevel];
+        const owner = players.find((pl) => pl.id === prop.ownerId);
         triggerBanner(
           {
             kind: 'house',
@@ -271,7 +297,7 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
                 ? `🏠 DỰNG NHÀ CẤP 1 — ${tile?.shortName?.toUpperCase() ?? ''}!`
                 : `🏗️ NÂNG CẤP ${slot?.label?.toUpperCase() ?? `CẤP ${prop.houseLevel}`}!`,
             subtitle: `${tile?.name ?? `Ô #${stt}`} đã nổi công trình 3D Cấp ${prop.houseLevel}`,
-            imageUrl: slot?.imageUrl ?? null,
+            imageUrl: getOwnedHouseAssetUrl(prop.houseLevel, owner?.color),
             accent: '#f59e0b',
           },
           2100,
@@ -292,6 +318,8 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
 
       const travelLog = newLogs.find((l) => l.text.includes('cất cánh Du lịch'));
       if (travelLog) {
+        soundEngine.playFlightTakeoff();
+        playedSpecialSfx = true;
         triggerBanner(
           {
             kind: 'port',
@@ -304,6 +332,22 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
         );
       }
     }
+
+    // 7. Arriving at Airport / Travel Corner (#31, tile index 30) triggers 3s arrival celebration!
+    for (const p of players) {
+      const prevPos = prevPositionsRef.current[p.id];
+      if (prevPos !== undefined && prevPos !== 30 && p.position === 30) {
+        if (!playedSpecialSfx) {
+          soundEngine.playFlightTakeoff();
+          playedSpecialSfx = true;
+        }
+      }
+      prevPositionsRef.current[p.id] = p.position;
+    }
+
+    if (newPopups.length > 0 && !playedSpecialSfx) {
+      soundEngine.playCoinChange(newPopups[0].delta);
+    }
   }, [
     isAnimatingMove,
     players,
@@ -313,6 +357,13 @@ export const VfxLayer: React.FC<VfxLayerProps> = ({
   ]);
 
   const showConfetti = room.status === 'finished' && Boolean(game.winner);
+  const prevWinnerRef = useRef(showConfetti);
+  useEffect(() => {
+    if (showConfetti && !prevWinnerRef.current) {
+      soundEngine.playVictoryFanfare();
+    }
+    prevWinnerRef.current = showConfetti;
+  }, [showConfetti]);
 
   return (
     <div className="vfx-root" aria-hidden="true">

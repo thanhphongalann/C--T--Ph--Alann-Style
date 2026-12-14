@@ -8,6 +8,7 @@ import './styles/board3d.css';
 import './styles/card-fx.css';
 import './styles/character.css';
 import './styles/vfx.css';
+import './styles/match.css';
 import { App } from './App';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

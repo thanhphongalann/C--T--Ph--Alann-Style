@@ -3,7 +3,6 @@ import {
   Building2,
   Eye,
   PartyPopper,
-  Plane,
   RotateCcw,
   Trophy,
 } from 'lucide-react';
@@ -32,6 +31,7 @@ import {
   getOwnedHouseAssetUrl,
   getTileAssetUrl,
 } from '../assets/assetRegistry';
+import { soundEngine } from '../utils/soundEngine';
 import { CardRevealOverlay } from './CardRevealOverlay';
 
 interface ActionModalProps {
@@ -194,10 +194,12 @@ export const ActionModal: React.FC<ActionModalProps> = ({
           <div className="modal-art-hero">
             <img
               src={
-                prompt.type === 'upgrade_city' &&
-                prompt.currentLevel + 1 < MAX_HOUSE_LEVEL
-                  ? getOwnedHouseAssetUrl(prompt.currentLevel + 1, me.color)
-                  : getTileAssetUrl(tile)
+                prompt.type === 'buy_city'
+                  ? getOwnedHouseAssetUrl(1, me.color)
+                  : prompt.type === 'upgrade_city' &&
+                      prompt.currentLevel + 1 < MAX_HOUSE_LEVEL
+                    ? getOwnedHouseAssetUrl(prompt.currentLevel + 1, me.color)
+                    : getTileAssetUrl(tile)
               }
               alt={tile.name}
             />
@@ -747,31 +749,6 @@ export const ActionModal: React.FC<ActionModalProps> = ({
           );
         })()}
 
-        {/* 7. GÓC #31 — DU LỊCH (DI CHUYỂN TỚI 1 Ô BẤT KỲ!) */}
-        {prompt.type === 'travel_select' && (
-          <>
-            <span className="modal-kicker" style={{ color: '#2dd4bf' }}>
-              <Plane size={14} /> GÓC #31 • DU LỊCH CHỌN ĐIỂM ĐẾN
-            </span>
-            <h3>Bay tới 1 ô bất kỳ trên bàn cờ!</h3>
-            <p className="modal-desc">
-              Bạn nhận được <strong>1 chuyến du lịch miễn phí</strong> tới bất kỳ tỉnh/thành phố, đảo hoặc góc nào trên bản đồ (đi qua Bắt đầu #1 vẫn nhận +300K!).
-            </p>
-
-            <div className="port-sail-controls">
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() =>
-                  onSubmitAction({ kind: 'travel_select', skip: true })
-                }
-              >
-                Ở lại nghỉ chân (không di chuyển)
-              </button>
-            </div>
-          </>
-        )}
-
         {/* 8. GÓC #11 — ĐẢO HOANG ESCAPE (Đầu lượt khi đang bị giam trên đảo) */}
         {prompt.type === 'deserted_escape' && (
           <>
@@ -792,12 +769,13 @@ export const ActionModal: React.FC<ActionModalProps> = ({
                 <button
                   type="button"
                   className="primary-cta pulse-cta"
-                  onClick={() =>
+                  onClick={() => {
+                    soundEngine.playCelebrate3s();
                     onSubmitAction({
                       kind: 'deserted_escape',
                       method: 'use_card',
-                    })
-                  }
+                    });
+                  }}
                 >
                   🎫 Dùng Thẻ Miễn ra tù (Thoát ngay &amp; tung xúc xắc!)
                 </button>
@@ -846,9 +824,10 @@ export const ActionModal: React.FC<ActionModalProps> = ({
               <button
                 type="button"
                 className="primary-cta pulse-cta"
-                onClick={() =>
-                  onSubmitAction({ kind: 'jail_card_offer', useCard: true })
-                }
+                onClick={() => {
+                  soundEngine.playCelebrate3s();
+                  onSubmitAction({ kind: 'jail_card_offer', useCard: true });
+                }}
               >
                 🎫 Dùng Thẻ Miễn ra tù thoát ngay!
               </button>
@@ -900,7 +879,10 @@ export const ActionModal: React.FC<ActionModalProps> = ({
                       <button
                         type="button"
                         className="chip-btn accent"
-                        onClick={() => onUseHeldCard(idx)}
+                        onClick={() => {
+                          soundEngine.playCelebrate3s();
+                          onUseHeldCard(idx);
+                        }}
                       >
                         Dùng ngay
                       </button>

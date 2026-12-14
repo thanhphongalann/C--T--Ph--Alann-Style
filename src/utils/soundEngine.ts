@@ -1,43 +1,27 @@
-// Cozy Web Audio API Synthesizer & Background Music Engine (Zero external MP3 failures!)
+// Match Soundtrack Player + Web Audio API SFX Engine
 
 const BGM_PREF_KEY = 'alann_bgm_enabled';
 const SFX_PREF_KEY = 'alann_sfx_enabled';
+const MATCH_BGM_URL = '/assets/audio/match-bgm.mp3';
+const MOVE_BGM_URL = '/assets/audio/move-bgm.mp3';
+const CELEBRATE_SFX_URL = '/assets/audio/celebrate-sfx.mp3';
+const DICE_SFX_URL = '/assets/audio/dice-roll.wav';
 
-// Warm C Major Pentatonic notes (Hz) reminiscent of cheerful acoustic bamboo/marimba board games
-const BGM_MELODY_SEQ: Array<{ freq: number | null; dur: number }> = [
-  { freq: 523.25, dur: 0.5 }, // C5
-  { freq: 659.25, dur: 0.5 }, // E5
-  { freq: 783.99, dur: 0.5 }, // G5
-  { freq: 659.25, dur: 0.5 }, // E5
-  { freq: 587.33, dur: 0.5 }, // D5
-  { freq: 659.25, dur: 0.5 }, // E5
-  { freq: 440.0, dur: 1.0 },  // A4
-  { freq: 523.25, dur: 0.5 }, // C5
-  { freq: 587.33, dur: 0.5 }, // D5
-  { freq: 659.25, dur: 0.5 }, // E5
-  { freq: 783.99, dur: 0.5 }, // G5
-  { freq: 880.0, dur: 0.75 }, // A5
-  { freq: 783.99, dur: 0.75 }, // G5
-  { freq: 659.25, dur: 0.5 }, // E5
-  { freq: 587.33, dur: 0.5 }, // D5
-  { freq: 523.25, dur: 1.0 }, // C5
-  { freq: null, dur: 0.5 },
-  { freq: 392.0, dur: 0.5 }, // G4
-  { freq: 440.0, dur: 0.5 }, // A4
-  { freq: 523.25, dur: 0.5 }, // C5
-  { freq: 587.33, dur: 0.75 }, // D5
-  { freq: 659.25, dur: 0.75 }, // E5
-  { freq: 523.25, dur: 1.0 }, // C5
-];
-
-const BGM_BASS_SEQ = [130.81, 130.81, 110.0, 110.0, 87.31, 98.0, 130.81, 98.0]; // C3, A2, F2, G2
+const BGM_NORMAL_VOLUME = 0.28;
+const MOVE_BGM_VOLUME = 0.46;
+const CELEBRATE_SFX_VOLUME = 0.56;
+const DICE_SFX_VOLUME = 0.68;
+const MOVE_MAX_MS = 7000;
+const CELEBRATE_MAX_MS = 3000;
+const DICE_MAX_MS = 4500;
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private bgmGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
-  private noiseBuffer: AudioBuffer | null = null;
+  private bgmAudio: HTMLAudioElement | null = null;
+  private moveAudio: HTMLAudioElement | null = null;
+  private celebrateAudio: HTMLAudioElement | null = null;
+  private diceAudio: HTMLAudioElement | null = null;
 
   private bgmEnabled: boolean =
     typeof localStorage !== 'undefined'
@@ -48,10 +32,12 @@ class SoundEngine {
       ? localStorage.getItem(SFX_PREF_KEY) !== 'false'
       : true;
 
-  private bgmTimer: number | null = null;
-  private bgmStepIdx = 0;
-  private nextNoteTime = 0;
-  private unlocked = false;
+  private inMatch = false;
+  private isMoving = false;
+  private moveCutoffTimer: number | null = null;
+  private celebrateCutoffTimer: number | null = null;
+  private diceCutoffTimer: number | null = null;
+  private lastCelebrateAt = 0;
   private listeners = new Set<() => void>();
 
   public subscribe(fn: () => void): () => void {
@@ -100,7 +86,12 @@ class SoundEngine {
       // ignore
     }
     this.ensureContext();
-    if (this.sfxEnabled) this.playClick();
+    if (this.sfxEnabled) {
+      this.playClick();
+    } else {
+      this.stopCelebrate();
+      this.stopDiceRoll();
+    }
     this.emitChange();
     return this.sfxEnabled;
   }
@@ -120,24 +111,186 @@ class SoundEngine {
       this.startBgmLoop();
       this.playClick();
     } else {
+      this.stopCelebrate();
+      this.stopDiceRoll();
       this.stopBgmLoop();
     }
     this.emitChange();
     return next;
   }
 
-  public unlock(): void {
-    if (typeof window === 'undefined') return;
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-    if (!this.unlocked) {
-      this.unlocked = true;
+  public setInMatch(active: boolean): void {
+    const prev = this.inMatch;
+    this.inMatch = active;
+    if (active) {
+      this.ensureMoveAudio();
+      this.ensureCelebrateAudio();
+      this.ensureDiceAudio();
+      if (!prev && this.bgmAudio) {
+        this.bgmAudio.currentTime = 0;
+      }
       if (this.bgmEnabled) {
         this.startBgmLoop();
       }
+    } else {
+      this.setMoving(false);
+      this.stopCelebrate();
+      this.stopDiceRoll();
+      this.stopBgmLoop();
+      if (this.bgmAudio) {
+        this.bgmAudio.currentTime = 0;
+      }
+    }
+  }
+
+  public setMoving(moving: boolean): void {
+    if (this.isMoving === moving) return;
+    this.isMoving = moving;
+
+    if (this.moveCutoffTimer !== null) {
+      window.clearTimeout(this.moveCutoffTimer);
+      this.moveCutoffTimer = null;
+    }
+
+    if (moving && this.inMatch) {
+      if (this.bgmAudio) {
+        this.bgmAudio.volume = BGM_NORMAL_VOLUME;
+      }
+      if (this.bgmEnabled) {
+        const move = this.ensureMoveAudio();
+        if (move) {
+          move.currentTime = 0;
+          move.volume = MOVE_BGM_VOLUME;
+          move.play().catch(() => {});
+          this.moveCutoffTimer = window.setTimeout(() => {
+            if (this.moveAudio && !this.moveAudio.paused) {
+              this.moveAudio.pause();
+              this.moveAudio.currentTime = 0;
+            }
+          }, MOVE_MAX_MS);
+        }
+      }
+    } else {
+      if (this.moveAudio) {
+        this.moveAudio.pause();
+        this.moveAudio.currentTime = 0;
+      }
+      if (this.inMatch && this.bgmAudio) {
+        this.bgmAudio.volume = BGM_NORMAL_VOLUME;
+      }
+    }
+  }
+
+  public unlock(): void {
+    if (typeof window === 'undefined') return;
+    const ctx = this.ensureContext();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    if (this.inMatch && this.bgmEnabled) {
+      this.startBgmLoop();
+      if (this.isMoving && this.moveAudio?.paused) {
+        this.moveAudio.play().catch(() => {});
+      }
+    }
+  }
+
+  private ensureBgmAudio(): HTMLAudioElement | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.bgmAudio) {
+      const audio = new Audio(MATCH_BGM_URL);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = BGM_NORMAL_VOLUME;
+      this.bgmAudio = audio;
+    }
+    return this.bgmAudio;
+  }
+
+  private ensureMoveAudio(): HTMLAudioElement | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.moveAudio) {
+      const audio = new Audio(MOVE_BGM_URL);
+      audio.loop = false;
+      audio.preload = 'auto';
+      audio.volume = MOVE_BGM_VOLUME;
+      audio.addEventListener('timeupdate', () => {
+        if (audio.currentTime >= 7.0) {
+          audio.pause();
+          audio.currentTime = 0;
+        }
+      });
+      this.moveAudio = audio;
+    }
+    return this.moveAudio;
+  }
+
+  private ensureCelebrateAudio(): HTMLAudioElement | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.celebrateAudio) {
+      const audio = new Audio(CELEBRATE_SFX_URL);
+      audio.loop = false;
+      audio.preload = 'auto';
+      audio.volume = CELEBRATE_SFX_VOLUME;
+      audio.addEventListener('timeupdate', () => {
+        if (audio.currentTime >= 3.0) {
+          audio.pause();
+          audio.currentTime = 0;
+        }
+      });
+      this.celebrateAudio = audio;
+    }
+    return this.celebrateAudio;
+  }
+
+  private stopCelebrate(): void {
+    if (this.celebrateCutoffTimer !== null) {
+      window.clearTimeout(this.celebrateCutoffTimer);
+      this.celebrateCutoffTimer = null;
+    }
+    if (this.celebrateAudio && !this.celebrateAudio.paused) {
+      this.celebrateAudio.pause();
+      this.celebrateAudio.currentTime = 0;
+    }
+  }
+
+  public playCelebrate3s(): void {
+    if (!this.sfxEnabled) return;
+    const audio = this.ensureCelebrateAudio();
+    if (!audio) return;
+    if (this.celebrateCutoffTimer !== null) {
+      window.clearTimeout(this.celebrateCutoffTimer);
+      this.celebrateCutoffTimer = null;
+    }
+    this.lastCelebrateAt = Date.now();
+    audio.currentTime = 0;
+    audio.volume = CELEBRATE_SFX_VOLUME;
+    audio.play().catch(() => {});
+    this.celebrateCutoffTimer = window.setTimeout(() => {
+      this.stopCelebrate();
+    }, CELEBRATE_MAX_MS);
+  }
+
+  private ensureDiceAudio(): HTMLAudioElement | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.diceAudio) {
+      const audio = new Audio(DICE_SFX_URL);
+      audio.loop = false;
+      audio.preload = 'auto';
+      audio.volume = DICE_SFX_VOLUME;
+      this.diceAudio = audio;
+    }
+    return this.diceAudio;
+  }
+
+  private stopDiceRoll(): void {
+    if (this.diceCutoffTimer !== null) {
+      window.clearTimeout(this.diceCutoffTimer);
+      this.diceCutoffTimer = null;
+    }
+    if (this.diceAudio && !this.diceAudio.paused) {
+      this.diceAudio.pause();
+      this.diceAudio.currentTime = 0;
     }
   }
 
@@ -160,61 +313,37 @@ class SoundEngine {
     master.gain.value = 0.85;
     master.connect(ctx.destination);
 
-    const bgm = ctx.createGain();
-    bgm.gain.value = 0.22;
-    bgm.connect(master);
-
     const sfx = ctx.createGain();
     sfx.gain.value = 0.56;
     sfx.connect(master);
 
-    // Reusable noise buffer for dice rattle / card swooshes
-    const buf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
-    const ch = buf.getChannelData(0);
-    for (let i = 0; i < ch.length; i++) {
-      ch[i] = Math.random() * 2 - 1;
-    }
-
     this.ctx = ctx;
-    this.masterGain = master;
-    this.bgmGain = bgm;
     this.sfxGain = sfx;
-    this.noiseBuffer = buf;
     return ctx;
   }
 
   public startBgmLoop(): void {
-    if (!this.bgmEnabled) return;
-    const ctx = this.ensureContext();
-    if (!ctx || !this.bgmGain) return;
-    if (this.bgmTimer !== null) return;
-
-    this.nextNoteTime = ctx.currentTime + 0.08;
-    this.bgmTimer = window.setInterval(() => {
-      if (!this.bgmEnabled || !this.ctx || !this.bgmGain) return;
-      if (this.ctx.state === 'suspended') return;
-      const tempoBeat = 0.36; // relaxed ~83 BPM quarter/eighth pulse
-      while (this.nextNoteTime < this.ctx.currentTime + 0.35) {
-        const note = BGM_MELODY_SEQ[this.bgmStepIdx % BGM_MELODY_SEQ.length];
-        const stepSec = note.dur * tempoBeat;
-        if (note.freq) {
-          this.playMarimbaNote(this.nextNoteTime, note.freq, stepSec * 0.95, 0.14, this.bgmGain);
-        }
-        if (this.bgmStepIdx % 3 === 0) {
-          const bassFreq =
-            BGM_BASS_SEQ[Math.floor(this.bgmStepIdx / 3) % BGM_BASS_SEQ.length];
-          this.playWarmBassNote(this.nextNoteTime, bassFreq, tempoBeat * 2.2, 0.12, this.bgmGain);
-        }
-        this.nextNoteTime += stepSec;
-        this.bgmStepIdx += 1;
-      }
-    }, 120);
+    if (!this.bgmEnabled || !this.inMatch) return;
+    const audio = this.ensureBgmAudio();
+    if (!audio) return;
+    if (audio.paused) {
+      audio.play().catch(() => {
+        // Browser will resume on next user pointerdown/keydown via unlock()
+      });
+    }
   }
 
   public stopBgmLoop(): void {
-    if (this.bgmTimer !== null) {
-      window.clearInterval(this.bgmTimer);
-      this.bgmTimer = null;
+    if (this.moveCutoffTimer !== null) {
+      window.clearTimeout(this.moveCutoffTimer);
+      this.moveCutoffTimer = null;
+    }
+    if (this.bgmAudio && !this.bgmAudio.paused) {
+      this.bgmAudio.pause();
+    }
+    if (this.moveAudio && !this.moveAudio.paused) {
+      this.moveAudio.pause();
+      this.moveAudio.currentTime = 0;
     }
   }
 
@@ -300,39 +429,19 @@ class SoundEngine {
   }
 
   public playDiceRoll(): void {
-    this.withSfx((ctx, dest, now) => {
-      // Rhythmic wooden rattle + 6 ivory clicks settling down!
-      const clicks = [0, 0.07, 0.14, 0.22, 0.32, 0.45, 0.62, 0.80];
-      clicks.forEach((offset, idx) => {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        const f = 320 + ((idx * 137) % 340);
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(f, now + offset);
-        osc.frequency.exponentialRampToValueAtTime(140, now + offset + 0.045);
-        g.gain.setValueAtTime(0.26 * (1 - idx * 0.06), now + offset);
-        g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.05);
-        osc.connect(g);
-        g.connect(dest);
-        osc.start(now + offset);
-        osc.stop(now + offset + 0.055);
-      });
-      if (this.noiseBuffer) {
-        const src = ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(1100, now);
-        const ng = ctx.createGain();
-        ng.gain.setValueAtTime(0.14, now);
-        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        src.connect(bp);
-        bp.connect(ng);
-        ng.connect(dest);
-        src.start(now);
-        src.stop(now + 0.36);
-      }
-    });
+    if (!this.sfxEnabled) return;
+    const audio = this.ensureDiceAudio();
+    if (!audio) return;
+    if (this.diceCutoffTimer !== null) {
+      window.clearTimeout(this.diceCutoffTimer);
+      this.diceCutoffTimer = null;
+    }
+    audio.currentTime = 0;
+    audio.volume = DICE_SFX_VOLUME;
+    audio.play().catch(() => {});
+    this.diceCutoffTimer = window.setTimeout(() => {
+      this.stopDiceRoll();
+    }, DICE_MAX_MS);
   }
 
   public playStepHop(stepNum: number): void {
@@ -346,7 +455,7 @@ class SoundEngine {
       osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.15, now + 0.055);
       osc.frequency.exponentialRampToValueAtTime(baseFreq, now + 0.11);
       g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.24, now + 0.01);
+      g.gain.linearRampToValueAtTime(0.10, now + 0.01);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
       osc.connect(g);
       g.connect(dest);
@@ -365,35 +474,15 @@ class SoundEngine {
   }
 
   public playBuyProperty(): void {
-    this.withSfx((_ctx, dest, now) => {
-      this.playWarmBassNote(now, 196.0, 0.14, 0.28, dest);
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-        this.playMarimbaNote(now + 0.04 + idx * 0.055, f, 0.28, 0.24, dest);
-      });
-    });
+    this.playCelebrate3s();
   }
 
-  public playUpgradeHouse(level: number): void {
-    this.withSfx((ctx, dest, now) => {
-      // Twin crisp wood construction taps + bright chord!
-      this.playMarimbaNote(now, 320, 0.08, 0.26, dest);
-      this.playMarimbaNote(now + 0.09, 440, 0.08, 0.26, dest);
-      if (level >= 4) {
-        // Landmark Monument Gong & Fanfare!
-        this.playWarmBassNote(now + 0.14, 130.81, 0.9, 0.42, dest);
-        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
-          this.playMarimbaNote(now + 0.18 + idx * 0.07, f, 0.48, 0.28, dest);
-        });
-      } else {
-        [587.33, 783.99, 987.77].forEach((f, idx) => {
-          this.playMarimbaNote(now + 0.16 + idx * 0.06, f, 0.30, 0.24, dest);
-        });
-      }
-      void ctx;
-    });
+  public playUpgradeHouse(_level: number): void {
+    this.playCelebrate3s();
   }
 
   public playCoinChange(delta: number): void {
+    if (Date.now() - this.lastCelebrateAt < 1200) return;
     this.withSfx((_ctx, dest, now) => {
       if (delta >= 0) {
         this.playMarimbaNote(now, 1046.5, 0.16, 0.20, dest);
@@ -406,27 +495,7 @@ class SoundEngine {
   }
 
   public playCardFlip(): void {
-    this.withSfx((ctx, dest, now) => {
-      if (this.noiseBuffer) {
-        const src = ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-        const hp = ctx.createBiquadFilter();
-        hp.type = 'bandpass';
-        hp.frequency.setValueAtTime(600, now);
-        hp.frequency.exponentialRampToValueAtTime(2400, now + 0.24);
-        const ng = ctx.createGain();
-        ng.gain.setValueAtTime(0.20, now);
-        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-        src.connect(hp);
-        hp.connect(ng);
-        ng.connect(dest);
-        src.start(now);
-        src.stop(now + 0.27);
-      }
-      [659.25, 783.99, 1046.5].forEach((f, idx) => {
-        this.playMarimbaNote(now + 0.16 + idx * 0.065, f, 0.28, 0.20, dest);
-      });
-    });
+    this.playCelebrate3s();
   }
 
   public playJailSlam(): void {
@@ -451,34 +520,11 @@ class SoundEngine {
   }
 
   public playFlightTakeoff(): void {
-    this.withSfx((ctx, dest, now) => {
-      if (this.noiseBuffer) {
-        const src = ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(300, now);
-        bp.frequency.exponentialRampToValueAtTime(2200, now + 0.42);
-        const ng = ctx.createGain();
-        ng.gain.setValueAtTime(0.18, now);
-        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-        src.connect(bp);
-        bp.connect(ng);
-        ng.connect(dest);
-        src.start(now);
-        src.stop(now + 0.46);
-      }
-      this.playMarimbaNote(now + 0.08, 783.99, 0.18, 0.22, dest);
-      this.playMarimbaNote(now + 0.20, 1046.5, 0.30, 0.24, dest);
-    });
+    this.playCelebrate3s();
   }
 
   public playFestivalX2(): void {
-    this.withSfx((_ctx, dest, now) => {
-      [587.33, 739.99, 880.0, 1174.66].forEach((f, idx) => {
-        this.playMarimbaNote(now + idx * 0.06, f, 0.35, 0.26, dest);
-      });
-    });
+    this.playCelebrate3s();
   }
 
   public playVictoryFanfare(): void {

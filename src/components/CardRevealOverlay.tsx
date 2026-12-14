@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Backpack, Eye, Sparkles, X, Zap } from 'lucide-react';
 import { MAX_HELD_CARDS, getCardKeepMode } from '@shared/cardsData';
 import type { CharacterConfig } from '@shared/characterData';
 import type { CardDefinition } from '@shared/types';
+import { soundEngine } from '../utils/soundEngine';
 import { ChanceCardArt } from './ChanceCardArt';
 import { CharacterAvatar } from './CharacterAvatar';
 
@@ -38,6 +39,12 @@ export const CardRevealOverlay: React.FC<CardRevealOverlayProps> = ({
   const isChance = card.deck === 'chance';
   const keepMode = getCardKeepMode(card);
   const bagFull = heldCardsCount >= MAX_HELD_CARDS;
+
+  useEffect(() => {
+    if (!isPreview) {
+      soundEngine.playCardFlip();
+    }
+  }, [card.id, isPreview]);
 
   return (
     <div
@@ -161,7 +168,10 @@ export const CardRevealOverlay: React.FC<CardRevealOverlayProps> = ({
                   <button
                     type="button"
                     className="primary-cta cardfx-btn pulse-cta"
-                    onClick={onConfirm}
+                    onClick={() => {
+                      soundEngine.playCelebrate3s();
+                      onConfirm?.();
+                    }}
                   >
                     <Zap size={17} /> Dùng ngay
                   </button>
@@ -184,7 +194,10 @@ export const CardRevealOverlay: React.FC<CardRevealOverlayProps> = ({
                 <button
                   type="button"
                   className="primary-cta cardfx-btn pulse-cta"
-                  onClick={onConfirm}
+                  onClick={() => {
+                    soundEngine.playCelebrate3s();
+                    onConfirm?.();
+                  }}
                 >
                   Thực hiện thẻ ngay
                 </button>

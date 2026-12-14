@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GameState, PlayerState } from '@shared/types';
+import { soundEngine } from '../utils/soundEngine';
 
 export interface TurnAnimationState {
   displayPositions: Record<string, number>;
@@ -13,7 +14,7 @@ export interface TurnAnimationState {
   trailTileIndex: number | null;
 }
 
-const DICE_SPIN_DURATION_MS = 950;
+const DICE_SPIN_DURATION_MS = 5000;
 const LANDING_SETTLE_MS = 280;
 
 function computeStepDurationMs(steps: number): number {
@@ -25,7 +26,7 @@ function computeStepDurationMs(steps: number): number {
 
 /**
  * Coordinates the visual presentation of each turn:
- * 1. Dice aerial tumble & spin (~950ms) while character stays on starting tile
+ * 1. Dice aerial tumble & spin (~5000ms) while character stays on starting tile
  * 2. Step-by-step hopping across every tile in `game.lastMovePath`
  * 3. Brief settle pause before revealing ActionModal / CardRevealOverlay
  */
@@ -122,6 +123,7 @@ export function useTurnAnimation(
 
       path.forEach((tileIdx, idx) => {
         const tId = window.setTimeout(() => {
+          soundEngine.playStepHop(idx + 1);
           setDisplayPositions((prev) => ({
             ...prev,
             [moverId]: tileIdx,
@@ -146,6 +148,7 @@ export function useTurnAnimation(
     };
 
     if (rollChanged) {
+      soundEngine.playDiceRoll();
       setIsRollingDice(true);
       setIsHopping(false);
       setHoppingPlayerId(null);

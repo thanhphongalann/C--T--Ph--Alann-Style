@@ -2,9 +2,12 @@ import React, { useState } from 'react';
 import { Check, Dices, RotateCcw, Save, UserCheck, X } from 'lucide-react';
 import {
   CHARACTER_PART_CATEGORIES,
+  CHARACTER_STYLE_PRESETS,
   DEFAULT_CHARACTER,
   OPTIONS_BY_PART,
+  OPTIONS_PER_PART,
   randomCharacter,
+  sanitizeCharacter,
   type CharacterConfig,
   type CharacterPartKey,
 } from '@shared/characterData';
@@ -45,7 +48,9 @@ export const CharacterCreatorModal: React.FC<CharacterCreatorModalProps> = ({
   onOpenAuth,
   onClose,
 }) => {
-  const [draft, setDraft] = useState<CharacterConfig>({ ...initialCharacter });
+  const [draft, setDraft] = useState<CharacterConfig>(() =>
+    sanitizeCharacter(initialCharacter),
+  );
   const [activePart, setActivePart] = useState<CharacterPartKey>('hair');
 
   const options = OPTIONS_BY_PART[activePart];
@@ -63,7 +68,7 @@ export const CharacterCreatorModal: React.FC<CharacterCreatorModalProps> = ({
           <div>
             <h3>✨ Xưởng Tạo Nhân Vật</h3>
             <p>
-              9 bộ phận × 10 lựa chọn •{' '}
+              9 bộ phận × {OPTIONS_PER_PART} lựa chọn •{' '}
               {accountUsername ? (
                 <span className="creator-acc-tag">@{accountUsername}</span>
               ) : (
@@ -100,7 +105,7 @@ export const CharacterCreatorModal: React.FC<CharacterCreatorModalProps> = ({
                 className="chip-btn accent"
                 onClick={() => setDraft(randomCharacter())}
               >
-                <Dices size={14} /> Ngẫu nhiên
+                <Dices size={14} /> Ngẫu nhiên hợp tông
               </button>
               <button
                 type="button"
@@ -110,9 +115,22 @@ export const CharacterCreatorModal: React.FC<CharacterCreatorModalProps> = ({
                 <RotateCcw size={14} /> Mặc định
               </button>
             </div>
+
+            <div className="creator-presets" aria-label="Bộ phối đồ gợi ý">
+              {CHARACTER_STYLE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="preset-pill-btn"
+                  onClick={() => setDraft({ ...preset.config })}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Right / Bottom Controls: Category Tabs + 10 Options Grid */}
+          {/* Right / Bottom Controls: Category Tabs + 20 Options Grid */}
           <div className="creator-controls">
             <div className="creator-part-tabs" role="tablist">
               {CHARACTER_PART_CATEGORIES.map((cat) => (
@@ -140,7 +158,7 @@ export const CharacterCreatorModal: React.FC<CharacterCreatorModalProps> = ({
                     ?.label
                 }
               </strong>
-              <span>10 lựa chọn</span>
+              <span>{options.length} lựa chọn</span>
             </div>
 
             <div

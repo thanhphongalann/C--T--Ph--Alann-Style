@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Compass,
+  SlidersHorizontal,
   Focus,
-  Layers,
   Minus,
   Plus,
   RotateCcw,
@@ -18,7 +18,8 @@ import {
 } from '@shared/constants';
 import type { GameState, PlayerState, TileDefinition } from '@shared/types';
 import { SPECIAL_TILE_ASSET_SLOTS } from '../assets/assetRegistry';
-import { useBoardCamera } from '../hooks/useBoardCamera';
+import { BoardLabels } from './BoardLabels';
+import { getTileLocalCenter, PERSPECTIVE, useBoardCamera } from '../hooks/useBoardCamera';
 import type { TurnAnimationState } from '../hooks/useTurnAnimation';
 import { CharacterAvatar } from './CharacterAvatar';
 import { Dice3D } from './Dice3D';
@@ -28,7 +29,11 @@ import {
   ViewportLandscapeBackdrop,
 } from './VietnameseLandscape';
 
-interface Board3DProps {
+const MemoTile = React.memo(Tile3D);
+const Terrain = React.memo(BoardTerrainSkirt3D);
+const Backdrop = React.memo(ViewportLandscapeBackdrop);
+
+export interface Board3DProps {
   players: PlayerState[];
   game: GameState;
   anim: TurnAnimationState;
@@ -42,29 +47,19 @@ interface Board3DProps {
   festivalPickMode?: 'festival' | 'build_landmark' | null;
   spotlightUseVoucher?: boolean;
   onPickFestivalTarget?: (stt: number) => void;
-  virtualLandscape?: boolean;
 }
 
-const PAWN_OFFSETS: Array<{ dx: number; dy: number }> = [
-  { dx: -17, dy: -13 },
-  { dx: 17, dy: -13 },
-  { dx: -17, dy: 13 },
-  { dx: 17, dy: 13 },
-  { dx: 0, dy: -22 },
-  { dx: 0, dy: 22 },
-];
-
-function getTileCenterPx(tileIndex: number): { x: number; y: number } {
-  const tile = BOARD_TILES[tileIndex];
-  if (!tile) return { x: 456, y: 456 };
-  const axisCenter = (gridIdx: number) => {
-    if (gridIdx === 0) return 48;
-    if (gridIdx === 10) return 96 + 9 * 80 + 48;
-    return 96 + (gridIdx - 1) * 80 + 40;
-  };
+// Arrange players sharing a tile across the screen, even after a quarter turn.
+function pawnOffset(index: number, count: number, yaw: number) {
+  if (count < 2) return { dx: 0, dy: 0 };
+  const row = Math.floor(index / 3);
+  const columns = Math.min(count - row * 3, 3);
+  const across = (index % 3 - (columns - 1) / 2) * (columns === 2 ? 48 : 34);
+  const depth = count <= 3 ? 10 : row === 0 ? -16 : 20;
+  const angle = yaw * Math.PI / 180;
   return {
-    x: axisCenter(tile.grid.col),
-    y: axisCenter(tile.grid.row),
+    dx: across * Math.cos(angle) + depth * Math.sin(angle),
+    dy: depth * Math.cos(angle) - across * Math.sin(angle),
   };
 }
 
@@ -178,27 +173,35 @@ export const Board3D: React.FC<Board3DProps> = ({
   festivalPickMode = null,
   spotlightUseVoucher = false,
   onPickFestivalTarget,
-  virtualLandscape = false,
 }) => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const {
     camera,
+    size,
     isDragging,
     autoFollow,
     setAutoFollow,
     wasDragRef,
     resetView,
-    toggle2D3D,
     rotateBy,
     zoomBy,
     focusTile,
     handlers,
-  } = useBoardCamera(viewportRef, { virtualLandscape });
+  } = useBoardCamera(viewportRef);
+  const [toolsOpen, setToolsOpen] = useState(false);
 
   const isSpotlightPick = Boolean(
     travelTargetMode ||
       (festivalEligibleStts && festivalEligibleStts.length > 0),
   );
+
+  // Make every destination visible if a selection starts while zoomed in.
+  useEffect(() => {
+    if (isSpotlightPick) {
+      resetView(camera.yaw);
+      setToolsOpen(false);
+    }
+  }, [isSpotlightPick, camera.yaw, resetView]);
 
   const currentPlayer = players[game.currentPlayerIndex];
   const visualPlayer =
@@ -212,43 +215,12 @@ export const Board3D: React.FC<Board3DProps> = ({
     ? anim.displayPositions[visualPlayer.id] ?? visualPlayer.position
     : null;
 
-  // Frame the entire 3D board cleanly whenever Spotlight Pick mode (#21 Sự kiện / #31 Du lịch) activates!
+  // Following is opt-in. Move once at the end of a turn, never on each hop.
   useEffect(() => {
-    if (isSpotlightPick) {
-      resetView('iso');
-    }
-  }, [isSpotlightPick, resetView]);
-
-  // Center camera on the dice tray while dice roll, then follow character step-by-step while hopping
-  useEffect(() => {
-    if (isSpotlightPick) return;
-    if (!autoFollow) return;
-    if (anim.isRollingDice) {
-      resetView('iso');
-      return;
-    }
-    if (anim.hoppingPlayerId) {
-      const hopPos = anim.displayPositions[anim.hoppingPlayerId];
-      if (hopPos !== undefined) {
-        focusTile(hopPos);
-      }
-      return;
-    }
-    if (visualPlayer && game.dice.rollCount > 0 && activeVisualPos !== null) {
+    if (autoFollow && !anim.isAnimating && activeVisualPos !== null) {
       focusTile(activeVisualPos);
     }
-  }, [
-    isSpotlightPick,
-    autoFollow,
-    anim.isRollingDice,
-    anim.hoppingPlayerId,
-    anim.hopStepCount,
-    activeVisualPos,
-    visualPlayer,
-    game.dice.rollCount,
-    focusTile,
-    resetView,
-  ]);
+  }, [autoFollow, anim.isAnimating, activeVisualPos, focusTile]);
 
   const playerById = Object.fromEntries(players.map((p) => [p.id, p]));
 
@@ -262,8 +234,7 @@ export const Board3D: React.FC<Board3DProps> = ({
     tileGroups.set(vPos, arr);
   }
 
-  const handleTileClick = (tile: TileDefinition) => {
-    if (wasDragRef.current) return;
+  const handleTileClick = React.useCallback((tile: TileDefinition) => {
     if (travelTargetMode && onPickTravelTarget) {
       if (tile.stt !== TRAVEL_TILE_STT) {
         onPickTravelTarget(tile.stt);
@@ -278,12 +249,21 @@ export const Board3D: React.FC<Board3DProps> = ({
       return;
     }
     onSelectTile(tile);
-  };
+  }, [travelTargetMode, onPickTravelTarget, festivalEligibleStts, onPickFestivalTarget, onSelectTile]);
 
-  const handleDiceClick = () => {
-    if (wasDragRef.current) return;
-    onRollDice();
-  };
+  const pickLabels = React.useMemo(() => {
+    const captions: Record<number, string> = {};
+    for (const stt of festivalEligibleStts ?? []) {
+      if (festivalPickMode === 'build_landmark') {
+        const cost = BOARD_TILES[stt - 1].houseCost ?? 120;
+        captions[stt] = formatMoney(spotlightUseVoucher ? Math.round(cost / 2) : cost);
+      } else {
+        const mult = game.properties[stt]?.eventMultiplier ?? 1;
+        captions[stt] = '×' + Math.min(4, mult * 2);
+      }
+    }
+    return captions;
+  }, [festivalEligibleStts, festivalPickMode, game.properties, spotlightUseVoucher]);
 
   return (
     <div
@@ -302,28 +282,28 @@ export const Board3D: React.FC<Board3DProps> = ({
         .join(' ')}
     >
       {/* Full-bleed sunlit Vietnamese mountains & rivers horizon behind the 3D scene */}
-      <ViewportLandscapeBackdrop variant="game" />
+      <Backdrop variant="game" />
 
       {/* Interactive 3D Viewport */}
       <div
         ref={viewportRef}
         className={`board3d-viewport ${isDragging ? 'is-dragging' : ''}`}
         {...handlers}
+        onClickCapture={e => {
+          if (e.detail && wasDragRef.current) e.stopPropagation();
+        }}
+        style={{
+          perspective: `${PERSPECTIVE}px`,
+          '--cam-x': `${camera.panX}px`,
+          '--cam-y': `${camera.panY}px`,
+          '--cam-zoom': camera.zoom,
+          '--cam-tilt': `${camera.tilt}deg`,
+          '--cam-yaw': `${camera.yaw}deg`,
+        } as React.CSSProperties}
       >
-        <div
-          className="board3d-camera"
-          style={
-            {
-              '--cam-x': `${camera.panX}px`,
-              '--cam-y': `${camera.panY}px`,
-              '--cam-zoom': camera.zoom,
-              '--cam-tilt': `${camera.tilt}deg`,
-              '--cam-yaw': `${camera.yaw}deg`,
-            } as React.CSSProperties
-          }
-        >
+        <div className="board3d-camera">
           {/* 3D Isometric Vietnamese Valley: Rivers, Streams, Bridges, Terraces & Karst Peaks */}
-          <BoardTerrainSkirt3D />
+          <Terrain />
 
           {/* Main 11x11 Carved Lacquered Rosewood Tabletop Plinth */}
           <div className="board3d-plinth">
@@ -356,18 +336,12 @@ export const Board3D: React.FC<Board3DProps> = ({
                 if (festivalEligibleStts && isTargetable) {
                   if (festivalPickMode === 'build_landmark') {
                     const nextLv = (prop?.houseLevel ?? 0) + 1;
-                    const baseCost = tile.houseCost ?? 120;
-                    const finalCost = spotlightUseVoucher
-                      ? Math.round(baseCost * 0.5)
-                      : baseCost;
                     spotlightCue =
                       nextLv >= MAX_HOUSE_LEVEL
-                        ? `🏛️ BIỂU TƯỢNG (${formatMoney(finalCost)})`
-                        : `🏗️ Cấp ${nextLv} (${formatMoney(finalCost)})`;
+                        ? `🏛️ BIỂU TƯỢNG (${pickLabels[tile.stt]})`
+                        : `🏗️ Cấp ${nextLv} (${pickLabels[tile.stt]})`;
                   } else {
-                    const curMult = prop?.eventMultiplier ?? 1;
-                    const nextMult = curMult < 2 ? 2 : Math.min(4, curMult * 2);
-                    spotlightCue = `✨ SỰ KIỆN ×${nextMult}`;
+                    spotlightCue = `✨ SỰ KIỆN ${pickLabels[tile.stt]}`;
                   }
                 }
 
@@ -375,7 +349,7 @@ export const Board3D: React.FC<Board3DProps> = ({
                   tile.stt === 1 && anim.trailTileIndex === 0;
 
                 return (
-                  <Tile3D
+                  <MemoTile
                     key={tile.stt}
                     tile={tile}
                     property={prop}
@@ -444,7 +418,7 @@ export const Board3D: React.FC<Board3DProps> = ({
                     canRoll={canRollDice && !anim.isAnimating}
                     isRolling={anim.isRollingDice}
                     isExtraRoll={game.canRollAgain}
-                    onRoll={handleDiceClick}
+                    onRoll={onRollDice}
                   />
                 </div>
 
@@ -512,13 +486,10 @@ export const Board3D: React.FC<Board3DProps> = ({
               <div className="board3d-pawns-layer" aria-hidden="true">
                 {livingPlayers.map((player) => {
                   const vPos = anim.displayPositions[player.id] ?? player.position;
-                  const center = getTileCenterPx(vPos);
+                  const center = getTileLocalCenter(vPos);
                   const group = tileGroups.get(vPos) ?? [player.id];
                   const slotIdx = Math.max(0, group.indexOf(player.id));
-                  const offset =
-                    group.length === 1
-                      ? { dx: 0, dy: 0 }
-                      : PAWN_OFFSETS[slotIdx % PAWN_OFFSETS.length];
+                  const offset = pawnOffset(slotIdx, group.length, camera.yaw);
                   const isCurrent = visualPlayer?.id === player.id;
                   const isHoppingMe = anim.hoppingPlayerId === player.id;
 
@@ -536,8 +507,8 @@ export const Board3D: React.FC<Board3DProps> = ({
                       style={
                         {
                           '--pawn-color': player.color,
-                          '--pawn-x': `${center.x}px`,
-                          '--pawn-y': `${center.y}px`,
+                          '--pawn-x': `${center.x + 456}px`,
+                          '--pawn-y': `${center.y + 456}px`,
                           '--pawn-dx': `${offset.dx}px`,
                           '--pawn-dy': `${offset.dy}px`,
                           '--hop-ms': `${anim.stepDurationMs}ms`,
@@ -579,8 +550,24 @@ export const Board3D: React.FC<Board3DProps> = ({
         </div>
       </div>
 
+      <BoardLabels
+        camera={camera}
+        size={size}
+        dragging={isDragging}
+        position={activeVisualPos ?? 0}
+        animating={anim.isAnimating}
+        travel={travelTargetMode}
+        eligible={festivalEligibleStts}
+        pickLabels={pickLabels}
+        onSelect={handleTileClick}
+      />
+
       {/* Floating Mobile-Friendly Camera Controls */}
-      <div className="camera-fab-stack" aria-label="Điều khiển góc nhìn 3D">
+      <div className={`camera-fab-stack${toolsOpen ? ' is-open' : ''}`} aria-label="Điều khiển góc nhìn 3D">
+        <button type="button" className="cam-btn" aria-expanded={toolsOpen}
+          onClick={() => setToolsOpen(v => !v)} aria-label="Công cụ góc nhìn">
+          <SlidersHorizontal size={18} />
+        </button>
         <button
           type="button"
           className="cam-btn"
@@ -602,38 +589,25 @@ export const Board3D: React.FC<Board3DProps> = ({
         <button
           type="button"
           className="cam-btn"
-          onClick={() => rotateBy(-45)}
-          title="Xoay trái 45°"
-          aria-label="Xoay trái 45 độ"
+          onClick={() => rotateBy(-90)}
+          title="Xoay trái 90°"
+          aria-label="Xoay trái 90 độ"
         >
           <RotateCcw size={17} />
         </button>
         <button
           type="button"
           className="cam-btn"
-          onClick={() => rotateBy(45)}
-          title="Xoay phải 45°"
-          aria-label="Xoay phải 45 độ"
+          onClick={() => rotateBy(90)}
+          title="Xoay phải 90°"
+          aria-label="Xoay phải 90 độ"
         >
           <RotateCw size={17} />
         </button>
         <button
           type="button"
-          className={`cam-btn ${camera.tilt < 15 ? 'is-active' : ''}`}
-          onClick={toggle2D3D}
-          title={camera.tilt < 15 ? 'Chuyển góc 3D nghiêng' : 'Chuyển góc 2D phẳng'}
-          aria-label="Chuyển đổi 3D và 2D"
-        >
-          <Layers size={17} />
-        </button>
-        <button
-          type="button"
           className={`cam-btn ${autoFollow ? 'is-active' : ''}`}
-          onClick={() => {
-            const next = !autoFollow;
-            setAutoFollow(next);
-            if (next && activeVisualPos !== null) focusTile(activeVisualPos);
-          }}
+          onClick={() => setAutoFollow(!autoFollow)}
           title={autoFollow ? 'Đang tự bám theo lượt' : 'Bật bám theo lượt'}
           aria-label="Bám theo người chơi đang đi"
         >
@@ -642,7 +616,7 @@ export const Board3D: React.FC<Board3DProps> = ({
         <button
           type="button"
           className="cam-btn"
-          onClick={() => resetView('iso')}
+          onClick={() => resetView()}
           title="Đưa về toàn cảnh 3D"
           aria-label="Đưa về toàn cảnh 3D"
         >

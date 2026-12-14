@@ -6,6 +6,7 @@ import {
   Bot,
   LogIn,
   LogOut,
+  Music,
   Palette,
   Play,
   Send,
@@ -14,6 +15,8 @@ import {
   Sparkles,
   UserPlus,
   Users,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import type { CharacterConfig } from '@shared/characterData';
@@ -36,6 +39,7 @@ import { CharacterAvatar } from './CharacterAvatar';
 import { CharacterCreatorModal } from './CharacterCreatorModal';
 import { DatabaseHistoryPanel } from './DatabaseHistoryPanel';
 import { ViewportLandscapeBackdrop } from './VietnameseLandscape';
+import { soundEngine } from '../utils/soundEngine';
 
 interface LobbyScreenProps {
   connected: boolean;
@@ -127,6 +131,15 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   const [showBoardSpec, setShowBoardSpec] = useState(false);
   const [showCreator, setShowCreator] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [bgmOn, setBgmOn] = useState(() => soundEngine.isBgmEnabled());
+  const [sfxOn, setSfxOn] = useState(() => soundEngine.isSfxEnabled());
+
+  useEffect(() => {
+    return soundEngine.subscribe(() => {
+      setBgmOn(soundEngine.isBgmEnabled());
+      setSfxOn(soundEngine.isSfxEnabled());
+    });
+  }, []);
 
   // Sync display name automatically when signing into an account
   useEffect(() => {
@@ -198,6 +211,29 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 {connected ? 'Máy chủ Online' : 'Đang kết nối...'}
               </span>
               <span className="hero-tag">CSS 3D • Mobile &amp; PC</span>
+              <button
+                type="button"
+                className={`chip-btn ${bgmOn ? 'accent' : ''}`}
+                onClick={() => {
+                  soundEngine.toggleBgm();
+                  soundEngine.playClick();
+                }}
+                title={bgmOn ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
+              >
+                <Music size={13} /> {bgmOn ? 'Nhạc: Bật' : 'Nhạc: Tắt'}
+              </button>
+              <button
+                type="button"
+                className={`chip-btn ${sfxOn ? 'accent' : ''}`}
+                onClick={() => {
+                  const next = soundEngine.toggleSfx();
+                  if (next) soundEngine.playClick();
+                }}
+                title={sfxOn ? 'Tắt hiệu ứng âm thanh' : 'Bật hiệu ứng âm thanh'}
+              >
+                {sfxOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
+                {sfxOn ? 'Âm thanh' : 'Tắt SFX'}
+              </button>
             </div>
             <div className="hero-logo-wrap">
               <img
@@ -466,14 +502,38 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            className="ghost-btn danger"
-            onClick={onLeaveRoom}
-          >
-            <LogOut size={16} />
-            <span>Rời phòng</span>
-          </button>
+          <div className="waiting-topbar-actions" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <button
+              type="button"
+              className={`chip-btn ${bgmOn ? 'accent' : ''}`}
+              onClick={() => {
+                soundEngine.toggleBgm();
+                soundEngine.playClick();
+              }}
+              title={bgmOn ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
+            >
+              <Music size={14} /> {bgmOn ? 'Nhạc' : 'Tắt nhạc'}
+            </button>
+            <button
+              type="button"
+              className={`chip-btn ${sfxOn ? 'accent' : ''}`}
+              onClick={() => {
+                const next = soundEngine.toggleSfx();
+                if (next) soundEngine.playClick();
+              }}
+              title={sfxOn ? 'Tắt hiệu ứng âm thanh' : 'Bật hiệu ứng âm thanh'}
+            >
+              {sfxOn ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            </button>
+            <button
+              type="button"
+              className="ghost-btn danger"
+              onClick={onLeaveRoom}
+            >
+              <LogOut size={16} />
+              <span>Rời phòng</span>
+            </button>
+          </div>
         </header>
 
         <div className="waiting-grid">

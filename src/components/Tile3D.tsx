@@ -99,6 +99,7 @@ export const Tile3D: React.FC<Tile3DProps> = ({
   return (
     <div
       role="button"
+      data-tile={tile.stt}
       tabIndex={0}
       aria-label={`Ô ${tile.stt}: ${tile.name}`}
       className={[
@@ -219,7 +220,14 @@ export const Tile3D: React.FC<Tile3DProps> = ({
               className={`diorama3d-rise-wrap dio-lv-${houseLevel}`}
             >
               <div className="diorama3d-ground-shadow" />
+              {owner && (
+                <div className="diorama3d-plinth-3d">
+                  <span className="plinth3d-wall" />
+                  <span className="plinth3d-cap" />
+                </div>
+              )}
               <div className="diorama3d-standee">
+                {owner && <span className="diorama3d-owner-flag" />}
                 <img
                   src={risingCityArt}
                   alt={risingCityLabel}
@@ -230,8 +238,9 @@ export const Tile3D: React.FC<Tile3DProps> = ({
                   style={
                     owner
                       ? {
-                          borderColor: owner.color,
-                          boxShadow: `0 2px 10px ${owner.color}66`,
+                          borderColor:
+                            houseLevel === MAX_HOUSE_LEVEL ? '#fde047' : '#ffffff',
+                          boxShadow: `0 3px 12px ${owner.color}88`,
                         }
                       : undefined
                   }
@@ -265,7 +274,16 @@ export const Tile3D: React.FC<Tile3DProps> = ({
               }`}
             >
               <div className="diorama3d-ground-shadow" />
+              {tile.type === 'island' && owner && (
+                <div className="diorama3d-plinth-3d is-island-plinth">
+                  <span className="plinth3d-wall" />
+                  <span className="plinth3d-cap" />
+                </div>
+              )}
               <div className="diorama3d-standee">
+                {tile.type === 'island' && owner && (
+                  <span className="diorama3d-owner-flag" />
+                )}
                 <img
                   src={tileArtUrl}
                   alt={tile.name}

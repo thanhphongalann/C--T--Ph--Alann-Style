@@ -714,7 +714,7 @@ export class RoomManager {
     const movementDuration = pathLength * stepMs + 280 + 180;
 
     if (game.dice.rollCount > previousRollCount) {
-      return 950 + movementDuration;
+      return 5000 + movementDuration;
     }
     if (game.moveSeq > previousMoveSeq) {
       return movementDuration;

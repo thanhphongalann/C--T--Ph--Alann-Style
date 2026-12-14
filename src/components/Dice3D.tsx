@@ -53,10 +53,10 @@ function SingleDie3D({
   offsetSpin: number;
 }) {
   const base = FACE_ROTATIONS[value] ?? FACE_ROTATIONS[1];
-  // Vigorous multi-axis spin (3 full rotations X + 2 full rotations Y on every roll!)
-  const spinX = base.x + rollCount * 1080 * (offsetSpin === 0 ? 1 : -1);
-  const spinY = base.y + rollCount * 720 * (offsetSpin === 0 ? 1 : -1);
-  const spinZ = rollCount * 360 * (offsetSpin === 0 ? 1 : -1);
+  // Vigorous 5-second multi-axis spin (10X + 7Y + 4Z full rotations per roll)
+  const spinX = base.x + rollCount * 3600 * (offsetSpin === 0 ? 1 : -1);
+  const spinY = base.y + rollCount * 2520 * (offsetSpin === 0 ? 1 : -1);
+  const spinZ = rollCount * 1440 * (offsetSpin === 0 ? 1 : -1);
   const bouncePhase =
     rollCount === 0 ? '' : rollCount % 2 === 1 ? 'bounce-odd' : 'bounce-even';
 
