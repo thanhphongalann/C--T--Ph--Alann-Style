@@ -9,6 +9,7 @@ import {
   PLAYER_COLORS,
   TRAVEL_TILE_STT,
 } from '../shared/constants.js';
+import { DICE_SPIN_MS, DICE_REVEAL_MS, planSteps } from '../shared/turnTiming.js';
 import { TILE_BY_STT } from '../shared/boardData.js';
 import { MAX_HELD_CARDS } from '../shared/cardsData.js';
 import type {
@@ -702,22 +703,11 @@ export class RoomManager {
     previousRollCount: number,
     previousMoveSeq: number,
   ): number {
-    const pathLength = game.lastMovePath.length;
-    const stepMs =
-      pathLength <= 10
-        ? 230
-        : pathLength <= 16
-          ? 175
-          : pathLength <= 24
-            ? 130
-            : 95;
-    const movementDuration = pathLength * stepMs + 280 + 180;
-
-    if (game.dice.rollCount > previousRollCount) {
-      return 5000 + movementDuration;
-    }
-    if (game.moveSeq > previousMoveSeq) {
-      return movementDuration;
+    const rolled = game.dice.rollCount > previousRollCount;
+    const moved = game.moveSeq > previousMoveSeq;
+    if (rolled || moved) {
+      const movement = moved ? planSteps(game.lastMoveFrom, game.lastMovePath).total : 0;
+      return (rolled ? DICE_SPIN_MS + DICE_REVEAL_MS : 0) + movement + 250;
     }
     return (
       BOT_THINK_MIN_MS +

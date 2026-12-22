@@ -174,8 +174,6 @@ export const ActionModal: React.FC<ActionModalProps> = ({
 
   const tile =
     'tileStt' in prompt ? TILE_BY_STT[prompt.tileStt] : undefined;
-  const landmark =
-    tile?.landmarkId ? LANDMARK_BY_ID[tile.landmarkId] : undefined;
 
   return (
     <div className="modal-backdrop">
@@ -314,8 +312,7 @@ export const ActionModal: React.FC<ActionModalProps> = ({
             </span>
             <h3>Mua {tile.name}?</h3>
             <p className="modal-desc">
-              Biểu tượng đặc trưng: <strong>{tile.groupLabel}</strong>
-              {landmark ? ` (${landmark.visualDesc})` : ''}. Gom đủ 3 bộ màu tỉnh thành sẽ thắng lập tức!
+              Mua đất để xây nhà cấp 1. Khi nâng lên cấp 4, bạn sẽ dựng <strong>{tile.groupLabel}</strong>.
             </p>
             <div className="modal-stat-grid">
               <div>
@@ -331,9 +328,6 @@ export const ActionModal: React.FC<ActionModalProps> = ({
                 <strong>{formatMoney(me.cash)}</strong>
               </div>
             </div>
-            <p className="modal-desc" style={{ fontSize: '0.78rem', opacity: 0.9 }}>
-              🏠 Mua lần đầu sẽ dựng ngay <strong>Nhà Cấp 1 nổi 3D</strong> trên ô {tile.name}. Các lần sau nâng Cấp 2 → Cấp 3 → <strong>Biểu tượng {tile.groupLabel} 3D</strong>!
-            </p>
             <div className="modal-actions">
               <button
                 type="button"
@@ -352,7 +346,7 @@ export const ActionModal: React.FC<ActionModalProps> = ({
                   onSubmitAction({ kind: 'buy_city', accept: true })
                 }
               >
-                Mua &amp; Xây Cấp 1 ({formatMoney(prompt.price)})
+                Mua cấp 1 ({formatMoney(prompt.price)})
               </button>
               {prompt.canBuyLevel3 && (() => {
                 const totalCost = prompt.price + 2 * (tile.houseCost ?? 120);
@@ -369,7 +363,7 @@ export const ActionModal: React.FC<ActionModalProps> = ({
                       })
                     }
                   >
-                    Mua thẳng Cấp 3 ({formatMoney(totalCost)})
+                    Mua thẳng cấp 3 ({formatMoney(totalCost)})
                   </button>
                 );
               })()}
@@ -752,7 +746,7 @@ export const ActionModal: React.FC<ActionModalProps> = ({
         {/* 8. GÓC #11 — ĐẢO HOANG ESCAPE (Đầu lượt khi đang bị giam trên đảo) */}
         {prompt.type === 'deserted_escape' && (
           <>
-            <span className="modal-kicker">🏝️ GÓC #11 • LUẬT ĐẢO HOANG / NHÀ TÙ</span>
+            <span className="modal-kicker">Ô 11 · ĐẢO HOANG</span>
             <h3>
               {prompt.hasEscapeCard
                 ? 'Bạn có muốn dùng Thẻ Miễn ra tù không?'

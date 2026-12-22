@@ -1,6 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Backpack,
+  Coins,
+  ChevronRight,
   Check,
   Copy,
   Dices,
@@ -29,6 +31,7 @@ import type {
 } from '@shared/types';
 import { useTurnAnimation } from '../hooks/useTurnAnimation';
 import { soundEngine } from '../utils/soundEngine';
+import { Board3D } from './Board3D';
 import { ActionModal } from './ActionModal';
 import { ChanceCardArt } from './ChanceCardArt';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -53,7 +56,6 @@ interface GameScreenProps {
 
 const diceFaces = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
 const PlayerAvatar = React.memo(CharacterAvatar);
-const Board3D = React.lazy(async () => ({ default: (await import('./Board3D')).Board3D }));
 type DrawerTab = 'menu' | null | 'players' | 'tile' | 'log' | 'landmarks' | 'cards';
 
 export const GameScreen: React.FC<GameScreenProps> = ({
@@ -170,7 +172,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     }
     setPromptMinimized(false);
     setFestivalTargetMode(null);
-  }, [myActivePrompt, me?.buildDiscountVouchers]);
+  }, [myActivePrompt?.type, game.moveSeq, me?.buildDiscountVouchers]);
 
   useEffect(() => {
     if (drawerTab === 'log') {
@@ -243,28 +245,34 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const turnPosition = visualTurnPlayer
     ? anim.displayPositions[visualTurnPlayer.id] ?? visualTurnPlayer.position : 0;
   const turnTile = BOARD_TILES[turnPosition];
+  const currentChip = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const chip = currentChip.current;
+    const row = chip?.parentElement;
+    if (!chip || !row) return;
+    row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+  }, [visualTurnPlayer?.id]);
+
   const selfFirst = me ? [me, ...room.players.filter(p => p !== me)] : room.players;
 
   return (
     <div className="game-shell responsive-match">
       <main className={`match-stage viewing-3d${isMapPickingMode ? ' is-picking' : ''}`}>
-        <React.Suspense fallback={<div className="board-loading" role="status">Đang mở bàn 3D…</div>}>
-          <Board3D
-            players={room.players}
-            game={game}
-            anim={anim}
-            canRollDice={canRollNow}
-            onRollDice={onRollDice}
-            selectedTileStt={selectedTileStt}
-            onSelectTile={handleSelectTile}
-            travelTargetMode={travelTargetMode}
-            onPickTravelTarget={handlePickTravelTarget}
-            festivalEligibleStts={festivalEligibleStts}
-            festivalPickMode={effectiveFestivalMode}
-            spotlightUseVoucher={spotlightUseVoucher && (me?.buildDiscountVouchers ?? 0) > 0}
-            onPickFestivalTarget={handlePickFestivalTarget}
-          />
-        </React.Suspense>
+        <Board3D
+          players={room.players}
+          game={game}
+          anim={anim}
+          canRollDice={canRollNow}
+          onRollDice={onRollDice}
+          selectedTileStt={drawerTab === 'tile' ? selectedTileStt : null}
+          onSelectTile={handleSelectTile}
+          travelTargetMode={travelTargetMode}
+          onPickTravelTarget={handlePickTravelTarget}
+          festivalEligibleStts={festivalEligibleStts}
+          festivalPickMode={effectiveFestivalMode}
+          spotlightUseVoucher={spotlightUseVoucher && (me?.buildDiscountVouchers ?? 0) > 0}
+          onPickFestivalTarget={handlePickFestivalTarget}
+        />
 
         {/* SPOTLIGHT SELECTION CONTROL BAR (#21 Sự kiện ×2 / Xây biểu tượng & #31 Du lịch) */}
         {isMapPickingMode && myActivePrompt && (
@@ -367,16 +375,17 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           <button type="button" className="tool-btn wide-tool" onClick={handleCopyInvite} title="Chép link mời phòng">
             {room.code} {copiedLink ? <Check size={15} /> : <Copy size={15} />}
           </button>
+          <span className="turn-number"><Flag size={14} /> Lượt {game.turnNumber}</span>
           <div className="match-players">
             {selfFirst.map(p => (
-              <button type="button" key={p.id} onClick={() => setDrawerTab('players')}
+              <button type="button" key={p.id} ref={p.id === visualTurnPlayer?.id ? currentChip : null} onClick={() => setDrawerTab('players')}
                 className={`match-player${p.id === visualTurnPlayer?.id ? ' is-turn' : ''}`}
                 style={{ '--player': p.color } as React.CSSProperties}
                 aria-label={`${p.name}, ${formatMoney(p.cash)}${p.id === visualTurnPlayer?.id ? ', đang đi' : ''}`}>
                 <span className="match-avatar"><PlayerAvatar character={p.character} variant="head" size="100%" /></span>
                 <span className="player-data">
                   <span>{p.name}</span>
-                  <strong>{p.bankrupt ? 'Phá sản' : formatMoney(p.cash)}</strong>
+                  <strong>{!p.bankrupt && <Coins size={13} aria-hidden="true" />}{p.bankrupt ? 'Phá sản' : formatMoney(p.cash)}</strong>
                 </span>
               </button>
             ))}
@@ -394,12 +403,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         <footer className="turn-bar">
           <button type="button" className="turn-location" onClick={() => handleSelectTile(turnTile)}>
             <span>{visualTurnPlayer?.id === myPlayerId ? 'Lượt của bạn' : `Lượt ${visualTurnPlayer?.name}`} · Ô {turnTile.stt}</span>
-            <strong>{turnTile.shortName} <b>{tileAmount(turnTile)}</b></strong>
+            <strong>{turnTile.shortName} <b>{tileAmount(turnTile)}</b><ChevronRight size={16} /></strong>
           </button>
           <div className={`turn-dice${anim.isRollingDice ? ' rolling' : ''}`}
-            aria-label={`Xúc xắc ${game.dice.die1} và ${game.dice.die2}`}>
+            aria-label={anim.isRollingDice ? 'Đang tung xúc xắc' : `Xúc xắc ${game.dice.die1} và ${game.dice.die2}`}>
             {[game.dice.die1, game.dice.die2].map((die, i) => {
-              const Face = diceFaces[die - 1] ?? Dice1;
+              const Face = anim.isRollingDice ? Dices : diceFaces[die - 1] ?? Dice1;
               return <Face key={i} aria-hidden="true" />;
             })}
           </div>
@@ -409,7 +418,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             </div>
           ) : anim.isHopping && anim.hopProgress ? (
             <div className="waiting-turn-pill anim-live-pill">
-              Bước {anim.hopProgress.current}/{anim.hopProgress.total}...
+              {anim.hopProgress.transfer ? 'Ra đảo' : `Bước ${anim.hopProgress.current}/${anim.hopProgress.total}`}
+              <progress value={anim.hopProgress.current} max={anim.hopProgress.total} />
             </div>
           ) : myActivePrompt && promptMinimized ? (
             <button
@@ -447,7 +457,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             </button>
           ) : (
             <div className="waiting-turn-pill">
-              <span>Đang chờ...</span>
+              <span>{isMyTurn ? 'Đang chờ…' : 'Chờ đến lượt'}</span>
             </div>
           )}
 

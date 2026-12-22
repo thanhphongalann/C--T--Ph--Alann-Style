@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 800" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#4bb8f1"/><stop offset=".6" stop-color="#92e6ff"/><stop offset="1" stop-color="#fff2b6"/>
+    </linearGradient>
+    <linearGradient id="bay" x2="0" y2="1">
+      <stop stop-color="#82f6e2"/><stop offset=".2" stop-color="#2eced6"/><stop offset=".72" stop-color="#0b90b8"/><stop offset="1" stop-color="#136197"/>
+    </linearGradient>
+    <radialGradient id="sun">
+      <stop stop-color="#fff9bc"/><stop offset=".38" stop-color="#fffad5" stop-opacity=".67"/><stop offset="1" stop-color="#fffbd2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stone" x2=".22" y2="1">
+      <stop stop-color="#33998a"/><stop offset=".8" stop-color="#116273"/><stop offset="1" stop-color="#0c505e"/>
+    </linearGradient>
+    <linearGradient id="leaves" x2=".2" y2="1">
+      <stop stop-color="#c4ec62"/><stop offset=".32" stop-color="#79c946"/><stop offset="1" stop-color="#10966f"/>
+    </linearGradient>
+    <linearGradient id="sail" x1="1" y1=".2" x2="0" y2=".8">
+      <stop stop-color="#ffca51"/><stop offset=".45" stop-color="#ff793a"/><stop offset="1" stop-color="#d23626"/>
+    </linearGradient>
+    <g id="cloud" fill="#fff">
+      <path d="M0 58Q2 36 35 39C39 17 53 7 79 14C105-17 155 5 154 34C170 22 196 31 199 48Q232 44 240 58Z"/>
+      <rect y="65" x="48" width="202" height="4" rx="2"/><rect y="74" x="179" width="33" height="3" rx="1.5"/>
+    </g>
+    <g id="karst">
+      <path d="M0 257Q19 242 22 216L28 183L37 162L44 110L54 91L60 58L73 47L80 16L107 4L128 14L146 103L159 113L164 154L181 177L197 250L218 257Z" fill="url(#stone)"/>
+      <path d="M119 23L104 88L102 141L84 175L88 131L72 171L59 229L51 219L68 108L83 72L86 21ZM149 113L150 179L175 222L164 176L159 127Z" fill="#72c6a4" opacity=".53"/>
+      <path d="M133 82L137 164L154 207L150 238L117 214L114 162ZM52 142L37 228L24 239Z" fill="#064c66" opacity=".65"/>
+      <path d="M35 173Q19 151 40 135Q33 115 55 111Q43 83 61 70Q45 40 69 32Q69 11 86 10Q114-14 131 16Q151 20 142 53Q137 35 115 43Q106 31 98 48Q74 46 76 88Q60 93 65 126Q41 130 35 173Z" fill="url(#leaves)"/>
+      <path d="M129 103Q143 82 157 114Q177 120 168 141Q186 161 179 170Q144 168 149 141Q127 137 129 103ZM1 251Q-8 229 19 225Q27 191 43 209Q65 199 66 226Q86 225 90 251ZM134 250Q131 224 157 226Q164 195 189 213Q209 215 204 233Q224 238 219 251Z" fill="url(#leaves)"/>
+      <path d="M0 257H216L172 265L80 262L94 269H39Z" fill="#075268" opacity=".53"/>
+      <path d="M-4 257H63M175 259H224M120 270H163" stroke="#b7fff6" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <path id="bird" d="M0 0Q17-3 26 9Q32-6 50-9Q37-4 28 16L24 16Q18 5 0 0Z" fill="#fff"/>
+    <g id="boat">
+      <path d="M5 138Q83 129 180 138L125 145L55 148Z" fill="#004d77" opacity=".48"/>
+      <path d="M99 118V2M52 120V39" stroke="#672e26" stroke-width="4"/>
+      <path d="M99 7Q154 22 165 87L99 108Q118 56 99 7ZM52 43Q84 46 90 93L52 106Q61 78 52 43Z" fill="url(#sail)" stroke="#ba4726" stroke-width="1.4"/>
+      <path d="M106 28L136 36M108 49L151 51M107 69L159 68M104 91L161 83M56 57L73 61M56 74L83 75M55 91L88 87" stroke="#b83826" stroke-width="2.5"/>
+      <path d="M97 0L71 8L97 13Z" fill="#fc4c34"/>
+      <path d="M29 119V101H76V116H92V99H137V119" fill="#feba52"/>
+      <path d="M22 104L33 95H70L81 104ZM85 103L94 94H135L144 103Z" fill="#90322a"/>
+      <path d="M0 107Q120 127 184 100L155 134Q117 141 35 134Z" fill="#622e29"/>
+      <path d="M9 111Q112 129 178 105L173 114Q116 134 19 120Z" fill="#f98430"/>
+      <path d="M-8 133H49M144 134H185M88 153H133M18 160H71" stroke="#d3ffff" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <path id="star" d="M0-12Q1-1 9 0Q1 1 0 12Q-2 1-9 0Q-1-2 0-12Z" fill="#ffffcf"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H960V450H0Z"/>
+  <circle cx="467" cy="304" r="346" fill="url(#sun)"/>
+  <circle cx="467" cy="304" r="101" fill="#fff9d1"/>
+  <use href="#cloud" x="54" y="106" opacity=".78"/><use href="#cloud" x="724" y="66" opacity=".9"/>
+  <use href="#cloud" x="593" y="210" opacity=".55"/><use href="#cloud" x="-64" y="227" opacity=".6"/>
+  <path d="M0 432V340Q86 228 140 286Q178 207 206 255Q234 273 265 331Q284 199 336 259L375 358Q422 288 447 370Q495 304 518 335Q530 245 568 280L610 340Q639 192 712 294L796 226L960 328V432Z" fill="#58b6b9" opacity=".48"/>
+  <path d="M0 426V360L165 287L255 396Q274 333 307 334Q328 295 341 331L354 388Q390 342 400 410H568Q598 361 625 375Q632 296 672 316L733 417L960 355V426Z" fill="#2da1a0" opacity=".72"/>
+  <path d="M0 421H960V800H0Z" fill="url(#bay)"/>
+  <path d="M280 432H612M422 450H560M493 469H605M214 520H356M620 533H887M422 582H760M14 634H309M794 630H951M291 716H447M578 733H878" stroke="#d6fff1" stroke-width="4" stroke-linecap="round" opacity=".62"/>
+  <path d="M0 452L223 456L170 481L190 507L72 524L99 566L0 596ZM960 465L721 470L798 501L766 525L862 545L844 563L960 600Z" fill="#027d94" opacity=".36"/>
+  <use href="#karst" transform="translate(146 261) scale(.72)"/>
+  <use href="#karst" transform="translate(923 157) scale(-1.13 1.13)"/>
+  <use href="#karst" transform="translate(-50 147) scale(1.25)"/>
+  <use href="#karst" transform="translate(1009 245) scale(-1 .92)"/>
+  <use href="#bird" transform="translate(232 170) rotate(8)"/>
+  <use href="#bird" transform="translate(283 199) scale(.6)"/>
+  <use href="#bird" transform="translate(680 157) scale(.76)"/>
+  <use href="#boat" transform="translate(128 399) scale(.96)"/>
+  <use href="#boat" transform="translate(797 427) scale(-.45 .45)"/>
+  <use href="#star" x="325" y="458"/><use href="#star" x="694" y="564"/>
+  <use href="#star" x="153" y="626"/><use href="#star" x="840" y="673"/><use href="#star" x="416" y="690"/>
+  <g stroke="#91f2f5" opacity=".59" stroke-linecap="round" stroke-width="5">
+    <path d="M65 590H111M349 541H395M550 633H683M709 633H754M0 713H122M166 702H209M354 776H614M703 768H887M824 580H876"/>
+  </g>
+</svg>

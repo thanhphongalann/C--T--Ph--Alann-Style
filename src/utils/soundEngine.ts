@@ -13,7 +13,6 @@ const CELEBRATE_SFX_VOLUME = 0.56;
 const DICE_SFX_VOLUME = 0.68;
 const MOVE_MAX_MS = 7000;
 const CELEBRATE_MAX_MS = 3000;
-const DICE_MAX_MS = 4500;
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -428,7 +427,7 @@ class SoundEngine {
     });
   }
 
-  public playDiceRoll(): void {
+  public playDiceRoll(durationMs: number): void {
     if (!this.sfxEnabled) return;
     const audio = this.ensureDiceAudio();
     if (!audio) return;
@@ -441,7 +440,7 @@ class SoundEngine {
     audio.play().catch(() => {});
     this.diceCutoffTimer = window.setTimeout(() => {
       this.stopDiceRoll();
-    }, DICE_MAX_MS);
+    }, durationMs);
   }
 
   public playStepHop(stepNum: number): void {

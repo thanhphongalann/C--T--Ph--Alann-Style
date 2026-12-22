@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  BookOpen,
   Check,
+  ChevronDown,
+  Music2,
   Copy,
   Crown,
   Bot,
@@ -33,6 +36,7 @@ import type {
   RoomState,
 } from '@shared/types';
 import { getSavedPlayerProfile } from '../hooks/useGameSocket';
+import { GameTitle } from './GameTitle';
 import { AccountAuthModal } from './AccountAuthModal';
 import { ChanceDeckGallery } from './ChanceDeckGallery';
 import { CharacterAvatar } from './CharacterAvatar';
@@ -201,108 +205,43 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
     };
 
     return (
-      <div className="lobby-page">
-        <ViewportLandscapeBackdrop variant="lobby" />
+      <div className="lobby-page entry-page">
         <div className="lobby-shell">
           <header className="lobby-hero">
             <div className="hero-badge-row">
               <span className={`conn-pill ${connected ? 'online' : 'offline'}`}>
                 <span className="conn-dot" />
-                {connected ? 'Máy chủ Online' : 'Đang kết nối...'}
+                {connected ? 'Đã kết nối' : 'Đang kết nối…'}
               </span>
-              <span className="hero-tag">CSS 3D • Mobile &amp; PC</span>
               <button
                 type="button"
-                className={`chip-btn ${bgmOn ? 'accent' : ''}`}
+                className="hero-sound-btn"
+                aria-pressed={bgmOn}
+                aria-label="Nhạc nền"
                 onClick={() => {
                   soundEngine.toggleBgm();
                   soundEngine.playClick();
                 }}
                 title={bgmOn ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
               >
-                <Music size={13} /> {bgmOn ? 'Nhạc: Bật' : 'Nhạc: Tắt'}
+                <Music2 size={19} />
               </button>
               <button
                 type="button"
-                className={`chip-btn ${sfxOn ? 'accent' : ''}`}
+                className="hero-sound-btn"
+                aria-pressed={sfxOn}
+                aria-label="Hiệu ứng âm thanh"
                 onClick={() => {
                   const next = soundEngine.toggleSfx();
                   if (next) soundEngine.playClick();
                 }}
                 title={sfxOn ? 'Tắt hiệu ứng âm thanh' : 'Bật hiệu ứng âm thanh'}
               >
-                {sfxOn ? <Volume2 size={13} /> : <VolumeX size={13} />}
-                {sfxOn ? 'Âm thanh' : 'Tắt SFX'}
+                {sfxOn ? <Volume2 size={20} /> : <VolumeX size={20} />}
               </button>
             </div>
-            <div className="hero-logo-wrap">
-              <img
-                src="/assets/logo-co-phong-phu.jpg"
-                alt="Cờ Phong Phú"
-                className="hero-logo-img"
-              />
-            </div>
-            <h1 className="hero-title sr-only-title">Cờ Phong Phú</h1>
-            <p className="hero-sub">
-              Phòng chơi trực tuyến • 40 ô • 4 Góc chuẩn • 22 Biểu tượng VN • Nhân vật 3D
-            </p>
+            <h1 className="hero-title"><GameTitle /></h1>
           </header>
-
-          {/* Account + Custom Character Card */}
-          <section className="lobby-profile-banner">
-            <button
-              type="button"
-              className="lobby-char-preview-btn"
-              onClick={() => setShowCreator(true)}
-              title="Chạm để tùy chỉnh nhân vật"
-            >
-              <CharacterAvatar character={character} variant="full" />
-            </button>
-
-            <div className="lobby-profile-info">
-              <div className="lobby-profile-top">
-                {account ? (
-                  <>
-                    <strong>{account.displayName}</strong>
-                    <span className="mini-tag me">@{account.username}</span>
-                  </>
-                ) : (
-                  <strong>Nhân vật của bạn</strong>
-                )}
-              </div>
-              <span className="lobby-profile-sub">
-                {account
-                  ? 'Đã đồng bộ nhân vật (Supabase + MongoDB)'
-                  : 'Chọn 10 kiểu tóc, mắt, mũi, miệng, áo, quần...'}
-              </span>
-              <div className="lobby-profile-actions">
-                <button
-                  type="button"
-                  className="chip-btn accent"
-                  onClick={() => setShowCreator(true)}
-                >
-                  <Palette size={13} /> Tạo / Sửa nhân vật
-                </button>
-                {account ? (
-                  <button
-                    type="button"
-                    className="chip-btn"
-                    onClick={onLogout}
-                  >
-                    <LogOut size={13} /> Đăng xuất
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="chip-btn"
-                    onClick={() => setShowAuth(true)}
-                  >
-                    <LogIn size={13} /> Đăng nhập / Đăng ký
-                  </button>
-                )}
-              </div>
-            </div>
-          </section>
 
           <form className="lobby-card" onSubmit={handleSubmit}>
             <div className="mode-tabs" role="tablist">
@@ -314,7 +253,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 onClick={() => setEntryMode('create')}
               >
                 <Sparkles size={16} />
-                Tạo phòng mới
+                Tạo phòng
               </button>
               <button
                 type="button"
@@ -334,27 +273,34 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 onClick={() => setEntryMode('join')}
               >
                 <UserPlus size={16} />
-                Vào bằng mã
+                Nhập mã
               </button>
             </div>
 
             {entryMode === 'computer' && (
               <p className="mode-hint">
-                Đấu 1–1 với máy. Lượt đầu bốc thăm; mỗi ván diễn biến khác nhau.
+                Đấu 1–1 với máy. Người đi trước được chọn ngẫu nhiên.
               </p>
             )}
 
-            <div className="form-group">
-              <label htmlFor="player-name-input">Tên hiển thị của bạn</label>
-              <input
-                id="player-name-input"
-                type="text"
-                maxLength={18}
-                placeholder="VD: Alann, Minh, Linh..."
-                value={playerName}
-                onChange={(e) => setPlayerName(e.target.value)}
-                required
-              />
+            <div className="entry-profile">
+              <button type="button" className="entry-character" onClick={() => setShowCreator(true)}
+                title="Tạo hoặc sửa nhân vật" aria-label="Tạo hoặc sửa nhân vật">
+                <CharacterAvatar character={character} variant="full" />
+                <span><Palette size={16} /></span>
+              </button>
+              <div className="form-group">
+                <label htmlFor="player-name-input">Tên hiển thị</label>
+                <input
+                  id="player-name-input"
+                  type="text"
+                  maxLength={18}
+                  placeholder="Nhập tên của bạn"
+                  value={playerName}
+                  onChange={(e) => setPlayerName(e.target.value)}
+                  required
+                />
+              </div>
             </div>
 
             {entryMode === 'join' && (
@@ -381,12 +327,27 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 (entryMode === 'join' && joinCode.trim().length < 4)
               }
             >
+              <Play size={19} fill="currentColor" />
               {entryMode === 'create'
-                ? 'Tạo phòng & Lấy link mời'
+                ? 'Tạo phòng và mời bạn'
                 : entryMode === 'computer'
                   ? 'Bắt đầu ván với máy'
-                  : 'Tham gia phòng ngay'}
+                  : 'Tham gia phòng'}
             </button>
+            <div className="entry-account">
+              <button type="button" onClick={() => setShowCreator(true)}>
+                <Palette size={16} /> Đổi nhân vật
+              </button>
+              {account ? (
+                <button type="button" title={account.displayName} onClick={onLogout}>
+                  <LogOut size={16} /> Đăng xuất
+                </button>
+              ) : (
+                <button type="button" onClick={() => setShowAuth(true)}>
+                  <LogIn size={16} /> Đăng nhập / Đăng ký
+                </button>
+              )}
+            </div>
           </form>
 
           {/* Compact overview of game rules & 40-tile spec */}
@@ -394,10 +355,11 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             <button
               type="button"
               className="spec-toggle-btn"
+              aria-expanded={showBoardSpec}
               onClick={() => setShowBoardSpec((v) => !v)}
             >
-              <span>📋 Cấu trúc bàn cờ (40 ô • 3 Điều kiện thắng • 22 Biểu tượng VN)</span>
-              <span>{showBoardSpec ? 'Ẩn ▲' : 'Xem ▼'}</span>
+              <span className="db-toggle-title"><BookOpen size={19} /> Luật chơi và bàn cờ</span>
+              <ChevronDown size={19} />
             </button>
 
             {showBoardSpec && (

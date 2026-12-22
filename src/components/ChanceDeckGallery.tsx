@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { ChevronDown, Sparkles } from 'lucide-react';
 import { CHANCE_CARDS } from '@shared/cardsData';
 import type { CardDefinition } from '@shared/types';
 import { CardRevealOverlay } from './CardRevealOverlay';
@@ -15,19 +15,20 @@ export const ChanceDeckGallery: React.FC = () => {
         <button
           type="button"
           className="spec-toggle-btn"
+          aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
           <span className="db-toggle-title">
-            <Sparkles size={15} />
-            Bộ 10 Thẻ Cơ Hội (Chạm xem hiệu ứng lật 3D)
+            <Sparkles size={19} />
+            Bộ thẻ Cơ hội
           </span>
-          <span>{open ? 'Ẩn ▲' : 'Xem ▼'}</span>
+          <ChevronDown size={19} />
         </button>
 
         {open && (
           <div className="chance-gallery-drawer">
             <p className="chance-gallery-hint">
-              Chạm vào bất kỳ thẻ nào bên dưới để chạy thử hiệu ứng thẻ bật nhảy &amp; lật 3D!
+              Chạm vào thẻ để xem cách dùng.
             </p>
             <div className="chance-gallery-grid">
               {CHANCE_CARDS.map((card) => (

@@ -1,4 +1,5 @@
 import React from 'react';
+import { DICE_SPIN_MS } from '@shared/turnTiming';
 import type { DiceState } from '@shared/types';
 
 interface Dice3DProps {
@@ -53,12 +54,11 @@ function SingleDie3D({
   offsetSpin: number;
 }) {
   const base = FACE_ROTATIONS[value] ?? FACE_ROTATIONS[1];
-  // Vigorous 5-second multi-axis spin (10X + 7Y + 4Z full rotations per roll)
-  const spinX = base.x + rollCount * 3600 * (offsetSpin === 0 ? 1 : -1);
-  const spinY = base.y + rollCount * 2520 * (offsetSpin === 0 ? 1 : -1);
-  const spinZ = rollCount * 1440 * (offsetSpin === 0 ? 1 : -1);
-  const bouncePhase =
-    rollCount === 0 ? '' : rollCount % 2 === 1 ? 'bounce-odd' : 'bounce-even';
+  const spin = rollCount * (offsetSpin === 0 ? 360 : -360);
+  const spinX = base.x + spin * 3;
+  const spinY = base.y + spin * 2;
+  const spinZ = spin;
+  const bouncePhase = rollCount % 2 === 1 ? 'bounce-odd' : 'bounce-even';
 
   return (
     <div className={`die3d-slot die-idx-${offsetSpin}`}>
@@ -111,6 +111,7 @@ export const Dice3D: React.FC<Dice3DProps> = ({
       ]
         .filter(Boolean)
         .join(' ')}
+      style={{ '--spin-time': DICE_SPIN_MS + 'ms' } as React.CSSProperties}
       onClick={handleTrigger}
       onKeyDown={(e) => {
         if (canRoll && !isRolling && (e.key === 'Enter' || e.key === ' ')) {
@@ -126,10 +127,10 @@ export const Dice3D: React.FC<Dice3DProps> = ({
 
       <div className="dice3d-readout">
         {isRolling ? (
-          <span className="dice3d-rolling-text">✨ Đang tung xúc xắc...</span>
+          <span className="dice3d-rolling-text">Đang tung…</span>
         ) : canRoll ? (
           <span className="dice3d-tap-cta">
-            🎲 {isExtraRoll ? 'CHẠM TUNG TIẾP (ĐÔI!)' : 'CHẠM XÚC XẮC ĐỂ TUNG'}
+            {isExtraRoll ? 'Tung tiếp' : 'Chạm để tung'}
           </span>
         ) : dice.rollCount > 0 ? (
           <>

@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import { AlertCircle, X } from 'lucide-react';
-import { GameScreen } from './components/GameScreen';
 import { LobbyScreen } from './components/LobbyScreen';
 import { useAccount } from './hooks/useAccount';
 import { useGameSocket } from './hooks/useGameSocket';
 import { soundEngine } from './utils/soundEngine';
+
+const GameScreen = React.lazy(async () => ({ default: (await import('./components/GameScreen')).GameScreen }));
 
 export const App: React.FC = () => {
   useEffect(() => {
@@ -75,18 +76,20 @@ export const App: React.FC = () => {
       )}
 
       {inActiveMatch && room ? (
-        <GameScreen
-          room={room}
-          myPlayerId={myPlayerId}
-          connected={connected}
-          onRollDice={rollDice}
-          onSubmitAction={submitAction}
-          onUseHeldCard={useHeldCard}
-          onEndTurn={endTurn}
-          onSendChat={sendChat}
-          onLeaveRoom={leaveRoom}
-          onRematchLobby={rematchLobby}
-        />
+        <React.Suspense fallback={<div className="match-loading" role="status">Đang mở bàn cờ…</div>}>
+          <GameScreen
+            room={room}
+            myPlayerId={myPlayerId}
+            connected={connected}
+            onRollDice={rollDice}
+            onSubmitAction={submitAction}
+            onUseHeldCard={useHeldCard}
+            onEndTurn={endTurn}
+            onSendChat={sendChat}
+            onLeaveRoom={leaveRoom}
+            onRematchLobby={rematchLobby}
+          />
+        </React.Suspense>
       ) : (
         <LobbyScreen
           connected={connected}

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  ChevronDown,
   Database,
   History,
   RefreshCw,
@@ -34,7 +35,7 @@ function formatSourceLabel(source: DbReadSource, fallbackUsed: boolean): string 
 
 export const DatabaseHistoryPanel: React.FC = () => {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<'status' | 'matches' | 'leaderboard'>('status');
+  const [tab, setTab] = useState<'status' | 'matches' | 'leaderboard'>('matches');
   const [loading, setLoading] = useState(false);
   const [dbStatus, setDbStatus] = useState<StorageStatusSummary | null>(null);
   const [matchesRes, setMatchesRes] = useState<
@@ -75,13 +76,14 @@ export const DatabaseHistoryPanel: React.FC = () => {
       <button
         type="button"
         className="spec-toggle-btn"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
         <span className="db-toggle-title">
-          <Database size={15} />
-          Lưu trữ song song (Supabase + MongoDB) &amp; Lịch sử
+          <Trophy size={19} />
+          Lịch sử và xếp hạng
         </span>
-        <span>{open ? 'Ẩn ▲' : 'Mở ▼'}</span>
+        <ChevronDown size={19} />
       </button>
 
       {open && (

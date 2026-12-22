@@ -82,7 +82,8 @@
   height: 912px;
   transform-style: preserve-3d;
   border-radius: 26px;
-  background: #84d654;
+  background: #214557;
+  box-shadow: 0 0 0 4px #ffdf85, 0 0 0 10px #995935, 0 10px 25px #052d43a8;
 }
 
 .plinth-shadow {
@@ -883,152 +884,120 @@
   max-width: 94px;
 }
 
-/* =====================================================
-   9x9 LUSH CARTOON CENTRAL PARK & LAGOON COURTYARD (FRAMELESS!)
-===================================================== */
+/* The scenery stays on the board. Counter-rotate the title, dice and island shortcuts. */
 .board3d-center {
-  grid-row: 2 / 11;
-  grid-column: 2 / 11;
+  grid-area: 2 / 2 / 11 / 11;
   position: relative;
-  margin: 4px;
-  padding: 20px;
-  border-radius: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: #88da56;
-  box-shadow: inset 0 4px 18px rgba(34, 96, 48, 0.22);
-  transform: translateZ(2px);
+  margin: 6px;
   transform-style: preserve-3d;
 }
-
-.center-park-bg {
+.board-bay {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 20px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #1688ac;
   pointer-events: none;
 }
-
-.center-header-row {
-  position: relative;
+.board-bay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('/assets/ha-long.svg') center / cover;
+  transform: rotate(calc(-1 * var(--cam-yaw)));
+}
+.diamond-view .board-bay::before { inset: -21%; }
+.board-bay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 5px #ffeb98, inset 0 0 0 10px #985830, inset 0 8px 35px #00284799;
+}
+.board-center-content {
+  position: absolute;
+  inset: 0;
+  /* Keep the dice and island hit areas in front of the grid at every tilt. */
+  translate: 0 0 6px;
+  transform: rotate(calc(-1 * var(--cam-yaw)));
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  transform-style: preserve-3d;
-}
-
-/* Glossy 3D Cartoon Card Stacks */
-.center-deck-stack {
-  width: 144px;
-  padding: 11px 10px;
-  border-radius: 16px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  color: #ffffff;
-  transform: translateZ(10px);
-}
-
-.center-deck-stack.deck-chance {
-  background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
-  border: 2.5px solid #ffffff;
-  box-shadow:
-    0 5px 0 #c2410c,
-    0 12px 20px rgba(154, 52, 18, 0.32);
-}
-
-.center-deck-stack.deck-community {
-  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-  border: 2.5px solid #ffffff;
-  box-shadow:
-    0 5px 0 #0369a1,
-    0 12px 20px rgba(3, 105, 161, 0.32);
-}
-
-.center-deck-stack.is-drawing {
-  animation: deckDrawLift 0.75s ease-in-out infinite alternate;
-}
-
-@keyframes deckDrawLift {
-  from {
-    transform: translateZ(10px) scale(1);
-  }
-  to {
-    transform: translateZ(24px) scale(1.06);
-  }
-}
-
-.deck-badge {
-  font-size: 12.5px;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.35);
-}
-
-.deck-sub {
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.92);
-  font-weight: 600;
-}
-
-.center-emblem {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  transform: translateZ(10px);
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
 }
-
-.center-logo-crest {
-  width: 244px;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 3px solid #ffffff;
-  background: #140504;
-  box-shadow:
-    0 6px 0 rgba(180, 83, 9, 0.85),
-    0 14px 28px rgba(16, 56, 36, 0.34);
-}
-
-.center-logo-img {
-  width: 100%;
-  height: auto;
+.game-title {
   display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 0 #682e1b55) drop-shadow(0 11px 12px #06294455);
 }
-
-.center-jackpot-pill {
+.board-center-content .game-title { width: 475px; }
+.wonder-count {
+  background: #093a56dd;
+  border: 2px solid #fff9cbcc;
+  border-radius: 40px;
+  padding: 7px 22px;
+  font-weight: 800;
+  font-size: 23px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  border-radius: 99px;
-  background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
-  border: 2px solid #ffffff;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #163a5c;
-  box-shadow: 0 4px 0 rgba(34, 120, 82, 0.35), 0 8px 16px rgba(16, 62, 42, 0.2);
+  gap: 10px;
+  color: #fff5b1;
 }
-
-.center-jackpot-pill strong {
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  color: #d97706;
+.center-dice-stage, .center-islands-sanctuary { pointer-events: auto; }
+.board-center-content .center-dice-stage {
+  padding: 44px 0 29px;
+  transform: scale(1.48);
 }
+.diamond-view .board-center-content {
+  gap: 18px;
+  transform: rotate(calc(-1 * var(--cam-yaw))) scale(.92);
+}
+.diamond-view .board-center-content .game-title { width: 390px; transform: scaleY(1.3); margin: 24px 0; }
+.diamond-view .center-dice-stage { margin-top: 10px; transform: scale(1.42, 1.75); }
+.diamond-view .wonder-count { font-size: 22px; transform: scaleY(1.3); margin-bottom: 16px; }
+.diamond-view .board-center-content .dice3d-arena { padding-top: 18px; }
+.diamond-view .board-center-content .dice3d-readout > span { font-size: 21px; }
+.board-center-content .dice3d-arena {
+  background: radial-gradient(ellipse at top, #138a83, #025469);
+  border: 5px solid #ffdd80;
+  box-shadow: inset 0 4px 16px #00374cb3, 0 6px 0 #af5e27, 0 12px 16px #08335766;
+  gap: 11px;
+  padding: 18px 28px 12px;
+  animation: none;
+}
+.board-center-content .dice3d-arena.is-clickable {
+  border-color: #ffeb96;
+  box-shadow: inset 0 4px 16px #00374cb3, 0 7px #b76a24, 0 13px 22px #06315677;
+}
+.board-center-content .dice3d-pair {
+  gap: 31px;
+  transform: translateY(9px) rotateX(23deg);
+}
+.board-center-content .dice3d-readout { transform: translateZ(1px); }
+.board-center-content .dice3d-arena { transform-style: flat; }
+.board-center-content .die3d-face { border-radius: 8px; }
+.board-center-content .die3d-face:not(.face-1) { box-shadow: inset 0 -4px 5px #b9d3e5; }
+.board-center-content .dice3d-readout > span {
+  font: 800 17px/1.2 var(--font-sans);
+  color: #fff6ce;
+  background: none;
+  text-shadow: 0 1px 1px #052c3b;
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  letter-spacing: 0;
+}
+.board-center-content .dice3d-readout .dice3d-double-tag { color: #ffdc58; }
+.is-spotlight-pick .board-bay { filter: brightness(.58); }
+.is-spotlight-pick .board-center-content .center-dice-stage { pointer-events: none; }
 
-/* =====================================================
-   SUNNY GLOSSY CARTOON 3D DICE STAGE (NO DARK HEAVY WOOD BOX!)
-===================================================== */
 .center-dice-stage {
   position: relative;
   display: grid;
   place-items: center;
-  transform-style: preserve-3d;
 }
 
 .dice3d-arena {
@@ -1111,12 +1080,12 @@
   transform: translateZ(1px);
 }
 
-.die3d-shadow.bounce-odd {
-  animation: dieShadowArcOdd 4.92s linear forwards;
+.dice3d-arena.is-rolling .die3d-shadow.bounce-odd {
+  animation: dieShadowArcOdd var(--spin-time) linear forwards;
 }
 
-.die3d-shadow.bounce-even {
-  animation: dieShadowArcEven 4.92s linear forwards;
+.dice3d-arena.is-rolling .die3d-shadow.bounce-even {
+  animation: dieShadowArcEven var(--spin-time) linear forwards;
 }
 
 @keyframes dieShadowArcOdd {
@@ -1152,19 +1121,19 @@
   transform-style: preserve-3d;
 }
 
-.die3d-arc.bounce-odd {
-  animation: dieAerialArcOdd 4.92s linear forwards;
+.dice3d-arena.is-rolling .die3d-arc.bounce-odd {
+  animation: dieAerialArcOdd var(--spin-time) linear forwards;
 }
 
-.die3d-arc.bounce-even {
-  animation: dieAerialArcEven 4.92s linear forwards;
+.dice3d-arena.is-rolling .die3d-arc.bounce-even {
+  animation: dieAerialArcEven var(--spin-time) linear forwards;
 }
 
-.die-idx-1 .die3d-arc.bounce-odd {
+.dice3d-arena.is-rolling .die-idx-1 .die3d-arc.bounce-odd {
   animation-name: dieAerialArcAltOdd;
 }
 
-.die-idx-1 .die3d-arc.bounce-even {
+.dice3d-arena.is-rolling .die-idx-1 .die3d-arc.bounce-even {
   animation-name: dieAerialArcAltEven;
 }
 
@@ -1225,7 +1194,7 @@
   width: 52px;
   height: 52px;
   transform-style: preserve-3d;
-  transition: transform 4.92s cubic-bezier(0.16, 0.62, 0.28, 1);
+  transition: transform var(--spin-time) cubic-bezier(.2, .58, .32, 1);
 }
 
 /* Crisp Glossy Toy-White 3D Dice Faces */
@@ -1315,73 +1284,29 @@
   color: #0284c7;
 }
 
-/* Bottom Center: 4 Glossy Cartoon Island Pills */
 .center-islands-sanctuary {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
   gap: 10px;
-  transform: translateZ(8px);
+  margin-top: 20px;
 }
-
 .sanctuary-card {
-  padding: 8px 10px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #ffffff 0%, #eef8fd 100%);
-  border: 2px solid var(--owner-color);
-  box-shadow: 0 4px 0 rgba(28, 102, 74, 0.25), 0 8px 14px rgba(16, 62, 46, 0.16);
-  cursor: pointer;
-  transition: transform 0.14s ease;
-}
-
-.sanctuary-card:hover {
-  transform: translateZ(6px);
-}
-
-.sanctuary-head {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  font-size: 11px;
-  font-weight: 800;
-  color: #12314f;
+  color: #fff;
+  background: #073855e8;
+  font: 700 20px/1.3 var(--font-sans);
+  width: 147px;
+  min-height: 78px;
+  padding: 0 3px 6px;
+  border: 3px solid var(--island-accent);
+  box-shadow: 0 5px 0 #06395599;
+  border-radius: 22px;
 }
-
-.sanctuary-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.sanctuary-mini-thumb {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-
-.sanctuary-stt {
-  font-family: var(--font-display);
-  font-size: 10px;
-  color: #4f7291;
-}
-
-.sanctuary-owner {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #163a5c;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.unowned-text {
-  color: #6b8ca8;
-  font-weight: 600;
-}
+.sanctuary-card img { height: 72px; width: 82px; object-fit: contain; margin-top: -31px; }
+.sanctuary-card b { color: color-mix(in srgb, var(--island-accent) 54%, white); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diamond-view .center-islands-sanctuary { transform: scale(.72, 1); margin-top: 36px; }
+.sanctuary-card:enabled:hover { background: #115079; }
 
 /* =====================================================
    STANDING 3D CHIBI FIGURINE PAWNS (STEP-BY-STEP HOP)
@@ -1405,7 +1330,28 @@
     calc(var(--pawn-y, 864px) + var(--pawn-dy, 0px) - 15px),
     14px
   );
-  transition: transform var(--hop-ms, 220ms) cubic-bezier(0.24, 0.84, 0.36, 1);
+  transition: transform 160ms ease-out;
+}
+
+.pawn3d.is-hopping {
+  transition: transform calc(var(--hop-ms) * 0.91) cubic-bezier(.26,.12,.55,1);
+  --lift: 36px;
+}
+
+.pawn3d.is-hopping.is-transfer {
+  --lift: 168px;
+}
+
+.pawn3d.is-hopping .pawn3d-character-standee {
+  animation: none;
+}
+
+.pawn3d.is-hopping .pawn3d-ground-shadow {
+  animation: hop-shadow var(--hop-ms) ease-in-out;
+}
+
+@keyframes hop-shadow {
+  45% { transform: scale(.52); opacity: .45; }
 }
 
 .pawn3d-hop-arc {
@@ -1415,24 +1361,24 @@
   transform-style: preserve-3d;
 }
 
-.pawn3d-hop-arc.hop-odd {
-  animation: pawnStepHopOdd var(--hop-ms, 220ms) cubic-bezier(0.28, 0.84, 0.42, 1) forwards;
-}
-
+.pawn3d-hop-arc.hop-odd,
 .pawn3d-hop-arc.hop-even {
-  animation: pawnStepHopEven var(--hop-ms, 220ms) cubic-bezier(0.28, 0.84, 0.42, 1) forwards;
+  animation: pawn-hop var(--hop-ms) linear;
 }
+/* Alternate animation names to replay without remounting the character SVG. */
+.pawn3d-hop-arc.hop-even { animation-name: pawn-hop-even; }
 
-@keyframes pawnStepHopOdd {
-  0% { transform: translateZ(0px) scale(1); }
-  45% { transform: translateZ(46px) scale(1.12); }
-  100% { transform: translateZ(0px) scale(1); }
+@keyframes pawn-hop {
+  0% { transform: translateZ(0); animation-timing-function: ease-out; }
+  43% { transform: translateZ(var(--lift)) scale(1.06); animation-timing-function: ease-in; }
+  89% { transform: translateZ(0) scale(1.07, .94); }
+  100% { transform: translateZ(0) scale(1); }
 }
-
-@keyframes pawnStepHopEven {
-  0% { transform: translateZ(0px) scale(1); }
-  45% { transform: translateZ(46px) scale(1.12); }
-  100% { transform: translateZ(0px) scale(1); }
+@keyframes pawn-hop-even {
+  0% { transform: translateZ(0); animation-timing-function: ease-out; }
+  43% { transform: translateZ(var(--lift)) scale(1.06); animation-timing-function: ease-in; }
+  89% { transform: translateZ(0) scale(1.07, .94); }
+  100% { transform: translateZ(0) scale(1); }
 }
 
 .pawn3d-ground-shadow {
@@ -1603,10 +1549,6 @@
 .board3d-wrapper .vp-landscape,
 .board3d-wrapper .terrain3d-skirt,
 .board3d-wrapper .plinth-wall,
-.board3d-wrapper .center-park-bg,
-.board3d-wrapper .center-header-row,
-.board3d-wrapper .center-sanctuaries-grid,
-.board3d-wrapper .dice-arena,
 .board3d-wrapper .tile3d-top,
 .board3d-wrapper .tile3d-side,
 .board3d-wrapper .tile3d-band,
@@ -1643,13 +1585,6 @@
   filter: brightness(0.26) saturate(0.45);
 }
 
-.board3d-wrapper.is-spotlight-pick .center-park-bg,
-.board3d-wrapper.is-spotlight-pick .center-header-row,
-.board3d-wrapper.is-spotlight-pick .center-sanctuaries-grid,
-.board3d-wrapper.is-spotlight-pick .dice-arena {
-  filter: brightness(0.24) saturate(0.48);
-  pointer-events: none;
-}
 
 .board3d-wrapper.is-spotlight-pick .pawn3d-character-standee,
 .board3d-wrapper.is-spotlight-pick .pawn3d-tag,

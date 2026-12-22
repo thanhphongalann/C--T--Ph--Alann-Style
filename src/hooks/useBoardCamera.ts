@@ -44,10 +44,11 @@ interface Gesture extends Point {
   camera: CameraState;
 }
 
-// Desktop and tablets keep side callout labels; narrow portraits and short landscape phones render labels on the 3D tiles.
+// Short and narrow viewports need a separate, scrollable route.
 function hasRoomForLabels(viewport: HTMLElement | null) {
   const area = viewport?.parentElement;
-  return !!area && area.clientWidth >= 720 && area.clientHeight >= 460;
+  return !!area && area.clientWidth >= 760 && area.clientHeight >= 460 &&
+    area.clientWidth > area.clientHeight * .96;
 }
 
 export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | null>) {
@@ -66,25 +67,34 @@ export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | nu
   const manual = useRef(false);
   const minZoom = useRef(MIN_ZOOM);
 
-  // Quarter turns keep the same footprint. PC/tablet reserve side margins for
-  // callout labels; portrait and short landscape phones render the clean 3D view directly.
-  const overview = useCallback((yaw: number): CameraState => {
+  const baseYaw = useCallback(() => {
+    const el = containerRef.current;
+    const area = el?.parentElement;
+    return area && !hasRoomForLabels(el) && area.clientHeight >= area.clientWidth * .83 ? 0 : 45;
+  }, [containerRef]);
+
+  // The square orientation gives each portrait tile 41% more width.
+  // Reserve space above the far edge for a standing character at the top of a hop.
+  const overview = useCallback((yaw: number, flat = false): CameraState => {
     const el = containerRef.current;
     const width = el?.clientWidth ?? 0;
     const height = el?.clientHeight ?? 0;
     const full = hasRoomForLabels(el);
-    const margin = full ? clamp(width * 0.16, 130, 175) : 4;
+    const square = yaw % 90 === 0;
+    const margin = full ? clamp(width * .16, 130, 175) : 6;
     const available = Math.max(1, width - margin * 2);
-    const diagonal = BOARD_PIXEL_SIZE * Math.SQRT2;
-    const tilt = full
-      ? Math.acos(clamp((height - 32) / available, 0.52, 0.73))
-      : ((width > height ? 57 : 46) * Math.PI) / 180;
-    const headroom = full ? 88 : 144;
-    const zoom = clamp(Math.min(available / diagonal,
-      (height - 8) / (diagonal * Math.cos(tilt) + headroom * Math.sin(tilt))), MIN_ZOOM, 1.25);
-    // Shift the projected near and far corners plus taller standing pawns inside the viewport.
-    const half = zoom * diagonal / 2;
-    const panY = zoom * (full ? 20 : 42) * Math.sin(tilt) - half * Math.cos(tilt) * half * Math.sin(tilt) / PERSPECTIVE;
+    const span = BOARD_PIXEL_SIZE * (square ? 1 : Math.SQRT2);
+    const tilt = flat ? 0 : square ? 23 * Math.PI / 180
+      : full ? Math.acos(clamp((height - 32) / available, .52, .73))
+      : 55 * Math.PI / 180;
+    const headroom = square ? 120 : 98;
+    const zoom = clamp(Math.min(available / (span + (square ? 24 : 0)),
+      (height - 8) / (span * Math.cos(tilt) + headroom),
+      square ? (height - 75) / (span * Math.cos(tilt)) : Infinity), MIN_ZOOM, 1.25);
+    const half = zoom * span / 2;
+    const clearance = square ? Math.max(zoom * 45, 63 - height / 2 + half * Math.cos(tilt)) : zoom * 28;
+    const panY = square ? clearance
+      : clearance - half * Math.cos(tilt) * half * Math.sin(tilt) / PERSPECTIVE;
     return { panX: 0, panY, zoom, yaw, tilt: tilt * 180 / Math.PI };
   }, [containerRef]);
 
@@ -98,11 +108,13 @@ export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | nu
     setCamera(next);
   }, [containerRef]);
 
-  const resetView = useCallback((yaw = 45) => {
+  const resetView = useCallback((yaw = baseYaw()) => {
     manual.current = false;
     setAutoFollow(false);
-    commit(overview(yaw));
-  }, [overview, commit]);
+    const home = overview(yaw);
+    minZoom.current = home.zoom;
+    commit(home);
+  }, [baseYaw, overview, commit]);
 
   useLayoutEffect(() => {
     const el = containerRef.current;
@@ -117,7 +129,8 @@ export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | nu
       setIsDragging(false);
       manual.current = false;
       setAutoFollow(false);
-      const home = overview(latest.current.yaw);
+      const turns = Math.floor(latest.current.yaw / 90);
+      const home = overview(baseYaw() + turns * 90, latest.current.tilt === 0);
       minZoom.current = home.zoom;
       commit(home);
     };
@@ -130,25 +143,28 @@ export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | nu
       cancelAnimationFrame(frame.current);
       frame.current = 0;
     };
-  }, [commit, containerRef, overview]);
+  }, [baseYaw, commit, containerRef, overview]);
 
   const rotateBy = (delta: 90 | -90) => {
     setAutoFollow(false);
     manual.current = false;
-    commit(overview(latest.current.yaw + delta));
+    commit(overview(latest.current.yaw + delta, latest.current.tilt === 0));
   };
   const toggle2D3D = useCallback(() => {
     const prev = latest.current;
-    const nextTilt = prev.tilt < 15 ? overview(prev.yaw).tilt : 0;
-    commit({ ...prev, tilt: nextTilt });
+    const next = overview(prev.yaw, prev.tilt !== 0);
+    minZoom.current = next.zoom;
+    setAutoFollow(false);
+    manual.current = false;
+    commit(next);
   }, [commit, overview]);
   const zoomBy = useCallback((factor: number) => {
     setAutoFollow(false);
     const prev = latest.current;
-    const home = overview(prev.yaw);
+    const home = overview(prev.yaw, prev.tilt === 0);
     const zoom = Math.min(MAX_ZOOM, prev.zoom * factor);
     manual.current = zoom > home.zoom;
-    commit(manual.current ? { ...prev, zoom } : home);
+    commit(manual.current ? { ...prev, zoom, panX: prev.panX * zoom / prev.zoom, panY: prev.panY * zoom / prev.zoom } : home);
   }, [commit, overview]);
 
   const focusTile = useCallback((index: number) => {
@@ -158,7 +174,7 @@ export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | nu
     const yaw = prev.yaw * Math.PI / 180;
     const x = local.x * Math.cos(yaw) - local.y * Math.sin(yaw);
     const y = local.x * Math.sin(yaw) + local.y * Math.cos(yaw);
-    const zoom = Math.max(prev.zoom, 0.8);
+    const zoom = Math.max(prev.zoom, minZoom.current * 1.4, 0.8);
     manual.current = true;
     commit({ ...prev, zoom, panX: -x * zoom, panY: -y * zoom * Math.cos(prev.tilt * Math.PI / 180) });
   }, [commit]);
@@ -222,7 +238,7 @@ export function useBoardCamera(containerRef: React.RefObject<HTMLDivElement | nu
     if (!pointers.current.delete(e.pointerId)) return;
     gesture.current = pointers.current.size ? readGesture() : null;
     if (!gesture.current && wasDragRef.current) {
-      const home = overview(latest.current.yaw);
+      const home = overview(latest.current.yaw, latest.current.tilt === 0);
       manual.current = latest.current.zoom > home.zoom;
       commit(manual.current ? latest.current : home);
       setIsDragging(false);

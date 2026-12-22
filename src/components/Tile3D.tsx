@@ -17,6 +17,7 @@ import {
   getOwnedHouseAssetUrl,
   getTileAssetUrl,
 } from '../assets/assetRegistry';
+import { TileSymbol, hasTileSymbol } from './TileSymbol';
 import { CharacterAvatar } from './CharacterAvatar';
 
 interface Tile3DProps {
@@ -25,6 +26,8 @@ interface Tile3DProps {
   owner?: PlayerState;
   isSelected: boolean;
   isActivePlayerHere: boolean;
+  trail: number;
+  isDestination: boolean;
   isSelectableTarget?: boolean;
   spotlightCue?: string | null;
   isStartBurst?: boolean;
@@ -37,6 +40,8 @@ export const Tile3D: React.FC<Tile3DProps> = ({
   owner,
   isSelected,
   isActivePlayerHere,
+  trail,
+  isDestination,
   isSelectableTarget,
   spotlightCue,
   isStartBurst,
@@ -100,8 +105,10 @@ export const Tile3D: React.FC<Tile3DProps> = ({
     <div
       role="button"
       data-tile={tile.stt}
+      data-trail={trail || undefined}
+      aria-current={isActivePlayerHere ? 'step' : undefined}
       tabIndex={0}
-      aria-label={`Ô ${tile.stt}: ${tile.name}`}
+      aria-label={[`Ô ${tile.stt}, ${tile.name}`, tile.price && formatMoney(tile.price), owner?.name, spotlightCue].filter(Boolean).join(' ')}
       className={[
         'tile3d',
         `tile-type-${tile.type}`,
@@ -111,6 +118,7 @@ export const Tile3D: React.FC<Tile3DProps> = ({
         isElevated ? 'is-elevated' : '',
         isSelected ? 'is-selected' : '',
         isActivePlayerHere ? 'is-active-here' : '',
+        isDestination ? 'is-destination' : '',
         isSelectableTarget ? 'is-targetable' : '',
         isStartBurst ? 'is-start-burst' : '',
         owner ? 'is-owned' : '',
@@ -162,19 +170,6 @@ export const Tile3D: React.FC<Tile3DProps> = ({
             </div>
           )}
 
-          {/* Crisp High-Contrast Name & Price Plate */}
-          <div className="tile3d-body">
-            <span className="tile3d-name">{tile.shortName}</span>
-            {tile.price && (
-              <span className="tile3d-price">{formatMoney(tile.price)}</span>
-            )}
-            {tile.taxAmount && (
-              <span className="tile3d-price is-tax">
-                -{formatMoney(tile.taxAmount)}
-              </span>
-            )}
-          </div>
-
           {/* Compact 4-Tier Heritage Level Bar (Lv 1 -> Lv 2 -> Lv 3 -> Landmark Lv 4) */}
           {tile.type === 'city' && (
             <div
@@ -199,6 +194,19 @@ export const Tile3D: React.FC<Tile3DProps> = ({
           )}
         </div>
 
+        {/* A close-up has space for the name and price below the model. */}
+        <div className="tile3d-body">
+          <span className="tile3d-name">{tile.shortName}</span>
+          {tile.price && (
+            <span className="tile3d-price">{formatMoney(tile.price)}</span>
+          )}
+          {tile.taxAmount && (
+            <span className="tile3d-price is-tax">
+              -{formatMoney(tile.taxAmount)}
+            </span>
+          )}
+        </div>
+
         {/* Open Transparent Miniature Preview (kept unrotated in 3D space outside tile3d-face-flow) */}
         <div
           className={`tile3d-art-stage ${
@@ -207,7 +215,8 @@ export const Tile3D: React.FC<Tile3DProps> = ({
           aria-hidden="true"
         >
           {!hasAlways3DDiorama && !hasOwnedCity3D && (
-            <img src={tileArtUrl} alt="" loading="lazy" decoding="async" />
+            hasTileSymbol(tile.type) ? <TileSymbol type={tile.type} /> :
+              <img src={tileArtUrl} alt="" loading="lazy" decoding="async" />
           )}
         </div>
 
@@ -307,6 +316,8 @@ export const Tile3D: React.FC<Tile3DProps> = ({
             <span className="tile3d-spotlight-cue">{spotlightCue}</span>
           </div>
         )}
+
+        {isDestination && <span className="landing-marker" aria-hidden="true" />}
 
         {/* Start Tile (#1) Golden Pass/Land Shockwave Ring */}
         {isStartBurst && (
